@@ -3620,7 +3620,6 @@
 				pinctrl-2 = <0x6a 0x6b 0x6c>;
 				novatek,resolution = <0x438 0x968>;
 				novatek,enable_settings_aot;
-				novatek,enable_sysinput_enabled;
 				novatek,lcdid1-gpio = <0xffffffff 0x00 0x00>;
 				novatek,lcdid2-gpio = <0xffffffff 0x00 0x00>;
 				novatek,lcdid3-gpio = <0xffffffff 0x02 0x00>;
@@ -3825,7 +3824,6 @@
 				ovt,lcdid2-gpio = <0xffffffff 0x00 0x00>;
 				ovt,lcdid3-gpio = <0xffffffff 0x02 0x00>;
 				ovt,support_cs_gpio_control;
-				ovt,enable_sysinput_enabled;
 				ovt,lcdid = <0x00>;
 				ovt,lcdtype = <0x2a6220 0x00>;
 				ovt,fw_name = "td4160_a13x_boe.bin", "";
@@ -3922,7 +3920,6 @@
 				ilitek,block-delay-us = <0x00>;
 				ilitek,ubl-max-freq = <0x4c4b40>;
 				ilitek,ubl-byte-delay-us = <0x14>;
-				ilitek,enable_sysinput_enabled;
 				ilitek,lcdid1-gpio = <0xffffffff 0x00 0x00>;
 				ilitek,lcdid2-gpio = <0xffffffff 0x00 0x00>;
 				ilitek,lcdid3-gpio = <0xffffffff 0x02 0x00>;

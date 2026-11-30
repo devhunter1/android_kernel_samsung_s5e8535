@@ -3570,7 +3570,6 @@
 				pinctrl-2 = <0x6a 0x6b 0x6c>;
 				novatek,resolution = <0x438 0x968>;
 				novatek,enable_settings_aot;
-				novatek,enable_sysinput_enabled;
 				novatek,lcdid1-gpio = <0xffffffff 0x00 0x00>;
 				novatek,lcdid2-gpio = <0xffffffff 0x00 0x00>;
 				novatek,lcdid3-gpio = <0xffffffff 0x00 0x00>;
@@ -3761,7 +3760,6 @@
 				ovt,lcdid2-gpio = <0xffffffff 0x00 0x00>;
 				ovt,lcdid3-gpio = <0xffffffff 0x00 0x00>;
 				ovt,support_cs_gpio_control;
-				ovt,enable_sysinput_enabled;
 				ovt,lcdid = <0x00>;
 				ovt,lcdtype = <0x2a6220 0x00>;
 				ovt,fw_name = "td4160_a13x_boe.bin", "";
