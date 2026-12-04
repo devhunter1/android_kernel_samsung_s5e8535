@@ -1,0 +1,21 @@
+/ {
+	/* balance mode - app boost */
+	set4_2: set@0402{
+
+		ecs_dynamic { };
+
+		high_prio {
+			top-app = <110>;
+			foreground = <110>;
+		};
+
+                ntu {
+                        top-app = <0>;
+                };
+
+                cgroup_boost {
+                        top-app = <1>;
+                        foreground = <1>;
+                };
+	};
+};

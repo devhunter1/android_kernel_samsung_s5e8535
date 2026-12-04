@@ -1,0 +1,47 @@
+/ {
+	/* camera mode - app boost */
+	set5_2: set@502 {
+		/* Ontime Migration */
+		ontime {
+			domain0 {
+				cpus = CPU_CL0;
+				lower-boundary = <0>;
+				upper-boundary = <90>;
+			};
+			domain1 {
+				cpus = CPU_CL1;
+				lower-boundary = <60>;
+				upper-boundary = <600>;
+			};
+			domain2 {
+				cpus = CPU_CL2;
+				lower-boundary = <500>;
+				upper-boundary = <1024>;
+			};
+		};
+
+		ecs_dynamic { };
+
+		tex {
+			top-app = <110>;
+			foreground = <110>;
+		};
+
+		cpuidle_gov {
+			expired-ratio = < 50 50 50 >;
+		};
+
+		ntu {
+			top-app			= <0>;
+		};
+
+		support_uclamp {
+			enabled = <1>;
+		};
+
+		cgroup_boost {
+			top-app = <1>;
+			foreground = <1>;
+		};
+	};
+};

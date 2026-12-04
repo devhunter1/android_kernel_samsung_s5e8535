@@ -1,0 +1,92 @@
+/*
+ * SAMSUNG S5E9965 SoC device tree source
+ *
+ * Copyright (c) 2024 Samsung Electronics Co., Ltd.
+ *             http://www.samsung.com
+ *
+ * SAMSUNG S5E9965 SoC device nodes are listed in this file.
+ * EXYNOS based board files can include this file and provide
+ * values for board specfic bindings.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 as
+ * published by the Free Software Foundation.
+ */
+
+/dts-v1/;
+/plugin/;
+
+#include <dt-bindings/interrupt-controller/s5e9965_evt1_specific.h>
+#include <dt-bindings/soc/samsung,sysmmu-v9.h>
+
+/ {
+	compatible = "samsung,s5e9965_evt1";
+
+	fragment@s5e9965_evt1 {
+		target-path = "/";
+		__overlay__ {
+			#address-cells = <2>;
+			#size-cells = <1>;
+
+		}; /* end of __overlay__ */
+
+	}; /* end of fragment */
+
+
+}; /* end of root */
+
+&sysmmu_aud_s1 {
+	interrupts = <0 INTREQ__SYSMMU_AUDSP_S1_NS IRQ_TYPE_LEVEL_HIGH>,
+			<0 INTREQ__SYSMMU_AUDSP_S1_S IRQ_TYPE_LEVEL_HIGH>;
+};
+
+&abox_audsp {
+	iommus = <&sysmmu_aud_s1>;
+	samsung,iommu-group = <&iommu_group_aud>;
+};
+
+&abox {
+	pinctrl-names = "active", "idle";
+	pinctrl-0 = <&aud_spi_bus &aud_cp_bclk &aud_cp_irq>;
+	pinctrl-1 = <&aud_spi_idle &aud_cp_bclk_idle &aud_cp_irq_idle>;
+};
+
+&pinctrl_7 {
+	aud_spi_bus:aud-spi-bus {
+		samsung,pins = "gpb2-0", "gpb2-1", "gpb2-2", "gpb2-3";
+		samsung,pin-function = <2>;
+		samsung,pin-drv = <4>;
+		samsung,pin-pud = <0>;
+	};
+
+	aud_spi_idle:aud-spi-idle {
+		samsung,pins = "gpb2-0", "gpb2-1", "gpb2-2", "gpb2-3";
+		samsung,pin-function = <0>;
+		samsung,pin-drv = <0>;
+		samsung,pin-pud = <1>;
+	};
+
+	aud_cp_bclk:aud-cp-bclk {
+		samsung,pins = "gpb3-1";
+		samsung,pin-function = <2>; /*BCLK_CP*/
+		samsung,pin-pud = <0>;
+	};
+
+	aud_cp_bclk_idle:aud-cp-bclk-idle {
+		samsung,pins = "gpb3-1";
+		samsung,pin-function = <0>;
+		samsung,pin-pud = <1>;
+	};
+
+	aud_cp_irq:aud-cp-irq {
+		samsung,pins = "gpb3-2";
+		samsung,pin-function = <2>; /*IRQ_CP2*/
+		samsung,pin-pud = <0>;
+	};
+
+	aud_cp_irq_idle:aud-cp-irq-idle {
+		samsung,pins = "gpb3-2";
+		samsung,pin-function = <0>;
+		samsung,pin-pud = <1>;
+	};
+};

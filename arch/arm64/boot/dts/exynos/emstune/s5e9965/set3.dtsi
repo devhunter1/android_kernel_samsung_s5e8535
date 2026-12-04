@@ -1,0 +1,60 @@
+/ {
+	/* game mode - default */
+	set3: set@300{
+		cpu-dsu-table-index = <1>;
+
+		ecs_dynamic {
+			dynamic-busy-ratio = <50 50 50 50>;
+			dynamic-nr-run-up-ratio = <500 500 500 500>;
+			min-cpus = "0-2";
+		};
+
+		/* task misfit ratio  */
+		misfit_ratio {            /* ML0 ML1 MH BIG */
+			root                    = <95 95 95 95>;
+			foreground              = <90 75 90 90>;
+			foreground_window       = <90 75 90 90>;
+			background              = <95 95 95 95>;
+			top-app                 = <80 65 80 80>;
+			rt                      = <95 95 95 95>;
+			system                  = <95 95 95 95>;
+			system-background       = <95 95 95 95>;
+			dex2oat                 = <95 95 95 95>;
+			nnapi-hal               = <95 95 95 95>;
+			camera-daemon           = <95 95 95 95>;
+		};
+
+		/* cpus_binding applied to core selection */
+		cpus_binding {
+			target-sched-class = <0x8>;	/* fair */
+
+			background	= "0-2";
+		};
+
+		cpufreq_gov {
+				/* LIT MED-L MED-H BIG */
+			ptb-margin = < 15 15 15 15 >;
+			ptb-min-freq = < 1248000 1632000 1824000 1920000 >;
+
+			adap-fmax-enable = < 1 1 1 1 >;
+			adap-fmax-freq = < 2592000 2592000 2688000 3264000 >;
+
+			step-latency-enable = < 1 >;
+			step-margin-enable = < 1 >;
+		};
+
+		et {
+			default-idx = < 0 >;
+		};
+
+		dslt {
+			runnable-sensitivity {
+				top-app    = <50>;
+				foreground = <30>;
+			};
+			running-sensitivity {
+				top-app    = <110>;
+			};
+		};
+	};
+};

@@ -1,0 +1,41 @@
+/ {
+	/* camera mode - default */
+	set5: set@500 {
+		/* Boosting margin applied to frequency selection */
+		freqboost {			/* LIT MED-L MED-H BIG */
+			top-app			= <  5   5   5   5 >;
+		};
+
+		ecs_dynamic {
+			dynamic-busy-ratio = <50 50 50 50>;
+			dynamic-nr-run-up-ratio = <500 500 500 500>;
+			min-cpus = "0-2";
+		};
+
+		cpufreq_gov {
+			adap-fmax-enable = < 1 1 1 1 >;
+			adap-fmax-freq = < 2208000 2208000 2688000 3264000 >;
+
+			step-latency-enable = < 1 >;
+			step-margin-enable = < 1 >;
+		};
+
+		util_est {
+			top-app	= <1>;
+		};
+
+		et {
+			default-idx = < 0 >;
+		};
+
+		dslt {
+			runnable-sensitivity {
+				top-app    = <50>;
+				foreground = <30>;
+			};
+			running-sensitivity {
+				top-app    = <110>;
+			};
+		};
+	};
+};

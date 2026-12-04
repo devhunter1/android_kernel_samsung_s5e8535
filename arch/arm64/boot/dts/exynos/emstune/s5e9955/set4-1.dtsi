@@ -1,0 +1,22 @@
+/ {
+	/* balance mode - touch boost */
+	set4_1: set@401{
+		/* Boosting margin applied to frequency selection */
+		freqboost {	   		/* LIT MED-L MED-H BIG */
+			top-app         	= <  0  0  0  0 >;
+		};
+
+		ecs_dynamic {
+			dynamic-busy-ratio = <50 50 50 50>;
+			min-cpus = "0-6";
+		};
+
+		tex {
+			top-app = <119>;
+		};
+
+		util_est {
+			top-app	= <1>;
+		};
+	};
+};

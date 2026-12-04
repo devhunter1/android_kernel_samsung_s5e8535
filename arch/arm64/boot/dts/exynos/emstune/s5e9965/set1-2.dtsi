@@ -1,0 +1,51 @@
+/ {
+	/* power-scenario mode - app boost */
+	set1_2: set@102 {
+
+		ecs_dynamic { };
+
+		/* task misfit ratio  */
+		misfit_ratio {            /* ML0 ML1 MH BIG */
+			root                    = <95 95 95 95>;
+			foreground              = <95 75 95 95>;
+			foreground_window       = <95 75 95 95>;
+			background              = <95 95 95 95>;
+			top-app                 = <80 65 80 80>;
+			rt                      = <95 95 95 95>;
+			system                  = <95 95 95 95>;
+			system-background       = <95 95 95 95>;
+			dex2oat                 = <95 95 95 95>;
+			nnapi-hal               = <95 95 95 95>;
+			camera-daemon           = <95 95 95 95>;
+		};
+
+		cpufreq_gov {
+			adap-fmax-enable = < 1 1 1 1 >;
+			adap-fmax-freq = < 2208000 2208000 2976000 3264000 >;
+
+			step-latency-enable = < 1 >;
+			step-margin-enable = < 1 >;
+		};
+
+		high_prio {
+			top-app = <110>;
+			foreground = <110>;
+		};
+
+		should_spread {
+			enabled = <1>;
+		};
+
+		cgroup_boost {
+			top-app = <1>;
+			foreground = <1>;
+		};
+
+		dslt {
+			running-sensitivity {
+				background = <100>;
+				system-background = <100>;
+			};
+		};
+	};
+};

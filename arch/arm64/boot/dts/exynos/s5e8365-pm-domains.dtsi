@@ -1,0 +1,127 @@
+/*
+* SAMSUNG  S5E8365 SoC PM Domains device tree source
+*
+* Copyright (c) 2025 Samsung Electronics Co., Ltd.
+*      http://www.samsung.com
+*
+* SAMSUNG S5E8365 SoC PM domains device nodes are listed in this file.
+* S5E8365 based board files can include this file and provide
+* values for board specfic bindings.
+*
+* This program is free software; you can redistribute it and/or modify
+* it under the terms of the GNU General Public License version 2 as
+* published by the Free Software Foundation.
+*/
+#include <dt-bindings/power/exynos-power.h>
+
+/ {
+    pd_aud: pd_aud@11862080 {
+        compatible = "samsung,exynos-pd";
+        reg = <0x0 0x11862080 0x20>;
+        cal_id = <0xB1380000>;
+        need_smc = <0x14C10204>;
+        cmu_id = <0x14E00000>;
+        status = "okay";
+        #power-domain-cells = <0>;
+        power-down-ok = <PD_OK_AUD>;
+        skip-idle-ip;
+    };
+
+    pd_dpu: pd_dpu@11862680 {
+        compatible = "samsung,exynos-pd";
+        reg = <0x0 0x11862680 0x20>;
+        cal_id = <0xB1380001>;
+        need_smc = <0x14810204>;
+        cmu_id = <0x14800000>;
+        status = "okay";
+		pd-boot-on;
+        #power-domain-cells = <0>;
+    };
+
+    pd_mfcmscl: pd_mfcmscl@11862D00 {
+        compatible = "samsung,exynos-pd";
+        reg = <0x0 0x11862D00 0x20>;
+        cal_id = <0xB1380002>;
+        need_smc = <0x12E10204>;
+        cmu_id = <0x12E00000>;
+        status = "okay";
+        #power-domain-cells = <0>;
+    };
+
+    pd_g3d: pd_g3d@11862700 {
+        compatible = "samsung,exynos-pd";
+        reg = <0x0 0x11862700 0x20>;
+        cal_id = <0xB1380003>;
+        need_smc = <0x10210204>;
+        cmu_id = <0x10200000>;
+        status = "okay";
+        #power-domain-cells = <0>;
+    };
+
+    pd_is: pd_is@11862C80 {
+        compatible = "samsung,exynos-pd";
+        reg = <0x0 0x11862C80 0x20>;
+        cal_id = <0xB1380004>;
+        need_smc = <0x15110204>;
+        cmu_id = <0x15100000>;
+        status = "okay";
+        #power-domain-cells = <0>;
+    };
+
+    pd_icpu: pd_icpu@11862C00 {
+        compatible = "samsung,exynos-pd";
+        reg = <0x0 0x11862C00 0x20>;
+        cal_id = <0xB1380005>;
+        need_smc = <0x15810204>;
+        cmu_id = <0x15800000>;
+        status = "okay";
+        #power-domain-cells = <0>;
+    };
+
+    pd_usb: pd_usb@11862A80 {
+        compatible = "samsung,exynos-pd";
+        reg = <0x0 0x11862A80 0x20>;
+        cal_id = <0xB1380006>;
+        need_smc = <0x13010204>;
+        cmu_id = <0x13000000>;
+        status = "okay";
+        #power-domain-cells = <0>;
+        power-down-ok = <PD_OK_USB>;
+        skip-idle-ip;
+    };
+
+    dbgdev-pd-aud {
+        compatible = "samsung,exynos-pd-dbg";
+        power-domains = <&pd_aud>;
+        };
+
+    dbgdev-pd-dpu {
+        compatible = "samsung,exynos-pd-dbg";
+        power-domains = <&pd_dpu>;
+        };
+
+    dbgdev-pd-mfcmscl {
+        compatible = "samsung,exynos-pd-dbg";
+        power-domains = <&pd_mfcmscl>;
+        };
+
+    dbgdev-pd-g3d {
+        compatible = "samsung,exynos-pd-dbg";
+        power-domains = <&pd_g3d>;
+        };
+
+    dbgdev-pd-is {
+        compatible = "samsung,exynos-pd-dbg";
+        power-domains = <&pd_is>;
+        };
+
+    dbgdev-pd-icpu {
+        compatible = "samsung,exynos-pd-dbg";
+        power-domains = <&pd_icpu>;
+        };
+
+    dbgdev-pd-usb {
+        compatible = "samsung,exynos-pd-dbg";
+        power-domains = <&pd_usb>;
+        };
+};

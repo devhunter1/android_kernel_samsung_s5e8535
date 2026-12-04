@@ -1,0 +1,46 @@
+/ {
+	/* balance mode - app boost */
+	set4_2: set@402{
+		ecs_dynamic { };
+
+		cpufreq_gov {
+			adap-fmax-enable = < 0 0 0 0 >;
+
+			step-latency-enable = < 1 >;
+			step-margin-enable = < 1 >;
+		};
+
+		high_prio {
+			top-app = <110>;
+			foreground = <110>;
+		};
+
+		ntu {
+			top-app			= <0>;
+		};
+
+		should_spread {
+			enabled = <1>;
+		};
+
+		cgroup_boost {
+			top-app = <1>;
+			foreground = <1>;
+		};
+
+		support_uclamp {
+			enabled = <1>;
+		};
+
+		util_est {
+			top-app	= <1>;
+		};
+
+		dslt {
+			running-sensitivity {
+				background = <100>;
+				system-background = <100>;
+			};
+		};
+	};
+};

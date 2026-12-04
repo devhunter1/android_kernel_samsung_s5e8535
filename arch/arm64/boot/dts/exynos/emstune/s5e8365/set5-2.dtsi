@@ -1,0 +1,33 @@
+/ {
+	/* camera mode - app boost */
+	set5_2: set@502 {
+
+		ecs_dynamic {
+			min-cpus = "0-7";
+		};
+
+		cpuidle_gov {
+			expired-ratio = <100 100>;
+		};
+
+		cgroup_boost {
+			top-app       = <1>;
+			camera-daemon = <1>;
+		};
+
+		high_prio {
+			top-app       = <110>;
+			camera-daemon = <112>;
+		};
+
+		ntu {
+			top-app = <0>;
+			camera-daemon = <0>;
+		};
+
+		support_uclamp {
+			enabled = <1>;
+		};
+
+	};
+};

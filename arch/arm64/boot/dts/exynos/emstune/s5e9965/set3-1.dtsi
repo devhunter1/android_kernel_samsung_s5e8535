@@ -1,0 +1,44 @@
+/ {
+	/* game mode - boost app*/
+	set3_1: set@301{
+		/* Boosting margin applied to frequency selection */
+		freqboost {		    /* MED-L MED-L MED-H BIG */
+			top-app			= < 5  5  5  5 >;
+		};
+
+		ecs_dynamic {
+			dynamic-busy-ratio = <50 50 50 50>;
+			dynamic-nr-run-up-ratio = <500 500 500 500>;
+			min-cpus = "0-2";
+		};
+
+		/* cpus_binding applied to core selection */
+		cpus_binding {
+			target-sched-class = <0x8>;	/* fair */
+
+			background	= "0-9";
+		};
+
+		cpufreq_gov {
+				/* LIT MED-L MED-H BIG */
+			ptb-margin = < 15 15 15 15 >;
+			ptb-min-freq = < 1248000 1632000 1824000 1920000 >;
+		};
+
+		high_prio {
+			top-app = <119>;
+		};
+
+		ntu {
+			top-app			= <12>;
+		};
+
+		support_uclamp {
+			enabled = <1>;
+		};
+
+		cgroup_boost {
+			top-app = <1>;
+		};
+	};
+};

@@ -1,0 +1,209 @@
+/*
+ * SAMSUNG S5E8365 SoC device tree source
+ *
+ * Copyright (c) 2025 Samsung Electronics Co., Ltd.
+ *		http://www.samsung.com
+ *
+ * SAMSUNG S5E8365 SoC device nodes are listed in this file.
+ * S5E8365 based board files can include this file and provide
+ * values for board specfic bindings.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 as
+ * published by the Free Software Foundation.
+ */
+
+#include <dt-bindings/interrupt-controller/arm-gic.h>
+#include <dt-bindings/soc/samsung,sysmmu-v8.h>
+
+/ {
+	iommu_group_dpu: iommu_group_dpu {
+		compatible = "samsung,sysmmu-group";
+	};
+
+	iommu_group_icpu: iommu_group_icpu {
+		compatible = "samsung,sysmmu-group";
+	};
+
+	iommu_group_is_mfc_mscl_smfc: iommu_group_is_mfc_mscl_smfc {
+		compatible = "samsung,sysmmu-group";
+	};
+
+	iommu_group_aud: iommu_group_aud {
+		compatible = "samsung,sysmmu-group";
+	};
+
+	sysmmu_d_aud: sysmmu@0x14C50000 {
+		compatible = "samsung,sysmmu-v8";
+		reg = <0 0x14C50000 0xA000>;
+		interrupts = <0 INTREQ__SYSMMU_ABOX_S1_NS IRQ_TYPE_LEVEL_HIGH>,
+				<0 INTREQ__SYSMMU_ABOX_S1_S IRQ_TYPE_LEVEL_HIGH>;
+		sysmmu,secure-irq;
+		sysmmu,secure_base = <0x14C60000>;
+		qos = <15>;
+		vmid_mask = <0x3>;
+		#iommu-cells = <0>;
+		sysmmu,default_tlb = <TLB_CFG(BL1, PREFETCH_NONE)>;
+		sysmmu,tlb_property =
+			<1 TLB_CFG(BL1, PREFETCH_NONE) DIR_RW SYSMMU_ID_MASK(0x1, 0x7)>,
+			<2 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_RW SYSMMU_ID_MASK(0x3, 0x7)>,
+			<3 TLB_CFG(BL1, PREFETCH_NONE) DIR_WRITE SYSMMU_ID_MASK(0x4, 0x7)>;
+		power-domains = <&pd_aud>;
+		port-name = "ABOX";
+	};
+
+
+	sysmmu_d0_is: sysmmu@0x15150000 {
+		compatible = "samsung,sysmmu-v8";
+		reg = <0 0x15150000 0xA000>;
+		interrupts = <0 INTREQ__SYSMMU_D0_IS_S1_NS IRQ_TYPE_LEVEL_HIGH>,
+				<0 INTREQ__SYSMMU_D0_IS_S1_S IRQ_TYPE_LEVEL_HIGH>;
+		sysmmu,secure-irq;
+		sysmmu,secure_base = <0x15160000>;
+		qos = <15>;
+		vmid_mask = <0x3>;
+		#iommu-cells = <0>;
+		sysmmu,default_tlb = <TLB_CFG(BL1, PREFETCH_PREDICTION)>;
+		sysmmu,tlb_property =
+			<1 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_WRITE SYSMMU_ID_MASK(0x2, 0x7F)>,
+			<2 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_WRITE SYSMMU_ID_MASK(0x4, 0x7F)>,
+			<3 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_WRITE SYSMMU_ID_MASK(0x6, 0x7F)>,
+			<4 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_WRITE SYSMMU_ID_MASK(0x8, 0x7F)>,
+			<5 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_WRITE SYSMMU_ID_MASK(0xA, 0x7F)>,
+			<6 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_WRITE SYSMMU_ID_MASK(0xC, 0x7F)>,
+			<7 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_WRITE SYSMMU_ID_MASK(0xE, 0x7F)>,
+			<8 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_READ SYSMMU_ID_MASK(0x1, 0x7F)>,
+			<9 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_READ SYSMMU_ID_MASK(0x11, 0x7F)>,
+			<10 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_WRITE SYSMMU_ID_MASK(0x1, 0x7F)>,
+			<11 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_WRITE SYSMMU_ID_MASK(0x3, 0x7F)>,
+			<12 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_WRITE SYSMMU_ID_MASK(0x5, 0x7F)>,
+			<13 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_WRITE SYSMMU_ID_MASK(0x7, 0x7F)>,
+			<14 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_WRITE SYSMMU_ID_MASK(0x8, 0x7F)>,
+			<15 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_WRITE SYSMMU_ID_MASK(0x11, 0x7F)>,
+			<16 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_WRITE SYSMMU_ID_MASK(0x13, 0x7F)>,
+			<17 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_WRITE SYSMMU_ID_MASK(0x15, 0x7F)>,
+			<18 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_WRITE SYSMMU_ID_MASK(0x17, 0x7F)>,
+			<19 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_WRITE SYSMMU_ID_MASK(0x19, 0x7F)>;
+		power-domains = <&pd_is>;
+		port-name = "IS D0";
+	};
+
+
+	sysmmu_d1_is: sysmmu@0x15170000 {
+		compatible = "samsung,sysmmu-v8";
+		reg = <0 0x15170000 0xA000>;
+		interrupts = <0 INTREQ__SYSMMU_D1_IS_S1_NS IRQ_TYPE_LEVEL_HIGH>,
+				<0 INTREQ__SYSMMU_D1_IS_S1_S IRQ_TYPE_LEVEL_HIGH>;
+		sysmmu,secure-irq;
+		sysmmu,secure_base = <0x15180000>;
+		qos = <15>;
+		vmid_mask = <0x3>;
+		#iommu-cells = <0>;
+		sysmmu,default_tlb = <TLB_CFG(BL1, PREFETCH_PREDICTION)>;
+		sysmmu,tlb_property =
+			<1 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_READ SYSMMU_ID_MASK(0x4, 0xF)>,
+			<2 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_WRITE SYSMMU_ID_MASK(0x0, 0xF)>,
+			<3 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_WRITE SYSMMU_ID_MASK(0x1, 0xF)>,
+			<4 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_WRITE SYSMMU_ID_MASK(0x5, 0xF)>,
+			<5 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_WRITE SYSMMU_ID_MASK(0x9, 0xF)>,
+			<6 TLB_CFG(BL4, PREFETCH_PREDICTION) DIR_READ SYSMMU_ID_MASK(0x2, 0xF)>,
+			<7 TLB_CFG(BL8, PREFETCH_PREDICTION) DIR_WRITE SYSMMU_ID_MASK(0x2, 0xF)>,
+			<8 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_READ SYSMMU_ID_MASK(0x7, 0xF)>;
+		power-domains = <&pd_is>;
+		port-name = "IS D1";
+	};
+
+	sysmmu_d0_dpu: sysmmu@0x14900000 {
+		compatible = "samsung,sysmmu-v8";
+		reg = <0 0x14900000 0xA000>;
+		interrupts = <0 INTREQ__SYSMMU_D0_DPU_S1_NS IRQ_TYPE_LEVEL_HIGH>,
+				<0 INTREQ__SYSMMU_D0_DPU_S1_S IRQ_TYPE_LEVEL_HIGH>;
+		sysmmu,secure-irq;
+		sysmmu,secure_base = <0x14910000>;
+		qos = <15>;
+		vmid_mask = <0x3>;
+		#iommu-cells = <0>;
+		sysmmu,default_tlb = <TLB_CFG(BL1, PREFETCH_PREDICTION)>;
+		sysmmu,tlb_property =
+			<1 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_READ SYSMMU_ID_MASK(0x0, 0xF)>,
+			<7 TLB_CFG(BL32, PREFETCH_PREDICTION) DIR_READ SYSMMU_ID_MASK(0x4, 0xF)>,
+			<8 TLB_CFG(BL32, PREFETCH_PREDICTION) DIR_READ SYSMMU_ID_MASK(0x5, 0xF)>,
+			<12 TLB_CFG(BL16, PREFETCH_PREDICTION) DIR_READ SYSMMU_ID_MASK(0x8, 0xF)>,
+			<9 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_READ SYSMMU_ID_MASK(0xC, 0xF)>,
+			<2 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_READ SYSMMU_ID_MASK(0xD, 0xF)>;
+		power-domains = <&pd_dpu>;
+		port-name = "DPU0";
+	};
+
+	sysmmu_d1_dpu: sysmmu@0x149D0000 {
+		compatible = "samsung,sysmmu-v8";
+		reg = <0 0x149D0000 0xA000>;
+		interrupts = <0 INTREQ__SYSMMU_D1_DPU_S1_NS IRQ_TYPE_LEVEL_HIGH>,
+				<0 INTREQ__SYSMMU_D1_DPU_S1_S IRQ_TYPE_LEVEL_HIGH>;
+		sysmmu,secure-irq;
+		sysmmu,secure_base = <0x149E0000>;
+		qos = <15>;
+		vmid_mask = <0x3>;
+		#iommu-cells = <0>;
+		sysmmu,default_tlb = <TLB_CFG(BL32, PREFETCH_PREDICTION)>;
+		sysmmu,tlb_property =
+			<2 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_READ SYSMMU_ID_MASK(0x4, 0xF)>,
+			<5 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_READ SYSMMU_ID_MASK(0x5, 0xF)>,
+			<6 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_READ SYSMMU_ID_MASK(0x8, 0xF)>,
+			<1 TLB_CFG(BL32, PREFETCH_PREDICTION) DIR_READ SYSMMU_ID_MASK(0xC, 0xF)>,
+			<11 TLB_CFG(BL16, PREFETCH_PREDICTION) DIR_READ SYSMMU_ID_MASK(0xD, 0xF)>,
+			<7 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_WRITE SYSMMU_ID_MASK(0x0, 0xF)>,
+			<8 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_WRITE SYSMMU_ID_MASK(0x1, 0xF)>,
+			<10 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_WRITE SYSMMU_ID_MASK(0x8, 0xF)>;
+		power-domains = <&pd_dpu>;
+		port-name = "DPU1";
+	};
+
+	sysmmu_d_icpu: sysmmu@0x15850000 {
+		compatible = "samsung,sysmmu-v8";
+		reg = <0 0x15850000 0xA000>;
+		interrupts = <0 INTREQ__SYSMMU_D_ICPU_S1_NS IRQ_TYPE_LEVEL_HIGH>,
+				<0 INTREQ__SYSMMU_D_ICPU_S1_S IRQ_TYPE_LEVEL_HIGH>;
+		sysmmu,secure-irq;
+		sysmmu,secure_base = <0x15860000>;
+		qos = <15>;
+		vmid_mask = <0x3>;
+		#iommu-cells = <0>;
+		sysmmu,default_tlb = <TLB_CFG(BL1, PREFETCH_NONE)>;
+		sysmmu,tlb_property =
+			<1 TLB_CFG(BL1, PREFETCH_NONE) DIR_RW SYSMMU_ID_MASK(0x3, 0x3)>;
+		power-domains = <&pd_icpu>;
+		port-name = "ICPU";
+	};
+
+	sysmmu_d_mfcmscl: sysmmu@0x12E50000 {
+		compatible = "samsung,sysmmu-v8";
+		reg = <0 0x12E50000 0xD000>;
+		interrupts = <0 INTREQ__SYSMMU_D_MFCMSCL_S1_NS IRQ_TYPE_LEVEL_HIGH>,
+				<0 INTREQ__SYSMMU_D_MFCMSCL_S1_S IRQ_TYPE_LEVEL_HIGH>;
+		sysmmu,secure-irq;
+		sysmmu,secure_base = <0x12E60000>;
+		qos = <15>;
+		vmid_mask = <0x1F>;
+		#iommu-cells = <0>;
+		sysmmu,default_tlb = <TLB_CFG(BL1, PREFETCH_PREDICTION)>;
+		sysmmu,tlb_property =
+		<1 TLB_CFG(BL8, PREFETCH_NONE) DIR_RW SYSMMU_ID_MASK(0x1, 0x3)>,
+		<2 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_READ SYSMMU_ID_MASK(0x2, 0x7F)>,
+		<3 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_READ SYSMMU_ID_MASK(0x6, 0x7F)>,
+		<4 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_READ SYSMMU_ID_MASK(0xA, 0x7F)>,
+		<5 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_WRITE SYSMMU_ID_MASK(0x2, 0x7F)>,
+		<6 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_WRITE SYSMMU_ID_MASK(0x6, 0x7F)>,
+		<7 TLB_CFG(BL1, PREFETCH_PREDICTION) DIR_WRITE SYSMMU_ID_MASK(0xA, 0x7F)>,
+		<8 TLB_CFG(BL32, PREFETCH_PREDICTION) DIR_READ SYSMMU_ID_MASK(0x3, 0x7F)>,
+		<9 TLB_CFG(BL32, PREFETCH_PREDICTION) DIR_READ SYSMMU_ID_MASK(0x7, 0x7F)>,
+		<10 TLB_CFG(BL4, PREFETCH_PREDICTION) DIR_READ SYSMMU_ID_MASK(0xB, 0x7F)>,
+		<11 TLB_CFG(BL4, PREFETCH_PREDICTION) DIR_READ SYSMMU_ID_MASK(0xF, 0x7F)>,
+		<12 TLB_CFG(BL32, PREFETCH_PREDICTION) DIR_WRITE SYSMMU_ID_MASK(0x23, 0x7F)>,
+		<13 TLB_CFG(BL4, PREFETCH_PREDICTION) DIR_WRITE SYSMMU_ID_MASK(0x27, 0x7F)>,
+		<14 TLB_CFG(BL4, PREFETCH_PREDICTION) DIR_WRITE SYSMMU_ID_MASK(0x2B, 0x7F)>;
+		power-domains = <&pd_mfcmscl>;
+		port-name = "MFC, JPEG, MCSC, MSCL";
+	};
+
+};

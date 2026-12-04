@@ -1,0 +1,69 @@
+/ {
+	/* normal mode - app boost */
+	set0_2: set@2 {
+		ecs_dynamic { };
+
+		high_prio {
+			top-app = <110>;
+			foreground = <110>;
+		};
+
+		gsc { };
+
+		cpuidle_gov {
+			expired-ratio = <50 50 50 50>;
+		};
+
+		cpufreq_gov {
+				/* LIT MED-L MED-H BIG */
+			ptb-margin = < 30 30 30 30 >;
+			ptb-min-freq = < 1248000 1632000 1824000 1920000 >;
+
+			adap-fmax-enable = < 0 0 0 0 >;
+
+			step-latency-enable = < 1 >;
+			step-margin-enable = < 1 >;
+
+				/* step1 step2 step3 step4 */
+			step-pelt-margin = < 25 18 12 6
+						 25 18 12 6
+						 25 18 12 6
+						 25 18 12 6 >;
+			step-margin-freq = < 400000 1920000 2208000 2688000
+						 672000 1920000 2304000 2688000
+						 672000 2208000 2592000 3072000
+						 768000 2112000 2880000 3264000 >;
+
+				/* step1 step2 step3 step4 */
+			step-latency = < 4 7 11 15
+					 4 7 15 19
+					 4 7 11 15
+					 4 9 15 21 >;
+			step-latency-freq = < 400000 1920000 2208000 2688000
+						  672000 1920000 2304000 2688000
+						  672000 2208000 2592000 3072000
+						  768000 2112000 2880000 3264000 >;
+		};
+
+		ntu {
+			top-app			= <0>;
+		};
+
+		support_uclamp {
+			enabled = <1>;
+		};
+
+		should_spread {
+			enabled = <1>;
+		};
+
+		cgroup_boost {
+			top-app = <1>;
+			foreground = <1>;
+		};
+
+		util_est {
+			top-app	= <1>;
+		};
+	};
+};

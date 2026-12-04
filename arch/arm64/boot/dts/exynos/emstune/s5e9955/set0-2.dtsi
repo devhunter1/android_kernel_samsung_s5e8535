@@ -1,0 +1,32 @@
+/ {
+	/* normal mode - app boost */
+	set0_2: set@2 {
+		ecs_dynamic { };
+
+		tex {
+			top-app = <110>;
+			foreground = <110>;
+		};
+
+		gsc { };
+
+		cpuidle_gov {
+			expired-ratio = <50 50 50 50>;
+		};
+
+		ntu {
+			top-app			= <0>;
+		};
+
+		cgroup_boost {
+			top-app = <1>;
+			foreground = <1>;
+		};
+
+		should_spread { };
+
+		util_est {
+			top-app	= <1>;
+		};
+	};
+};

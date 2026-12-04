@@ -1,0 +1,15 @@
+/ {
+	/* camera mode - touch boost */
+	set5_1: set@501 {
+		/* Boosting margin applied to frequency selection */
+		freqboost {	   		/* LIT MED-L MED-H BIG */
+			top-app         	= < 30 30 30 30>;
+		};
+
+		ecs_dynamic { };
+
+		util_est {
+			top-app	= <1>;
+		};
+	};
+};

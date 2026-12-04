@@ -1,0 +1,1307 @@
+/*
+ * SAMSUNG EXYNOS9955 NPU device tree source
+ *
+ * Copyright (c) 2024 Samsung Electronics Co., Ltd.
+ *		http://www.samsung.com
+ *
+ * SAMSUNG EXYNOS9955 NPU device nodes are listed in this file.
+ * EXYNOS based board files can include this file and provide
+ * values for board specfic bindings.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 as
+ * published by the Free Software Foundation.
+ */
+//#include <dt-bindings/clock/s5e9965.h>
+#include <dt-bindings/soc/samsung/s5e9965-npu.h>
+#include <dt-bindings/soc/samsung/s5e9965-esca-ipc.h>
+
+/ {
+	npu: npu_exynos {
+		compatible = "samsung,exynos-npu";
+		iommus = <&sysmmu_npucon_s0>, <&sysmmu_npucon_s1>;
+		samsung,iommu-group = <&iommu_group_npu>;
+		sysmmu,best-fit;
+		sysmmu,no-size-align;
+		dma-coherent;
+		esca-ipc-channel = <ESCA_IPC_APP__NPU_THERM>;
+
+		interrupts =
+			<GIC_SPI 578 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 579 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 580 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 581 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 592 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI 599 IRQ_TYPE_LEVEL_HIGH>;
+
+		samsung,npusys-corenum = <4>;
+		/* refer to npu-system.h for memory names
+		 * you can add init settings for each memory area
+		 */
+		samsung,npumem-address = /* 0 vaddr paddr size */
+			/bits/ 64 <0 0x20000000 0x20000000 0x100000>,				//npucon_ctrl_s.		npucon_ctrl_s.
+			/bits/ 64 <0 0x20100000 0x20100000 0x100000>,				//npudma_common_sfr		npudma_common_sfr
+			/bits/ 64 <0 0x20200000 0x20200000 0x100000>,				//gnpu_cmdq_top.		npute0_cmdq_top.
+			/bits/ 64 <0 0x20300000 0x20300000 0x100000>,				//npute1_cmdq_top.		npute1_cmdq_top
+			/bits/ 64 <0 0x20400000 0x20400000 0x100000>,				//						npute2_cmdq_top
+			/bits/ 64 <0 0x20500000 0x20500000 0x100000>,				//						npute3_cmdq_top
+			/bits/ 64 <0 0x20800000 0x20800000 0x100000>,				//npusp_ctrl
+			/bits/ 64 <0 0x20900000 0x20900000 0x100000>,				//npuve0_cmdq_top.
+			/bits/ 64 <0 0x20A00000 0x20A00000 0x100000>,				//npuve1_cmdq_top.
+
+			/bits/ 64 <0 0x21400000 0x21400000 0xF00000>,				//cmu_all
+			/bits/ 64 <0 0x21400000 0x21400000 0x300000>,				//cmu_npucon
+			/bits/ 64 <0 0x21700000 0x21700000 0x100000>,				//cmu_dma.
+			/bits/ 64 <0 0x21800000 0x21800000 0x100000>,				//cmu_npute0
+			/bits/ 64 <0 0x21900000 0x21900000 0x100000>,				//cmu_npute1
+			/bits/ 64 <0 0x21a00000 0x21a00000 0x100000>,				//cmu_npute2
+			/bits/ 64 <0 0x21b00000 0x21b00000 0x100000>,				//cmu_npute3
+			/bits/ 64 <0 0x21e00000 0x21e00000 0x100000>,				//cmu_npusp.
+			/bits/ 64 <0 0x21f00000 0x21f00000 0x100000>,				//cmu_ve0
+			/bits/ 64 <0 0x22000000 0x22000000 0x100000>,				//cmu_ve1
+			/bits/ 64 <0 0x22100000 0x22100000 0x200000>,				//cmu_npumem
+
+			/bits/ 64 <0 0x230c0000 0x230c0000 0x10000>,					//		bg3dc2a.
+
+			/bits/ 64 <0 0x400D000 0x400D000 0x1000>,					//stm related regs.
+			/bits/ 64 <0 0x9406000 0x9406000 0x1000>,
+			/bits/ 64 <0 0x9403000 0x9403000 0x1000>,
+			/bits/ 64 <0 0x9404000 0x9404000 0x1000>,
+			/bits/ 64 <0 0x14890000 0x14890000 0x10000>,
+
+			/bits/ 64 <0 0x14860000 0x14860000 0x20000>,					//pmu_alive.
+
+			/bits/ 64 <0 0x20020000 0x20020000 0x1200>,					//npucon_ctrl_ns
+			/bits/ 64 <0 0x2002084C 0x2002084C 0x100>,
+			/bits/ 64 <0 0x20022000 0x20022000 0x4000>,
+			/bits/ 64 <0 0x20020838 0x20020838 0x100>,
+
+			/bits/ 64 <0 0x218D0000 0x218D0000 0x1000>,					//htu_npute0
+			/bits/ 64 <0 0x219D0000 0x219D0000 0x1000>,					//htu_npute1
+			/bits/ 64 <0 0x21AD0000 0x21AD0000 0x1000>,					//htu_npute2
+			/bits/ 64 <0 0x21BD0000 0x21BD0000 0x1000>,					//htu_npute3
+			/bits/ 64 <0 0x21fD0000 0x21fD0000 0x1000>,					//htu_npuve0
+			/bits/ 64 <0 0x220D0000 0x220D0000 0x1000>,					//htu_npuve1
+
+			/bits/ 64 <0 0x14cd0000 0x14cd0000 0x10000>,					//mailbox_apm1_npucon
+			/bits/ 64 <0 0x22300000 0x62410000 0x10000>,					//cmu_ctrl_reg
+
+			/bits/ 64 <0 0x11100000 0x11100000 0x200000>,				//fwmbox
+			/bits/ 64 <2 0x11300000 0x11300000 0x3000000>,				//llc
+			/bits/ 64 <0 0x15000000 0x15000000 0x800000>,				//fwunittest
+			/bits/ 64 <0 0x16000000 0x16000000 0x1000000>,				//ivp_pm
+			/bits/ 64 <0 0x10D00000 0x10D00000 0x100000>,				//dl_out
+			/bits/ 64 <0 0x10E00000 0x10E00000 0x200000>,				//npusp_mem
+			/bits/ 64 <0 0x11000000 0x11000000 0x1000>,					//dhcp.
+			/bits/ 64 <0 0x11001000 0x11001000 0x7000>,					//ivp_dm
+			/bits/ 64 <0 0x11008000 0x11008000 0xF8000>,					//fwlog
+			/bits/ 64 <0 0x30000000 0x30000000 0x40000000>,				//IMB
+			/bits/ 64 <0 0x100000000 0x100000000 0x100000000>,				//IMB_36BIT
+			/bits/ 64 <0 0x0 0x0 0x3000>,							//		cmdq.
+			/bits/ 64 <0 0x0 0x0 0x3000>;							//		BUCK_CONTROL_LOG
+		samsung,npumem-names =
+				"sfrnpucon",	"SFR",
+				"sfrnpudma",	"SFR",
+				"sfrnpute0",	"SFR",
+				"sfrnpute1",	"SFR",
+				"sfrnpute2",	"SFR",
+				"sfrnpute3",	"SFR",
+				"sfrnpusp0",	"SFR",
+				"sfrnpuve0",	"SFR",
+				"sfrnpuve1",	"SFR",
+
+				"sfrblkall",	"SFR",
+				"sfrblknpucon",	"SFR",
+				"sfrblknpudma",	"SFR",
+				"sfrblknpute0",	"SFR",
+				"sfrblknpute1",	"SFR",
+				"sfrblknpute2",	"SFR",
+				"sfrblknpute3",	"SFR",
+				"sfrblknpusp0",	"SFR",
+				"sfrblknpuve0",	"SFR",
+				"sfrblknpuve1",	"SFR",
+				"sfrblknpumem",	"SFR",
+
+				"gpuc2a",	"SFR",
+
+				"sfrcoresight",	"SFR",
+				"sfrcssys_npu",	"SFR",
+				"sfrstm",	"SFR",
+				"sfrstm1",	"SFR",
+				"sfrmctg",	"SFR",
+
+				"pmu_alive",	"SFR",
+
+				"sfrmboxmmap",	"SFR",
+				"sfrmbox0",	"SFR",
+				"sfrmbox1",	"SFR",
+				"sfrmbox2",	"SFR",
+
+				"htu_npute0",	"SFR",
+				"htu_npute1",	"SFR",
+				"htu_npute2",	"SFR",
+				"htu_npute3",	"SFR",
+				"htu_npuve0",	"SFR",
+				"htu_npuve1",	"SFR",
+
+				"mboxapm1npucon",	"SFR",
+				"cmu_ctrl_reg",	"SFR",
+
+				"fwmbox",	"fwmbox",
+				"llc",		"llc",
+				"fwunittest",	"fwunittest",
+				"ivp_pm",	"dsp_ivp_pm.bin",
+				"dl_out",	"dl_out",
+				"NPUSP_mem",	"dsp_mem",
+				"dhcp",		"dhcp",
+				"ivp_dm",	"dsp_ivp_dm.bin",
+				"fwlog",	"fwlog",
+				"CHUNK_IMB",	"IMB",
+				"CHUNK_IMB_36BIT",	"IMB",
+				"CMDQ_TABLE",	"",
+				"BUCK_CONTROL_LOG",	"";
+
+		/* examples of memory area init
+		 *	offset,	val,	mask,
+		 * samsung,npumem-baaw =
+		 *	<0x00, 0x017B00, 0xFFFFFF>,
+		 *	<0x00, 0x017B40, 0xFFFFFF>,
+		 *	...;
+		 */
+
+		/* examples of reg cmd
+		 *	sfr : name of memory area
+		 *	data :
+		 *	<rw	offset	val	mask	mdelay>,
+		 */
+
+		samsung,npucmd-npupgon-sfr =
+			"sfrblknpudma",
+			"sfrblknpumem",
+			"sfrblknpute0",
+			"sfrblknpute1",
+			"sfrblknpute2",
+			"sfrblknpute3",
+			"sfrblknpuve0",
+			"sfrblknpuve1";
+		samsung,npucmd-npupgon-data =
+			<1	0x30000	0x1	0x00000001	0>,
+			<1	0x40000	0x1	0x00000001	0>,
+			<1	0x40000	0x1	0x00000001	0>,
+			<1	0x40000	0x1	0x00000001	0>,
+			<1	0x40000	0x1	0x00000001	0>,
+			<1	0x40000	0x1	0x00000001	0>,
+			<1	0x40000	0x1	0x00000001	0>,
+			<1	0x40000	0x1	0x00000001	0>;
+
+		samsung,npucmd-npusppgon-sfr =
+			"sfrblknpudma",
+			"sfrblknpusp0";
+		samsung,npucmd-npusppgon-data =
+			<1	0x30000	0x1	0x00000001	0>,
+			<1	0x30000	0x1	0x00000001	0>;
+
+		samsung,npucmd-npupgoff-sfr =
+			"sfrblknpudma",
+			"sfrblknpumem",
+			"sfrblknpute0",
+			"sfrblknpute1",
+			"sfrblknpute2",
+			"sfrblknpute3",
+			"sfrblknpuve0",
+			"sfrblknpuve1";
+		samsung,npucmd-npupgoff-data =
+			<1	0x30000	0x0	0x00000001	0>,
+			<1	0x40000	0x0	0x00000001	0>,
+			<1	0x40000	0x0	0x00000001	0>,
+			<1	0x40000	0x0	0x00000001	0>,
+			<1	0x40000	0x0	0x00000001	0>,
+			<1	0x40000	0x0	0x00000001	0>,
+			<1	0x40000	0x0	0x00000001	0>,
+			<1	0x40000	0x0	0x00000001	0>;
+
+		samsung,npucmd-npusppgoff-sfr =
+			"sfrblknpudma",
+			"sfrblknpusp0";
+		samsung,npucmd-npusppgoff-data =
+			<1	0x30000	0x0	0x00000001	0>,
+			<1	0x30000	0x0	0x00000001	0>;
+
+		samsung,npucmd-cpuon-sfr =
+			/* npucon boot up */
+			"sfrnpucon",
+			"sfrnpucon",
+			"sfrnpucon",
+			"sfrnpucon",
+			"sfrnpucon",
+			"sfrnpucon",
+			"sfrnpucon";
+		/*	cmd	offset	value	mask		delay */
+		samsung,npucmd-cpuon-data =
+		/* to power on, npucon_CPU_ALIVE_CTRL.CPU_ALIVE_CTRL should be 0 */
+			<3	0xE0054	0x00000000	0xFFFFFFFF	2>,
+			<1	0xE011C	0x00000000	0xFFFFFFFF	2>,
+			<1	0xE0000	0x00000001	0xFFFFFFFF	2>,
+			<3	0xE0004	0x00000001	0xFFFFFFFF	2>,
+			<1	0xE0008	0x10000000	0xFFFFFFFF	2>,
+			<3	0xE000C	0x10000000	0xFFFFFFFF	2>,
+			<3	0xE0040	0x00000003	0xFFFFFFFF	2>;
+
+		samsung,npucmd-cpuon64-sfr =
+			/* npucon boot up */
+			"sfrblknpucon",
+			"sfrnpucon",
+			"sfrnpucon",
+			"sfrnpucon",
+			"sfrnpucon",
+			"sfrnpucon",
+			"sfrnpucon",
+			"sfrnpucon";
+		/*	cmd	offset	value	mask		delay */
+		samsung,npucmd-cpuon64-data =
+		/* to power on, npucon_CPU_ALIVE_CTRL.CPU_ALIVE_CTRL should be 0 */
+			<1	0x600	0x00000010	0x00000010	2>,
+			<3	0xE0054	0x00000001	0xFFFFFFFF	2>,
+			<1	0xE011C	0x00000000	0xFFFFFFFF	2>,
+			<1	0xE0000	0x00000001	0xFFFFFFFF	2>,
+			<3	0xE0004	0x00000001	0xFFFFFFFF	2>,
+			<1	0xE0008	0x10000000	0xFFFFFFFF	2>,
+			<3	0xE000C	0x10000000	0xFFFFFFFF	2>,
+			<3	0xE0040	0x00000003	0xFFFFFFFF	2>;
+
+		samsung,npucmd-llcaid-sfr =
+			"sfrblknpucon",
+			"sfrblknpucon",
+			"sfrblknpucon",
+			"sfrblknpucon",
+			"sfrblknpucon",
+			"sfrblknpucon",
+			"sfrblknpucon",
+			"sfrblknpucon",
+			"sfrblknpucon",
+			"sfrblknpucon",
+			"sfrblknpucon",
+			"sfrblknpucon",
+			"sfrblknpucon",
+			"sfrblknpucon",
+			"sfrblknpucon",
+			"sfrblknpucon",
+			"sfrblknpucon",
+			"sfrblknpucon",
+			"sfrblknpucon",
+			"sfrblknpucon";
+		/*	cmd	offset	value	mask		delay */
+		samsung,npucmd-llcaid-data =
+		/* llcaid stream */
+			/* D0 port */
+			<1	0x100420	0x101	0xFFFFFFFF	0>,	/* Setting */
+			<1	0x100424	0xC000003	0xFFFFFFFF	0>,	/* Read */
+			<1	0x100428	0xC000003	0xFFFFFFFF	0>,	/* Write */
+			/* D1 port */
+			<1	0x110420	0x101	0xFFFFFFFF	0>,	/* Setting */
+			<1	0x110424	0xC000003	0xFFFFFFFF	0>,	/* Read */
+			<1	0x110428	0xC000003	0xFFFFFFFF	0>,	/* Write */
+			/* D2 port */
+			<1	0x120420	0x101	0xFFFFFFFF	0>,	/* Setting */
+			<1	0x120424	0xC000003	0xFFFFFFFF	0>,	/* Read */
+			<1	0x120428	0xC000003	0xFFFFFFFF	0>,	/* Write */
+			/* D3 port */
+			<1	0x130420	0x101	0xFFFFFFFF	0>,	/* Setting */
+			<1	0x130424	0xC000003	0xFFFFFFFF	0>,	/* Read */
+			<1	0x130428	0xC000003	0xFFFFFFFF	0>,	/* Write */
+		/* llcaid master */
+			/* D0 port */
+			<1	0x100404	0xC000000	0xFFFFFFFF	0>,	/* Read */
+			<1	0x100408	0xC000000	0xFFFFFFFF	0>,	/* Write */
+			/* D1 port */
+			<1	0x110404	0xC000000	0xFFFFFFFF	0>,	/* Read */
+			<1	0x110408	0xC000000	0xFFFFFFFF	0>,	/* Write */
+			/* D2 port */
+			<1	0x120404	0xC000000	0xFFFFFFFF	0>,	/* Read */
+			<1	0x120408	0xC000000	0xFFFFFFFF	0>,	/* Write */
+			/* D3 port */
+			<1	0x130404	0xC000000	0xFFFFFFFF	0>,	/* Read */
+			<1	0x130408	0xC000000	0xFFFFFFFF	0>;	/* Write */
+
+		samsung,npucmd-cpuoff-sfr =
+			"sfrblknpucon",
+			"sfrnpucon";
+		samsung,npucmd-cpuoff-data =
+		/* to power off NPU cores, HWACG should be enable */
+			<1	0x600	0x00		0x00000010	2>,
+			<3	0xE0040	0x00000000	0xFFFFFFFF	2>;
+
+		samsung,npucmd-cpupc-sfr =
+			"sfrnpucon",
+			"sfrnpucon";
+		samsung,npucmd-cpupc-data =
+			<0	0xE00CC	0x00	0xFFFFFFFF	0>,
+			<0	0xE00D0	0x00	0xFFFFFFFF	0>;
+
+		samsung,npucmd-gnpucmdqpc-sfr =
+			"sfrnpute0",
+			"sfrnpute0",
+			"sfrnpute1",
+			"sfrnpute1",
+			"sfrnpute2",
+			"sfrnpute2",
+			"sfrnpute3",
+			"sfrnpute3";
+		samsung,npucmd-gnpucmdqpc-data =
+			<0	0x2300	0x00	0xFFFFFFFF	0>,
+			<0	0x4300	0x00	0xFFFFFFFF	0>,
+			<0	0x2300	0x00	0xFFFFFFFF	0>,
+			<0	0x4300	0x00	0xFFFFFFFF	0>,
+			<0	0x2300	0x00	0xFFFFFFFF	0>,
+			<0	0x4300	0x00	0xFFFFFFFF	0>,
+			<0	0x2300	0x00	0xFFFFFFFF	0>,
+			<0	0x4300	0x00	0xFFFFFFFF	0>;
+
+		samsung,npucmd-npuspcmdqpc-sfr =
+			"sfrnpusp0",
+			"sfrnpusp0";
+		samsung,npucmd-npuspcmdqpc-data =
+			<0	0x12300	0x00	0xFFFFFFFF	0>,
+			<0	0x14300	0x00	0xFFFFFFFF	0>;
+
+		samsung,npucmd-afmnpute0en-sfr =
+			"htu_npute0",
+			"htu_npute0",
+			"htu_npute0",
+			"htu_npute0",
+			"htu_npute0",
+			"htu_npute0",
+			"htu_npute0",
+			"htu_npute0";
+		samsung,npucmd-afmnpute0en-data =
+			<1	0x200	0x00000020	0x00000020	0>,
+			<1	0x06C	0x08A00008	0x08E000FC	0>,
+			<1	0x080	0x02000001	0xFFF0FFF3	0>,
+			<1	0x020	0x00003000	0x00003800	0>,
+			<1	0x048	0x1E00003F	0x3FF000FF	0>,
+			<1	0x200	0x80000000	0x80000000	0>,
+			<1	0x118	0x80000000	0xFFFFFFFF	0>,
+			<1	0x000	0x00000001	0x00000001	0>;
+
+		samsung,npucmd-afmnpute0dis-sfr =
+			"htu_npute0",
+			"htu_npute0",
+			"htu_npute0",
+			"htu_npute0",
+			"htu_npute0",
+			"htu_npute0",
+			"htu_npute0",
+			"htu_npute0";
+		samsung,npucmd-afmnpute0dis-data =
+			<1	0x200	0x00	0x00000020	0>,
+			<1	0x06C	0x00	0x08E000FC	0>,
+			<1	0x080	0x00	0xFFF0FFF3	0>,
+			<1	0x020	0x00	0x00003800	0>,
+			<1	0x048	0x00	0x3FF000FF	0>,
+			<1	0x200	0x00	0x80000000	0>,
+			<1	0x118	0x00	0xFFFFFFFF	0>,
+			<1	0x000	0x00	0x00000001	0>;
+
+		samsung,npucmd-afmnpute1en-sfr =
+			"htu_npute1",
+			"htu_npute1",
+			"htu_npute1",
+			"htu_npute1",
+			"htu_npute1",
+			"htu_npute1",
+			"htu_npute1",
+			"htu_npute1";
+		samsung,npucmd-afmnpute1en-data =
+			<1	0x200	0x00000020	0x00000020	0>,
+			<1	0x06C	0x08A00008	0x08E000FC	0>,
+			<1	0x080	0x02000001	0xFFF0FFF3	0>,
+			<1	0x020	0x00003000	0x00003800	0>,
+			<1	0x048	0x1E00003F	0x3FF000FF	0>,
+			<1	0x200	0x80000000	0x80000000	0>,
+			<1	0x118	0x80000000	0xFFFFFFFF	0>,
+			<1	0x000	0x00000001	0x00000001	0>;
+
+		samsung,npucmd-afmnpute1dis-sfr =
+			"htu_npute1",
+			"htu_npute1",
+			"htu_npute1",
+			"htu_npute1",
+			"htu_npute1",
+			"htu_npute1",
+			"htu_npute1",
+			"htu_npute1";
+		samsung,npucmd-afmnpute1dis-data =
+			<1	0x200	0x00	0x00000020	0>,
+			<1	0x06C	0x00	0x08E000FC	0>,
+			<1	0x080	0x00	0xFFF0FFF3	0>,
+			<1	0x020	0x00	0x00003800	0>,
+			<1	0x048	0x00	0x3FF000FF	0>,
+			<1	0x200	0x00	0x80000000	0>,
+			<1	0x118	0x00	0xFFFFFFFF	0>,
+			<1	0x000	0x00	0x00000001	0>;
+
+		samsung,npucmd-afmnpute2en-sfr =
+			"htu_npute2",
+			"htu_npute2",
+			"htu_npute2",
+			"htu_npute2",
+			"htu_npute2",
+			"htu_npute2",
+			"htu_npute2",
+			"htu_npute2";
+		samsung,npucmd-afmnpute2en-data =
+			<1	0x200	0x00000020	0x00000020	0>,
+			<1	0x06C	0x08A00008	0x08E000FC	0>,
+			<1	0x080	0x02000001	0xFFF0FFF3	0>,
+			<1	0x020	0x00003000	0x00003800	0>,
+			<1	0x048	0x1E00003F	0x3FF000FF	0>,
+			<1	0x200	0x80000000	0x80000000	0>,
+			<1	0x118	0x80000000	0xFFFFFFFF	0>,
+			<1	0x000	0x00000001	0x00000001	0>;
+
+		samsung,npucmd-afmnpute2dis-sfr =
+			"htu_npute2",
+			"htu_npute2",
+			"htu_npute2",
+			"htu_npute2",
+			"htu_npute2",
+			"htu_npute2",
+			"htu_npute2",
+			"htu_npute2";
+		samsung,npucmd-afmnpute2dis-data =
+			<1	0x200	0x00	0x00000020	0>,
+			<1	0x06C	0x00	0x08E000FC	0>,
+			<1	0x080	0x00	0xFFF0FFF3	0>,
+			<1	0x020	0x00	0x00003800	0>,
+			<1	0x048	0x00	0x3FF000FF	0>,
+			<1	0x200	0x00	0x80000000	0>,
+			<1	0x118	0x00	0xFFFFFFFF	0>,
+			<1	0x000	0x00	0x00000001	0>;
+
+		samsung,npucmd-afmnpute3en-sfr =
+			"htu_npute3",
+			"htu_npute3",
+			"htu_npute3",
+			"htu_npute3",
+			"htu_npute3",
+			"htu_npute3",
+			"htu_npute3",
+			"htu_npute3";
+		samsung,npucmd-afmnpute3en-data =
+			<1	0x200	0x00000020	0x00000020	0>,
+			<1	0x06C	0x08A00008	0x08E000FC	0>,
+			<1	0x080	0x02000001	0xFFF0FFF3	0>,
+			<1	0x020	0x00003000	0x00003800	0>,
+			<1	0x048	0x1E00003F	0x3FF000FF	0>,
+			<1	0x200	0x80000000	0x80000000	0>,
+			<1	0x118	0x80000000	0xFFFFFFFF	0>,
+			<1	0x000	0x00000001	0x00000001	0>;
+
+		samsung,npucmd-afmnpute3dis-sfr =
+			"htu_npute3",
+			"htu_npute3",
+			"htu_npute3",
+			"htu_npute3",
+			"htu_npute3",
+			"htu_npute3",
+			"htu_npute3",
+			"htu_npute3";
+		samsung,npucmd-afmnpute3dis-data =
+			<1	0x200	0x00	0x00000020	0>,
+			<1	0x06C	0x00	0x08E000FC	0>,
+			<1	0x080	0x00	0xFFF0FFF3	0>,
+			<1	0x020	0x00	0x00003800	0>,
+			<1	0x048	0x00	0x3FF000FF	0>,
+			<1	0x200	0x00	0x80000000	0>,
+			<1	0x118	0x00	0xFFFFFFFF	0>,
+			<1	0x000	0x00	0x00000001	0>;
+
+		samsung,npucmd-afmnpuve0en-sfr =
+			"htu_npuve0",
+			"htu_npuve0",
+			"htu_npuve0",
+			"htu_npuve0",
+			"htu_npuve0",
+			"htu_npuve0",
+			"htu_npuve0",
+			"htu_npuve0";
+		samsung,npucmd-afmnpuve0en-data =
+			<1	0x200	0x00000020	0x00000020	0>,
+			<1	0x06C	0x08A00008	0x08E000FC	0>,
+			<1	0x080	0x02000001	0xFFF0FFF3	0>,
+			<1	0x020	0x00003000	0x00003800	0>,
+			<1	0x048	0x1E00003F	0x3FF000FF	0>,
+			<1	0x200	0x80000000	0x80000000	0>,
+			<1	0x118	0x80000000	0xFFFFFFFF	0>,
+			<1	0x000	0x00000001	0x00000001	0>;
+
+		samsung,npucmd-afmnpuve0dis-sfr =
+			"htu_npuve0",
+			"htu_npuve0",
+			"htu_npuve0",
+			"htu_npuve0",
+			"htu_npuve0",
+			"htu_npuve0",
+			"htu_npuve0",
+			"htu_npuve0";
+		samsung,npucmd-afmnpuve0dis-data =
+			<1	0x200	0x00	0x00000020	0>,
+			<1	0x06C	0x00	0x08E000FC	0>,
+			<1	0x080	0x00	0xFFF0FFF3	0>,
+			<1	0x020	0x00	0x00003800	0>,
+			<1	0x048	0x00	0x3FF000FF	0>,
+			<1	0x200	0x00	0x80000000	0>,
+			<1	0x118	0x00	0xFFFFFFFF	0>,
+			<1	0x000	0x00	0x00000001	0>;
+
+		samsung,npucmd-afmnpuve1en-sfr =
+			"htu_npuve1",
+			"htu_npuve1",
+			"htu_npuve1",
+			"htu_npuve1",
+			"htu_npuve1",
+			"htu_npuve1",
+			"htu_npuve1",
+			"htu_npuve1";
+		samsung,npucmd-afmnpuve1en-data =
+			<1	0x200	0x00000020	0x00000020	0>,
+			<1	0x06C	0x08A00008	0x08E000FC	0>,
+			<1	0x080	0x02000001	0xFFF0FFF3	0>,
+			<1	0x020	0x00003000	0x00003800	0>,
+			<1	0x048	0x1E00003F	0x3FF000FF	0>,
+			<1	0x200	0x80000000	0x80000000	0>,
+			<1	0x118	0x80000000	0xFFFFFFFF	0>,
+			<1	0x000	0x00000001	0x00000001	0>;
+
+		samsung,npucmd-afmnpuve1dis-sfr =
+			"htu_npuve1",
+			"htu_npuve1",
+			"htu_npuve1",
+			"htu_npuve1",
+			"htu_npuve1",
+			"htu_npuve1",
+			"htu_npuve1",
+			"htu_npuve1";
+		samsung,npucmd-afmnpuve1dis-data =
+			<1	0x200	0x00	0x00000020	0>,
+			<1	0x06C	0x00	0x08E000FC	0>,
+			<1	0x080	0x00	0xFFF0FFF3	0>,
+			<1	0x020	0x00	0x00003800	0>,
+			<1	0x048	0x00	0x3FF000FF	0>,
+			<1	0x200	0x00	0x80000000	0>,
+			<1	0x118	0x00	0xFFFFFFFF	0>,
+			<1	0x000	0x00	0x00000001	0>;
+
+		samsung,npucmd-chknpute0itr-sfr =
+			"htu_npute0";
+		samsung,npucmd-chknpute0itr-data =
+			<0	0x06C	0x08000000	0x08000000	0>;
+
+		samsung,npucmd-clrnpute0itr-sfr =
+			"htu_npute0";
+		samsung,npucmd-clrnpute0itr-data =
+			<1	0x06C	0x08000000	0x08000000	0>;
+
+		samsung,npucmd-ennpute0itr-sfr =
+			"htu_npute0";
+		samsung,npucmd-ennpute0itr-data =
+			<1	0x080	0x00000003	0x00000003	0>;
+
+		samsung,npucmd-disnpute0itr-sfr =
+			"htu_npute0";
+		samsung,npucmd-disnpute0itr-data =
+			<1	0x080	0x00	0x00000003	0>;
+
+		samsung,npucmd-clrnpute0tdc-sfr =
+			"htu_npute0";
+		samsung,npucmd-clrnpute0tdc-data =
+			<1	0x080	0x00	0x0000FFF0	0>;
+
+		samsung,npucmd-chknpute0tdc-sfr =
+			"htu_npute0";
+		samsung,npucmd-chknpute0tdc-data =
+			<0	0x080	0x00	0x0000FFF0	0>;
+
+		samsung,npucmd-chknpuve0itr-sfr =
+			"htu_npuve0";
+		samsung,npucmd-chknpuve0itr-data =
+			<0	0x06C	0x08000000	0x08000000	0>;
+
+		samsung,npucmd-clrnpuve0itr-sfr =
+			"htu_npuve0";
+		samsung,npucmd-clrnpuve0itr-data =
+			<1	0x06C	0x08000000	0x08000000	0>;
+
+		samsung,npucmd-ennpuve0itr-sfr =
+			"htu_npuve0";
+		samsung,npucmd-ennpuve0itr-data =
+			<1	0x080	0x00000003	0x00000003	0>;
+
+		samsung,npucmd-disnpuve0itr-sfr =
+			"htu_npuve0";
+		samsung,npucmd-disnpuve0itr-data =
+			<1	0x080	0x00	0x00000003	0>;
+
+		samsung,npucmd-clrnpuve0tdc-sfr =
+			"htu_npuve0";
+		samsung,npucmd-clrnpuve0tdc-data =
+			<1	0x080	0x00	0x0000FFF0	0>;
+
+		samsung,npucmd-chknpuve0tdc-sfr =
+			"htu_npuve0";
+		samsung,npucmd-chknpuve0tdc-data =
+			<0	0x080	0x00	0x0000FFF0	0>;
+
+		samsung,npucmd-clrnpucondiv-sfr =
+			"sfrblknpucon",
+			"sfrblknpudma";
+		samsung,npucmd-clrnpucondiv-data =
+			<1	0x830	0x00	0x00000010	0>,
+			<1	0x830	0x00	0x00000010	0>;
+
+		samsung,npucmd-clrnpute0div-sfr =
+			"sfrblknpute0";
+		samsung,npucmd-clrnpute0div-data =
+			<1	0x830	0x00	0x00000010	0>;
+
+		samsung,npucmd-clrnpute1div-sfr =
+			"sfrblknpute1";
+		samsung,npucmd-clrnpute1div-data =
+			<1	0x830	0x00	0x00000010	0>;
+
+		samsung,npucmd-clrnpuspdiv-sfr =
+			"sfrblknpusp0";
+		samsung,npucmd-clrnpuspdiv-data =
+			<1	0x830	0x00	0x00000010	0>;
+
+		samsung,npucmd-enablestm-sfr =
+			"sfrnpucon",
+			"sfrnpudma",
+			"sfrnpute0",
+			"sfrnpute1",
+			"sfrnpute2",
+			"sfrnpute3",
+			"sfrnpuve0",
+			"sfrnpuve0",
+			"sfrnpuve0",
+			"sfrnpuve1",
+			"sfrnpuve1",
+			"sfrnpuve1",
+			"sfrnpusp0";
+		/*	cmd	offset	value	mask		delay */
+		samsung,npucmd-enablestm-data =
+			<1	0x20014	0x1	0x00000001	0>,
+			<1	0xF800	0x80000000	0x80000000	0>,
+			<1	0x10004	0x1	0x00000001	0>,
+			<1	0x10004	0x1	0x00000001	0>,
+			<1	0x10004	0x1	0x00000001	0>,
+			<1	0x10004	0x1	0x00000001	0>,
+			<1	0x10004	0x1	0x00000001	0>,
+			<1	0xB0200	0x1	0x00000001	0>,
+			<1	0xF0200	0x1	0x00000001	0>,
+			<1	0x10004	0x1	0x00000001	0>,
+			<1	0xB0200	0x1	0x00000001	0>,
+			<1	0xF0200	0x1	0x00000001	0>,
+			<1	0x01E8	0x1	0x00000001	0>;
+
+		samsung,npucmd-disablestm-sfr =
+			"sfrnpusp0",
+			"sfrnpuve0",
+			"sfrnpuve0",
+			"sfrnpuve0",
+			"sfrnpuve1",
+			"sfrnpuve1",
+			"sfrnpuve1",
+			"sfrnpute0",
+			"sfrnpute1",
+			"sfrnpute2",
+			"sfrnpute3",
+			"sfrnpudma",
+			"sfrnpucon";
+		/*	cmd	offset	value	mask		delay */
+		samsung,npucmd-disablestm-data =
+			<1	0x01E8	0x0	0x00000001	0>,
+			<1	0x10004	0x0	0x00000001	0>,
+			<1	0xB0200	0x0	0x00000001	0>,
+			<1	0xF0200	0x0	0x00000001	0>,
+			<1	0x10004	0x0	0x00000001	0>,
+			<1	0xB0200	0x0	0x00000001	0>,
+			<1	0xF0200	0x0	0x00000001	0>,
+			<1	0x10004	0x0	0x00000001	0>,
+			<1	0x10004	0x0	0x00000001	0>,
+			<1	0x10004	0x0	0x00000001	0>,
+			<1	0x10004	0x0	0x00000001	0>,
+			<1	0xF800	0x0	0x80000000	0>,
+			<1	0x20014	0x0	0x00000001	0>;
+
+		samsung,npucmd-enstmnpucon-sfr =
+		/* npucon enable stm */
+			"sfrnpucon",
+			"sfrnpudma";
+		/*	cmd	offset	value	mask		delay */
+		samsung,npucmd-enstmnpucon-data =
+		/* npucon enable stm */
+			<1	0x20014	0x1	0x00000001	0>,
+			<1	0xF800	0x80000000	0x80000000	0>;
+
+		samsung,npucmd-disstmnpucon-sfr =
+		/* npucon disable stm */
+			"sfrnpudma",
+			"sfrnpucon";
+		/*	cmd	offset	value	mask		delay */
+		samsung,npucmd-disstmnpucon-data =
+		/* npucon disable stm */
+			<1	0xF800	0x0	0x80000000	0>,
+			<1	0x20014	0x0	0x00000001	0>;
+
+		samsung,npucmd-enstmnpusp-sfr =
+		/* npusp enable stm */
+			"sfrnpusp0";
+		/*	cmd	offset	value	mask		delay */
+		samsung,npucmd-enstmnpusp-data =
+		/* npusp enable stm */
+			<1	0x01E8	0x1	0x00000001	0>;
+
+		samsung,npucmd-disstmnpusp-sfr =
+		/* npusp disable stm */
+			"sfrnpusp0";
+		/*	cmd	offset	value	mask		delay */
+		samsung,npucmd-disstmnpusp-data =
+		/* npusp disable stm */
+			<1	0x01E8	0x0	0x00000001	0>;
+
+		samsung,npucmd-enstmnpu-sfr =
+		/* NPU enable stm */
+			"sfrnpuve0",
+			"sfrnpuve0",
+			"sfrnpuve0",
+			"sfrnpuve1",
+			"sfrnpuve1",
+			"sfrnpuve1",
+			"sfrnpute0",
+			"sfrnpute1",
+			"sfrnpute2",
+			"sfrnpute3";
+		/*	cmd	offset	value	mask		delay */
+		samsung,npucmd-enstmnpu-data =
+		/* NPU enable stm */
+			<1	0x10004	0x1	0x00000001	0>,
+			<1	0xB0200	0x1	0x00000001	0>,
+			<1	0xF0200	0x1	0x00000001	0>,
+			<1	0x10004	0x1	0x00000001	0>,
+			<1	0xB0200	0x1	0x00000001	0>,
+			<1	0xF0200	0x1	0x00000001	0>,
+			<1	0x10004	0x1	0x00000001	0>,
+			<1	0x10004	0x1	0x00000001	0>,
+			<1	0x10004	0x1	0x00000001	0>,
+			<1	0x10004	0x1	0x00000001	0>;
+
+		samsung,npucmd-disstmnpu-sfr =
+		/* NPU disble stm */
+			"sfrnpuve0",
+			"sfrnpuve0",
+			"sfrnpuve0",
+			"sfrnpuve1",
+			"sfrnpuve1",
+			"sfrnpuve1",
+			"sfrnpute0",
+			"sfrnpute1",
+			"sfrnpute2",
+			"sfrnpute3";
+		/*	cmd	offset	value	mask		delay */
+		samsung,npucmd-disstmnpu-data =
+		/* NPU disble stm */
+			<1	0x10004	0x0	0x00000001	0>,
+			<1	0xB0200	0x0	0x00000001	0>,
+			<1	0xF0200	0x0	0x00000001	0>,
+			<1	0x10004	0x0	0x00000001	0>,
+			<1	0xB0200	0x0	0x00000001	0>,
+			<1	0xF0200	0x0	0x00000001	0>,
+			<1	0x10004	0x0	0x00000001	0>,
+			<1	0x10004	0x0	0x00000001	0>,
+			<1	0x10004	0x0	0x00000001	0>,
+			<1	0x10004	0x0	0x00000001	0>;
+
+		samsung,npucmd-allow64stm-sfr =
+			"sfrstm",
+			"sfrstm",
+			"sfrstm",
+			"sfrstm",
+			"sfrstm",
+			"sfrstm",
+			"sfrstm";
+		/*	cmd	offset	value	mask		delay */
+		samsung,npucmd-allow64stm-data =
+			<3	0x0D64	0x0		0xFFFFFFFF	0>,
+			<3	0x0D60	0x0		0x00000001	0>,
+			<3	0x0D20	0xFFFFFFFF	0xFFFFFFFF	0>,
+			<3	0x0D00	0xFFFFFFFF	0xFFFFFFFF	0>,
+			<3	0x0D60	0x1		0x00000001	0>,
+			<3	0x0D20	0xFFFFFFFF	0xFFFFFFFF	0>,
+			<3	0x0D00	0xFFFFFFFF	0xFFFFFFFF	0>;
+
+		samsung,npucmd-allow64stm1-sfr =
+			"sfrstm1",
+			"sfrstm1",
+			"sfrstm1",
+			"sfrstm1",
+			"sfrstm1",
+			"sfrstm1",
+			"sfrstm1";
+		samsung,npucmd-allow64stm1-data =
+			<3	0x0D64	0x0		0xFFFFFFFF	0>,
+			<3	0x0D60	0x0		0x00000001	0>,
+			<3	0x0D20	0xFFFFFFFF	0xFFFFFFFF	0>,
+			<3	0x0D00	0xFFFFFFFF	0xFFFFFFFF	0>,
+			<3	0x0D60	0x1		0x00000001	0>,
+			<3	0x0D20	0xFFFFFFFF	0xFFFFFFFF	0>,
+			<3	0x0D00	0xFFFFFFFF	0xFFFFFFFF	0>;
+
+		samsung,npucmd-allow64ns-sfr =
+			"sfrstm",
+			"sfrstm",
+			"sfrstm",
+			"sfrstm",
+			"sfrstm",
+			"sfrstm",
+			"sfrstm";
+		/*	cmd	offset	value	mask		delay */
+		samsung,npucmd-allow64ns-data =
+			<1	0x0D64	0x0		0xFFFFFFFF	0>,
+			<1	0x0D60	0x0		0x00000001	0>,
+			<1	0x0D20	0xFFFFFFFF	0xFFFFFFFF	0>,
+			<1	0x0D00	0xFFFFFFFF	0xFFFFFFFF	0>,
+			<1	0x0D60	0x1		0x00000001	0>,
+			<1	0x0D20	0xFFFFFFFF	0xFFFFFFFF	0>,
+			<1	0x0D00	0xFFFFFFFF	0xFFFFFFFF	0>;
+
+		samsung,npucmd-allow64ns1-sfr =
+			"sfrstm1",
+			"sfrstm1",
+			"sfrstm1",
+			"sfrstm1",
+			"sfrstm1",
+			"sfrstm1",
+			"sfrstm1";
+		samsung,npucmd-allow64ns1-data =
+			<1	0x0D64	0x0		0xFFFFFFFF	0>,
+			<1	0x0D60	0x0		0x00000001	0>,
+			<1	0x0D20	0xFFFFFFFF	0xFFFFFFFF	0>,
+			<1	0x0D00	0xFFFFFFFF	0xFFFFFFFF	0>,
+			<1	0x0D60	0x1		0x00000001	0>,
+			<1	0x0D20	0xFFFFFFFF	0xFFFFFFFF	0>,
+			<1	0x0D00	0xFFFFFFFF	0xFFFFFFFF	0>;
+
+
+		samsung,npucmd-npudma_vc0-sfr =
+			"sfrnpudma",
+			"sfrnpudma",
+			"sfrnpudma",
+			"sfrnpudma",
+			"sfrnpudma",
+			"sfrnpudma",
+			"sfrnpudma",
+			"sfrnpudma",
+			"sfrnpudma",
+			"sfrnpudma",
+			"sfrnpudma",
+			"sfrnpudma",
+			"sfrnpudma",
+			"sfrnpudma",
+			"sfrnpudma",
+			"sfrnpudma",
+			"sfrnpudma",
+			"sfrnpudma",
+			"sfrnpudma",
+			"sfrnpudma",
+			"sfrnpudma",
+			"sfrnpudma",
+			"sfrnpudma",
+			"sfrnpudma",
+			"sfrnpudma",
+			"sfrnpudma",
+			"sfrnpudma",
+			"sfrnpudma",
+			"sfrnpudma",
+			"sfrnpudma",
+			"sfrnpudma",
+			"sfrnpudma";
+		samsung,npucmd-npudma_vc0-data =
+			<1	0xF900	0x00	0x0000001F	0>,
+			<1	0xF904	0x01	0x0000001F	0>,
+			<1	0xF908	0x02	0x0000001F	0>,
+			<1	0xF90C	0x03	0x0000001F	0>,
+			<1	0xF910	0x04	0x0000001F	0>,
+			<1	0xF914	0x05	0x0000001F	0>,
+			<1	0xF918	0x06	0x0000001F	0>,
+			<1	0xF91C	0x07	0x0000001F	0>,
+			<1	0xF920	0x08	0x0000001F	0>,
+			<1	0xF924	0x09	0x0000001F	0>,
+			<1	0xF928	0x0A	0x0000001F	0>,
+			<1	0xF92C	0x0B	0x0000001F	0>,
+			<1	0xF930	0x0C	0x0000001F	0>,
+			<1	0xF934	0x0D	0x0000001F	0>,
+			<1	0xF938	0x0E	0x0000001F	0>,
+			<1	0xF93C	0x0F	0x0000001F	0>,
+			<1	0xF940	0x10	0x0000001F	0>,
+			<1	0xF944	0x11	0x0000001F	0>,
+			<1	0xF948	0x12	0x0000001F	0>,
+			<1	0xF94C	0x13	0x0000001F	0>,
+			<1	0xF950	0x14	0x0000001F	0>,
+			<1	0xF954	0x15	0x0000001F	0>,
+			<1	0xF958	0x16	0x0000001F	0>,
+			<1	0xF95C	0x17	0x0000001F	0>,
+			<1	0xF960	0x18	0x0000001F	0>,
+			<1	0xF964	0x19	0x0000001F	0>,
+			<1	0xF968	0x1A	0x0000001F	0>,
+			<1	0xF96C	0x1B	0x0000001F	0>,
+			<1	0xF970	0x1C	0x0000001F	0>,
+			<1	0xF974	0x1D	0x0000001F	0>,
+			<1	0xF978	0x1E	0x0000001F	0>,
+			<1	0xF97C	0x1F	0x0000001F	0>;
+
+		samsung,imgloader-s2mpu-support = "true";
+		samsung,npusched-tpf-others = <1500>;	/* time in device driver, us */
+		samsung,npusched-afmlimit = <800000>;
+		samsung,npusched-min-active-cores = <1>; /* FW needs atleast one core to be active */
+		samsung,npusched-dvfs =
+			/* devfreq      init    delay   up      delay   down    delay
+			* hispeed_idle_delay hispeed_delay hispeed_freq lowspeed_idle_delay    : exynos-interactive
+			* normal       npu     cpu                             : mode minlock freq
+			*/
+			<&devfreq_2     1300000	30      120     75      85      75
+				30      0       100     100
+				1300000	1300000	0	0	1300000	1300000>,
+			<&devfreq_16     935000	30      120     75      85      30
+				30      0       100     100
+				935000	935000	0	0	935000	935000>,
+			<&devfreq_1	0	0	0	0	0	0
+				0	0	0	0
+				0	0	0	0	0	0>,
+			<&devfreq_0	0	0	0	0	0	0
+				0	0	0	0
+				0	0	0	0	0	0>,
+			<&devfreq_3    1200000	30      120     75      85      75
+				30      0       100     100
+				1200000	1200000	0	0	1200000	1200000>
+			;
+		samsung,npusched-names =
+			"NPU",  "exynos-interactive",
+			"NPUCON",  "exynos-interactive",
+			"INT",	"",
+			"MIF",	"",
+			"NPUSP",  "exynos-interactive";
+
+		samsung,npudvfs-open-dvfs =
+			"NPUCON",
+			"NPU",
+			"NPUSP",
+			"NPUSP";
+		samsung,npudvfs-open-clock =
+			<0	234000>,
+			<0	234000>,
+			<1	1200000>,
+			<0	332000>;
+
+		samsung,npudvfs-close-dvfs =
+			"NPUCON",
+			"NPU",
+			"NPUSP";
+		samsung,npudvfs-close-clock =
+			<0	0>,
+			<0	0>,
+			<0	0>;
+
+		samsung,npudvfs-table-num =
+			/* table_index	type_num */
+			<11 4>;
+
+		samsung,npudvfs-table =
+			/* core      NPUCON       mif      int */
+			<1200000 935000 3738000 664000>,
+			<1200000 800000 3172000 533000>,
+			<1066000 800000 2730000 400000>,
+			<935000 664000 2288000 400000>,
+			<800000 533000 2028000 350000>,
+			<664000 533000 1716000 350000>,
+			<664000 332000 1539000 267000>,
+			<533000 267000 1352000 267000>,
+			<533000 267000 1014000 200000>,
+			<533000 267000 845000 200000>,
+			<533000 267000 676000 133000>;
+
+		samsung,npunode-names =
+			"NPUCON",
+			"NPU0",
+			"NPU1";
+
+		samsung,npunode-num =
+			<12>;
+
+		samsung,npunode-freq =
+			/* dnc   npu0     npu1 */
+			<934000	1401000	1200000>,
+			<934000	1344000	1200000>,
+			<934000	1305000	1200000>,
+			<934000	1248000	1200000>,
+			<934000	1209000	1066000>,
+			<934000	1066000	1066000>,
+			<800000	934000	934000>,
+			<663000	800000	800000>,
+			<533000	663000	663000>,
+			<332000	533000	467000>,
+			<234000	332000	332000>,
+			<234000	234000	332000>;
+
+		samsung,npugovernor-num =
+			/* npu mif int */
+			<10 13 13>;
+
+		samsung,npugovernor-npufreq =
+			/* NPUCON   core */
+			<160000 166000>,
+			<267000 533000>,
+			<533000 664000>,
+			<664000 800000>,
+			<800000 935000>,
+			<800000 1066000>,
+			<800000 1104000>,
+			<935000 1152000>,
+			<935000 1200000>,
+			<935000 1300000>;
+
+		samsung,npugovernor-miffreq =
+			<421000>,
+			<676000>,
+			<845000>,
+			<1014000>,
+			<1352000>,
+			<1539000>,
+			<1716000>,
+			<2028000>,
+			<2288000>,
+			<2730000>,
+			<3172000>,
+			<3738000>,
+			<4206000>;
+
+		samsung,npugovernor-intfreq =
+			<134000>,
+			<134000>,
+			<134000>,
+			<134000>,
+			<134000>,
+			<134000>,
+			<200000>,
+			<267000>,
+			<332000>,
+			<400000>,
+			<530000>,
+			<664000>,
+			<800000>;
+
+		samsung,npuprecision-npufreq-num = <7>;
+		samsung,npuprecision-npufreq-levels =
+			/* NPUCON   core */
+			<267000 533000>,
+			<533000 664000>,
+			<664000 800000>,
+			<800000 935000>,
+			<800000 1066000>,
+			<935000 1200000>,
+			<935000 1300000>;
+		samsung,npuprecision-npufreq-ctrl =
+			/* mid high */
+			<4 6>;
+
+		samsung,npudtm-param =
+			/* target_thermal p_gain i_gain inv_gain period limit_thermal limit_frequncy */
+			<93000 300 1 300 1 85000 800000>;
+
+		samsung,npuinter-isr-cpu-affinity = "0-5";
+
+		samsung,npuproto-task-priority = <1>;	/* SCHED_FIFO, 1 */
+		samsung,npuproto-task-cpu-affinity = "0-5";
+
+		samsung,npuafm-threshold-enable-offset = <0x18>;
+		samsung,npuafm-threshold-level-offset = <0x19>;
+		samsung,npuafm-threshold-level-value = <0x00>;
+
+		samsung,npucidle-value = <0x0>;
+
+		status = "ok";
+
+		vertex_name = "npu";
+
+		configs =
+			<16>,		/* NPU_MAX_BUFFER */
+			<3>,		/* NPU_MAX_PLANE */
+			<32>,		/* NPU_MAX_GRAPH */
+			<16>,		/* NPU_MAX_FRAME */
+			<10>,		/* NPU_MINOR */
+			<1024>,		/* NW_Q_SIZE */
+			<1024>,		/* FRAME_Q_SIZE */
+			<4194304>,	/* NPU_FW_LOG_KEEP_SIZE */
+			<0>,		/* NPU_MAILBOX_DEFAULT_TID */
+			<20>,		/* TCNTO0_OFF */
+			<4096>,		/* NPU_MAILBOX_HDR_SECTION_LEN */
+			<32768>,	/* NPU_MAILBOX_SIZE */
+			<0x80000>,	/* NPU_MAILBOX_BASE */
+			<300>,		/* POWER_DOWN_DELAY_ON_EMERGENCY */
+			<12000>,	/* STREAMOFF_DELAY_ON_EMERGENCY */
+			<0>,		/* NPU_FW_BASE_ADDR */
+			<0>,		/* NPU_CM7_RELEASE_HACK */
+			<0x50E00000>,	/* NPU_SHARED_MEM_PAYLOAD */
+			<0x17EB0000>,	/* NPU_C2AGENT_0 */
+			<0x17EC0000>,	/* NPU_C2AGENT_1 */
+			<0x15010000>,	/* NPU_VOTF */
+			<0x10000>,	/* NPU_VOTF_SIZE */
+			<0>,		/* PBHA_HINT_00 */
+			<1>,		/* PBHA_HINT_01 */
+			<2>,		/* PBHA_HINT_10 */
+			<3>,		/* PBHA_HINT_11 */
+			<0x80000000>,   /* TRANSACTIONS_PER_CORE */
+			<0x02000000>,   /* CMDQ_COMPLEXITY_PER_CORE */
+			<1000000>,      /* LASTQ_TIME_THRESHOLD */
+			<399>,		/* ALPHA */
+			<24684>,	/* BETA */
+			<3000>,		/* Time for clk setting */
+			<0x200000>	/* NPU LLC CHUNK  size in Byte */
+			;
+
+		samsung,npurmem-address {
+			fwmem {
+				memory-region = <&dnc_fw_rmem>;
+				iova = <0x10000000>;
+				size =   <0x800000>;
+			};
+		};
+	};
+
+	hwdevnpucon: hwdev_npucon {
+		compatible = "samsung,exynos-npu-hwdev";
+
+		samsung,npuhwdev-name = "NPUCON";
+		samsung,npuhwdev-id = <NPU_HWDEV_ID_NPUCON>;
+
+//		clocks = <&clock UMUX_CLKCMU_NPUCON_NOC>;
+//		clock-names = "NPUCON_noc";
+
+		/* iommu already has parent as <&pd_npus> */
+//		power-domains = <&pd_npudma>;
+
+		samsung,npuhwdev-type =
+			<(NPU_HWDEV_TYPE_PWRCTRL | NPU_HWDEV_TYPE_CLKCTRL)>;
+
+		iommus = <&sysmmu_npucon_s0>, <&sysmmu_npucon_s1>;
+		samsung,iommu-group = <&iommu_group_npu>;
+		sysmmu,best-fit;
+		sysmmu,no-size-align;
+		dma-coherent;
+		status = "ok";
+	};
+
+	hwdevnpu: hwdev_npu {
+		compatible = "samsung,exynos-npu-hwdev";
+
+		samsung,npuhwdev-name = "NPU";
+		samsung,npuhwdev-id = <NPU_HWDEV_ID_NPU>;
+		samsung,npuhwdev-parent = "NPUCON";
+/*
+		clocks =
+			<&clock UMUX_CLKCMU_NPU0_BUS_USER>;
+		clock-names =
+			"npu00_bus";
+*/
+		power-domains = <&pd_npuve1>;
+
+		samsung,npuhwdev-type =
+			<(NPU_HWDEV_TYPE_PWRCTRL | NPU_HWDEV_TYPE_CLKCTRL | NPU_HWDEV_TYPE_DVFS)>;
+
+		status = "ok";
+	};
+
+	hwdevnpusp: hwdev_npusp {
+		compatible = "samsung,exynos-npu-hwdev";
+
+		samsung,npuhwdev-name = "NPUSP";
+		samsung,npuhwdev-id = <NPU_HWDEV_ID_NPUSP>;
+		samsung,npuhwdev-parent = "NPUCON";
+/*
+		clocks =
+			<&clock UMUX_CLKCMU_VPD_BUS_USER>,
+			<&clock GATE_IP_VPD_QCH>,
+			<&clock DOUT_DIV_CLK_VPD_BUSP>;
+		clock-names =
+			"umux_clkcmu_vpd_bus_user",
+			"gate_ip_vpd_qch",
+			"dout_div_clk_vpd_busp";
+*/
+		power-domains = <&pd_npuve1>;
+
+		samsung,npuhwdev-type =
+			<(NPU_HWDEV_TYPE_PWRCTRL | NPU_HWDEV_TYPE_CLKCTRL | NPU_HWDEV_TYPE_DVFS)>;
+
+		status = "ok";
+	};
+
+	hwdevcl1: hwdev_cl1 {
+		compatible = "samsung,exynos-npu-hwdev";
+
+		samsung,npuhwdev-name = "CL1";
+		samsung,npuhwdev-id = <NPU_HWDEV_ID_CL1>;
+
+		samsung,npuhwdev-type =
+			<NPU_HWDEV_TYPE_DVFS>;
+
+		status = "ok";
+	};
+
+	hwdevmif: hwdev_mif {
+		compatible = "samsung,exynos-npu-hwdev";
+
+		samsung,npuhwdev-name = "MIF";
+		samsung,npuhwdev-id = <NPU_HWDEV_ID_MIF>;
+
+		samsung,npuhwdev-type =
+			<NPU_HWDEV_TYPE_BTS>;
+
+		status = "ok";
+	};
+
+	hwdevint: hwdev_int {
+		compatible = "samsung,exynos-npu-hwdev";
+
+		samsung,npuhwdev-name = "INT";
+		samsung,npuhwdev-id = <NPU_HWDEV_ID_INT>;
+
+		samsung,npuhwdev-type =
+			<NPU_HWDEV_TYPE_BTS>;
+
+		status = "ok";
+	};
+
+	nshare_memory: nshare_mem {
+		compatible = "samsung,exynos-npu-nshare";
+
+		iommus = <&sysmmu_npucon_s0>, <&sysmmu_npucon_s1>;
+		samsung,iommu-group = <&iommu_group_npu>;
+		sysmmu,best-fit;
+		sysmmu,no-size-align;
+		status = "ok";
+	};
+
+	manual_memory: manual_mem {
+		compatible = "samsung,exynos-npu-manual";
+		dma-coherent;
+
+		status = "ok";
+	};
+
+	nshare_manual: nshare_manual {
+		compatible = "samsung,exynos-npu-nshare-manual";
+
+		status = "ok";
+	};
+};
+

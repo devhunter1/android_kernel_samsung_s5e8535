@@ -1,0 +1,493 @@
+/*
+* SAMSUNG  S5E9965 SoC PM Domains device tree source
+*
+* Copyright (c) 2023 Samsung Electronics Co., Ltd.
+*      http://www.samsung.com
+*
+* SAMSUNG S5E9965 SoC PM domains device nodes are listed in this file.
+* S5E9965 based board files can include this file and provide
+* values for board specfic bindings.
+*
+* This program is free software; you can redistribute it and/or modify
+* it under the terms of the GNU General Public License version 2 as
+* published by the Free Software Foundation.
+*/
+#include <dt-bindings/power/exynos-power.h>
+
+/ {
+	pd_aud: pd_aud@148618C0 {
+		compatible = "samsung,exynos-pd";
+		reg = <0x0 0x148618C0 0x20>;
+		cal_id = <0xB1380000>;
+		need_smc = <0x1F010204>;
+		cmu_id = <0x1F200000>;
+		status = "okay";
+		#power-domain-cells = <0>;
+		skip-idle-ip;
+	};
+
+	pd_audsp: pd_audsp@14861900 {
+		compatible = "samsung,exynos-pd";
+		reg = <0x0 0x14861900 0x20>;
+		cal_id = <0xB1380001>;
+		need_smc = <0x1F070000>;
+		cmu_id = <0x1F600000>;
+		status = "okay";
+		#power-domain-cells = <0>;
+		parent = <&pd_aud>;
+		skip-idle-ip;
+	};
+
+	pd_aoccsis: pd_aoccsis@14861D00 {
+		compatible = "samsung,exynos-pd";
+		reg = <0x0 0x14861D00 0x20>;
+		cal_id = <0xB1380002>;
+		need_smc = <0x27010204>;
+		cmu_id = <0x27000000>;
+		status = "okay";
+		#power-domain-cells = <0>;
+	};
+
+	pd_byrp: pd_byrp@14861940 {
+		compatible = "samsung,exynos-pd";
+		reg = <0x0 0x14861940 0x20>;
+		cal_id = <0xB1380003>;
+		need_smc = <0x24010204>;
+		cmu_id = <0x24000000>;
+		status = "okay";
+		parent = <&pd_aoccsis>;
+		#power-domain-cells = <0>;
+	};
+
+	pd_csis: pd_csis@14861D40 {
+		compatible = "samsung,exynos-pd";
+		reg = <0x0 0x14861D40 0x20>;
+		cal_id = <0xB1380004>;
+		need_smc = <0x27410204>;
+		cmu_id = <0x27400000>;
+		status = "okay";
+		parent = <&pd_aoccsis>;
+		#power-domain-cells = <0>;
+	};
+
+	pd_dcpu: pd_dcpu@14861D80 {
+		compatible = "samsung,exynos-pd";
+		reg = <0x0 0x14861D80 0x20>;
+		cal_id = <0xB1380005>;
+		need_smc = <0x19810204>;
+		cmu_id = <0x19800000>;
+		status = "okay";
+		#power-domain-cells = <0>;
+	};
+
+	pd_dpub: pd_dpub@14861DC0 {
+		compatible = "samsung,exynos-pd";
+		reg = <0x0 0x14861DC0 0x20>;
+		cal_id = <0xB1380006>;
+		need_smc = <0x18010204>;
+		cmu_id = <0x18000000>;
+		status = "okay";
+		#power-domain-cells = <0>;
+	};
+
+	pd_dpuf0: pd_dpuf0@14861E00 {
+		compatible = "samsung,exynos-pd";
+		reg = <0x0 0x14861E00 0x20>;
+		cal_id = <0xB1380007>;
+		need_smc = <0x18810204>;
+		cmu_id = <0x18800000>;
+		status = "okay";
+		parent = <&pd_dpub>;
+		#power-domain-cells = <0>;
+		pd-boot-on;
+	};
+
+	pd_dpuf1: pd_dpuf1@14861E40 {
+		compatible = "samsung,exynos-pd";
+		reg = <0x0 0x14861E40 0x20>;
+		cal_id = <0xB1380008>;
+		need_smc = <0x18A10204>;
+		cmu_id = <0x18A00000>;
+		status = "okay";
+		parent = <&pd_dpuf0>;
+		#power-domain-cells = <0>;
+		pd-boot-on;
+	};
+
+	pd_g3d: pd_g3d@14861E80 {
+		compatible = "samsung,exynos-pd";
+		reg = <0x0 0x14861E80 0x20>;
+		cal_id = <0xB1380009>;
+		need_smc = <0x23010204>;
+		cmu_id = <0x23020000>;
+		status = "okay";
+		#power-domain-cells = <0>;
+	};
+
+	pd_g3dcore: pd_g3dcore@14861EC0 {
+		compatible = "samsung,exynos-pd";
+		reg = <0x0 0x14861EC0 0x20>;
+		cal_id = <0xB138000A>;
+		cmu_id = <0x23030000>;
+		status = "okay";
+		parent = <&pd_g3d>;
+		#power-domain-cells = <0>;
+	};
+
+	pd_hsi0: pd_hsi0@14861F40 {
+		compatible = "samsung,exynos-pd";
+		reg = <0x0 0x14861F40 0x20>;
+		cal_id = <0xB138000B>;
+		need_smc = <0x38810204>;
+		cmu_id = <0x38800000>;
+		status = "okay";
+		#power-domain-cells = <0>;
+		skip-idle-ip;
+	};
+
+	pd_icpu: pd_icpu@14861F80 {
+		compatible = "samsung,exynos-pd";
+		reg = <0x0 0x14861F80 0x20>;
+		cal_id = <0xB138000C>;
+		need_smc = <0x24810204>;
+		cmu_id = <0x24800000>;
+		status = "okay";
+		parent = <&pd_aoccsis>;
+		#power-domain-cells = <0>;
+	};
+
+	pd_lme: pd_lme@14861FC0 {
+		compatible = "samsung,exynos-pd";
+		reg = <0x0 0x14861FC0 0x20>;
+		cal_id = <0xB138000D>;
+		need_smc = <0x2B810204>;
+		cmu_id = <0x2B800000>;
+		status = "okay";
+		parent = <&pd_icpu>;
+		#power-domain-cells = <0>;
+	};
+
+	pd_m2m: pd_m2m@14862000 {
+		compatible = "samsung,exynos-pd";
+		reg = <0x0 0x14862000 0x20>;
+		cal_id = <0xB138000E>;
+		need_smc = <0x1D810204>;
+		cmu_id = <0x1D800000>;
+		status = "okay";
+		#power-domain-cells = <0>;
+	};
+
+	pd_mcsc: pd_mcsc@14862040 {
+		compatible = "samsung,exynos-pd";
+		reg = <0x0 0x14862040 0x20>;
+		cal_id = <0xB138000F>;
+		need_smc = <0x25810204>;
+		cmu_id = <0x25800000>;
+		status = "okay";
+		parent = <&pd_aoccsis>;
+		#power-domain-cells = <0>;
+	};
+
+	pd_mfc: pd_mfc@14862080 {
+		compatible = "samsung,exynos-pd";
+		reg = <0x0 0x14862080 0x20>;
+		cal_id = <0xB1380010>;
+		need_smc = <0x1C010204>;
+		cmu_id = <0x1C000000>;
+		status = "okay";
+		#power-domain-cells = <0>;
+	};
+
+	pd_mfd: pd_mfd@148620C0 {
+		compatible = "samsung,exynos-pd";
+		reg = <0x0 0x148620C0 0x20>;
+		cal_id = <0xB1380011>;
+		need_smc = <0x1C810204>;
+		cmu_id = <0x1C800000>;
+		status = "okay";
+		#power-domain-cells = <0>;
+	};
+
+	pd_mlsc: pd_mlsc@148621C0 {
+		compatible = "samsung,exynos-pd";
+		reg = <0x0 0x148621C0 0x20>;
+		cal_id = <0xB1380012>;
+		need_smc = <0x27810204>;
+		cmu_id = <0x27800000>;
+		status = "okay";
+		parent = <&pd_aoccsis>;
+		#power-domain-cells = <0>;
+	};
+
+	pd_msnr: pd_msnr@14862200 {
+		compatible = "samsung,exynos-pd";
+		reg = <0x0 0x14862200 0x20>;
+		cal_id = <0xB1380013>;
+		need_smc = <0x26010204>;
+		cmu_id = <0x26000000>;
+		status = "okay";
+		parent = <&pd_aoccsis>;
+		#power-domain-cells = <0>;
+	};
+
+	pd_mtnr: pd_mtnr@14862240 {
+		compatible = "samsung,exynos-pd";
+		reg = <0x0 0x14862240 0x20>;
+		cal_id = <0xB1380014>;
+		need_smc = <0x26810204>;
+		cmu_id = <0x26800000>;
+		status = "okay";
+		parent = <&pd_msnr>;
+		#power-domain-cells = <0>;
+	};
+
+	pd_vps: pd_vps@14862980 {
+		compatible = "samsung,exynos-pd";
+		reg = <0x0 0x14862980 0x20>;
+		cal_id = <0xB1380015>;
+		need_smc = <0x29010204>;
+		cmu_id = <0x29000000>;
+		status = "okay";
+		#power-domain-cells = <0>;
+	};
+
+	pd_npe: pd_npe@148623C0 {
+		compatible = "samsung,exynos-pd";
+		reg = <0x0 0x148623C0 0x20>;
+		cal_id = <0xB1380016>;
+		need_smc = <0x2A010204>;
+		cmu_id = <0x2A000000>;
+		status = "okay";
+		parent = <&pd_vps>;
+		#power-domain-cells = <0>;
+	};
+
+	pd_npucon: pd_npucon@14862400 {
+		compatible = "samsung,exynos-pd";
+		reg = <0x0 0x14862400 0x20>;
+		cal_id = <0xB1380017>;
+		need_smc = <0x21410204>;
+		cmu_id = <0x21400000>;
+		status = "okay";
+		#power-domain-cells = <0>;
+	};
+
+	pd_npumem: pd_npumem@14862500 {
+		compatible = "samsung,exynos-pd";
+		reg = <0x0 0x14862500 0x20>;
+		cal_id = <0xB1380018>;
+		cmu_id = <0x22100000>;
+		status = "okay";
+		parent = <&pd_npucon>;
+		#power-domain-cells = <0>;
+	};
+
+	pd_npuve1: pd_npuve1@148626C0 {
+		compatible = "samsung,exynos-pd";
+		reg = <0x0 0x148626C0 0x20>;
+		cal_id = <0xB1380019>;
+		cmu_id = <0x22000000>;
+		status = "okay";
+		#power-domain-cells = <0>;
+		parent = <&pd_npumem>;
+	};
+
+	pd_pcie0: pd_pcie0@14862700 {
+		compatible = "samsung,exynos-pd";
+		reg = <0x0 0x14862700 0x20>;
+		cal_id = <0xB138001a>;
+		need_smc = <0x39010204>;
+		cmu_id = <0x39000000>;
+		status = "okay";
+		#power-domain-cells = <0>;
+		skip-idle-ip;
+	};
+
+	pd_pcie1: pd_pcie1@14862740 {
+		compatible = "samsung,exynos-pd";
+		reg = <0x0 0x14862740 0x20>;
+		cal_id = <0xB138001b>;
+		need_smc = <0x39810204>;
+		cmu_id = <0x39800000>;
+		status = "okay";
+		#power-domain-cells = <0>;
+		skip-idle-ip;
+	};
+
+	pd_rgbp: pd_rgbp@14862900 {
+		compatible = "samsung,exynos-pd";
+		reg = <0x0 0x14862900 0x20>;
+		cal_id = <0xB138001c>;
+		need_smc = <0x25010204>;
+		cmu_id = <0x25000000>;
+		status = "okay";
+		#power-domain-cells = <0>;
+		parent = <&pd_aoccsis>;
+	};
+
+	pd_vts: pd_vts@14861A00 {
+		compatible = "samsung,exynos-pd";
+		reg = <0x0 0x14861A00 0x20>;
+		cal_id = <0xB138001D>;
+		need_smc = <0x15022000>;
+		cmu_id = <0x15000030>;
+		status = "okay";
+		#power-domain-cells = <0>;
+		skip-idle-ip;
+	};
+
+	pd_yuvp: pd_yuvp@148629C0 {
+		compatible = "samsung,exynos-pd";
+		reg = <0x0 0x148629C0 0x20>;
+		cal_id = <0xB138001E>;
+		need_smc = <0x28810204>;
+		cmu_id = <0x28800000>;
+		status = "okay";
+		parent = <&pd_aoccsis>;
+		#power-domain-cells = <0>;
+	};
+	dbgdev-pd-aud {
+		compatible = "samsung,exynos-pd-dbg";
+		power-domains = <&pd_aud>;
+		};
+
+	dbgdev-pd-audsp {
+		compatible = "samsung,exynos-pd-dbg";
+		power-domains = <&pd_audsp>;
+		};
+
+	dbgdev-pd-byrp {
+		compatible = "samsung,exynos-pd-dbg";
+		power-domains = <&pd_byrp>;
+		};
+
+	dbgdev-pd-csis {
+		compatible = "samsung,exynos-pd-dbg";
+		power-domains = <&pd_csis>;
+		};
+
+	dbgdev-pd-dcpu {
+		compatible = "samsung,exynos-pd-dbg";
+		power-domains = <&pd_dcpu>;
+		};
+
+	dbgdev-pd-dpub {
+		compatible = "samsung,exynos-pd-dbg";
+		power-domains = <&pd_dpub>;
+		};
+
+	dbgdev-pd-dpuf0 {
+		compatible = "samsung,exynos-pd-dbg";
+		power-domains = <&pd_dpuf0>;
+		};
+
+	dbgdev-pd-dpuf1 {
+		compatible = "samsung,exynos-pd-dbg";
+		power-domains = <&pd_dpuf1>;
+		};
+
+	dbgdev-pd-g3dcore {
+		compatible = "samsung,exynos-pd-dbg";
+		power-domains = <&pd_g3dcore>;
+		};
+
+	dbgdev-pd-hsi0 {
+		compatible = "samsung,exynos-pd-dbg";
+		power-domains = <&pd_hsi0>;
+		};
+
+	dbgdev-pd-icpu {
+		compatible = "samsung,exynos-pd-dbg";
+		power-domains = <&pd_icpu>;
+		};
+
+	dbgdev-pd-lme {
+		compatible = "samsung,exynos-pd-dbg";
+		power-domains = <&pd_lme>;
+		};
+
+	dbgdev-pd-m2m {
+		compatible = "samsung,exynos-pd-dbg";
+		power-domains = <&pd_m2m>;
+		};
+
+	dbgdev-pd-mcsc {
+		compatible = "samsung,exynos-pd-dbg";
+		power-domains = <&pd_mcsc>;
+		};
+
+	dbgdev-pd-mlsc {
+		compatible = "samsung,exynos-pd-dbg";
+		power-domains = <&pd_mlsc>;
+		};
+
+	dbgdev-pd-msnr {
+		compatible = "samsung,exynos-pd-dbg";
+		power-domains = <&pd_msnr>;
+		};
+
+	dbgdev-pd-mtnr {
+		compatible = "samsung,exynos-pd-dbg";
+		power-domains = <&pd_mtnr>;
+		};
+
+	dbgdev-pd-mfc {
+		compatible = "samsung,exynos-pd-dbg";
+		power-domains = <&pd_mfc>;
+		};
+
+	dbgdev-pd-mfd {
+		compatible = "samsung,exynos-pd-dbg";
+		power-domains = <&pd_mfd>;
+		};
+
+	dbgdev-pd-vps {
+		compatible = "samsung,exynos-pd-dbg";
+		power-domains = <&pd_vps>;
+		};
+
+	dbgdev-pd-npe {
+		compatible = "samsung,exynos-pd-dbg";
+		power-domains = <&pd_npe>;
+		};
+
+	dbgdev-pd-npucon {
+		compatible = "samsung,exynos-pd-dbg";
+		power-domains = <&pd_npucon>;
+		};
+
+	dbgdev-pd-npumem {
+		compatible = "samsung,exynos-pd-dbg";
+		power-domains = <&pd_npumem>;
+		};
+
+	dbgdev-pd-npuve1 {
+		compatible = "samsung,exynos-pd-dbg";
+		power-domains = <&pd_npuve1>;
+		};
+
+	dbgdev-pd-pcie0 {
+		compatible = "samsung,exynos-pd-dbg";
+		power-domains = <&pd_pcie0>;
+		};
+
+	dbgdev-pd-pcie1 {
+		compatible = "samsung,exynos-pd-dbg";
+		power-domains = <&pd_pcie1>;
+		};
+
+	dbgdev-pd-vts {
+		compatible = "samsung,exynos-pd-dbg";
+		power-domains = <&pd_vts>;
+		};
+
+	dbgdev-pd-rgbp {
+		compatible = "samsung,exynos-pd-dbg";
+		power-domains = <&pd_rgbp>;
+		};
+
+	dbgdev-pd-yuvp {
+		compatible = "samsung,exynos-pd-dbg";
+		power-domains = <&pd_yuvp>;
+		};
+};

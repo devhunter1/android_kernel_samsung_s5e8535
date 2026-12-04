@@ -1,0 +1,59 @@
+/*
+ * copyright (c) 2024 samsung electronics co., ltd.
+ *		http://www.samsung.com
+ *
+ * this program is free software; you can redistribute it and/or modify
+ * it under the terms of the gnu general public license version 2 as
+ * published by the free software foundation.
+ */
+
+#include <dt-bindings/clock/s5e9965.h>
+/{
+	contexthub_0: contexthub {
+		compatible = "samsung,exynos-nanohub";
+		memory-region = <&contexthub_rmem>;
+		/* INTREQ MAILBOX_AP2CHUB */
+		interrupts = <GIC_SPI INTREQ__MAILBOX_CHUB2AP IRQ_TYPE_LEVEL_HIGH>, <GIC_SPI INTREQ__WDT_CHUB IRQ_TYPE_LEVEL_HIGH>;
+		reg =   <0x0 0x14DF0000 0x000200>, /* mailbox */
+			<0x0 0x15C00000 0x180000>, /* sram */
+			<0x0 0x15890000 0x000100>, /* dumpgpr */
+			<0x0 0x15850000 0x002000>, /* barac_chub */
+			<0x0 0x15EE0000 0x002000>; /* barac_ld_chubvts */
+		reg-names = "mailbox",
+				"sram",
+				"dumpgpr",
+				"barac_chub",
+				"barac_ld_chubvts";
+		barac,names = "barac_chub", "barac_ld_chubvts";
+		barac,sizes = <10 4>;
+		barac,values = </* barac_chub */
+				0x1804 0xC0000000 0x0017F 0x15C00 /* CHUB SRAM */
+				0x1814 0x00000300 0x004FF 0x15400 /* VTS SRAM */
+				0x1824 0xC0040000 0x4023F 0x15800 /* CHUB SFR */
+				0x1834 0xC0041000 0x4100F 0x15E00 /* CMU_CHUBVTS */
+				0x1844 0xC0041070 0x411EF 0x15E70 /* CHUBVTS SFR */
+				0x1854 0x00042000 0x420FF 0x27000 /* CSIS SFR */
+				0x1864 0xC004F000 0x4F02F 0x60100 /* PMU_SUB_SFR */
+				0x1874 0xC0054800 0x54FFF 0x14800 /* ALIVE SFR */
+				0x1884 0x00060000 0xDFFFF 0x80000 /* DRAM */
+				0x1894 0xC0050000 0x50001 0x10000 /* CHIP ID */
+				/* barac_ld_chubvts */
+				0x1804 0xC0014800 0x14FFF 0x14800 /* ALIVE SFR */
+				0x1814 0xC0060000 0xFFFFF 0x60000 /* DRAM */
+				0x1824 0xC0027000 0x270FF 0x27000 /* CSIS SFR */
+				0x1834 0xC0010000 0x10001 0x10000 /* CHIP ID */>;
+		smc-required = "true";
+		multi-os = "enabled";
+		hardfault-debug = "enabled";
+		/* chub dfs governer */
+		chub-dfs-gov = "disabled";
+		/* chub dvfs */
+		chub-dvfs = "disabled";
+		/* chub-dvfs-level = <400000 200000>; */
+		chub-no-baaw;
+		use_alive_mct;
+		clocks = <&clock DOUT_CLKALIVE_CHUBVTS_NOC>,
+			 <&clock DOUT_CLKALIVE_CHUB_PERI>;
+		clock-names = "chub_bus", "chub_peri";
+	};
+};

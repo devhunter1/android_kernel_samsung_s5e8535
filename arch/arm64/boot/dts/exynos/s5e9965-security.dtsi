@@ -1,0 +1,220 @@
+/*
+ * SAMSUNG S5E9965 SoC security device tree source
+ *
+ * Copyright (c) 2025 Samsung Electronics Co., Ltd.
+ *              http://www.samsung.com
+ *
+ * SAMSUNG S5E9965 SoC security device nodes are listed in this file.
+ * EXYNOS based board files can include this file and provide
+ * values for board specfic bindings.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 as
+ * published by the Free Software Foundation.
+ */
+
+#include <dt-bindings/interrupt-controller/s5e9965.h>
+#include <dt-bindings/interrupt-controller/s5e9965_evt1_specific.h>
+
+/ {
+	s2mpu {
+		compatible = "samsung,exynos-s2mpu";
+		memory_region = <&s2mpu_table>;
+		subsystem-num = <23>;
+		subsystem-names = "MFC0",
+				  "MFC1",
+				  "ABOX",
+				  "VTS",
+				  "DNC",
+				  "CHUB",
+				  "G3D_TMR",
+				  "ISP_ICPU",
+				  "APV",
+				  "HIFI",
+				  "VPS",
+				  "PCIE0_GEN4_2L",
+				  "PCIE1_GEN4_2L",
+				  "MFC2",
+				  "SCALER",
+				  "APM",
+				  "SYSTEM",
+				  "TZMP2_MFC0",
+				  "TZMP2_MFC1",
+				  "TZMP2_MFC2",
+				  "TZMP2_SCALER",
+				  "TZMP2_DPU",
+				  "TZMP2_GPU";
+		instance-num = <30>;
+		instance-names = "ALIVE_S0",
+				 "AUD_S0",
+				 "BYRP_S0",
+				 "CPUCL0_S0",
+				 "CSIS_S0",
+				 "DPUF0_S0",
+				 "DPUF1_S0",
+				 "G3D_S0",
+				 "HSI0_S0",
+				 "ICPU_S0",
+				 "LME_S0",
+				 "M2M_S0",
+				 "M2M_S1",
+				 "MCSC_S0",
+				 "MFC_S0",
+				 "MFD_S0",
+				 "MLSC_S0",
+				 "MTNR_S0",
+				 "SK2_S0",
+				 "NPE_S0",
+				 "NPUCON_S0",
+				 "NPUCON_S1",
+				 "PCIE0_S0",
+				 "PCIE1_S0",
+				 "PERIS_S0",
+				 "RGBP_S0",
+				 "UFS_S0",
+				 "VPS_S0",
+				 "YUVP_S0",
+				 "AUD_S1";
+		irqcnt = <30>;
+		interrupts = <GIC_SPI INTREQ__S2MPU_S0_ALIVE_S2_NONSECURE IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__SYSMMU_AUD_S2_NS IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__SYSMMU_S0_BYRP_S2_NS IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__S2MPU_S0_CPUCL0_NS IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__SYSMMU_S0_CSIS_S2_NS IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__DPUF0_SYSMMU_S0_DPUF0_S2_NS IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__DPUF1_SYSMMU_S0_DPUF1_S2_NS IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__S2MPU_G3D_S0_STAGE2_NONSECURE IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__S2MPU_S0_HSI0_S2_NS IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__SYSMMU_S0_ICPU_S2_NS IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__SYSMMU_S0_LME_S2_NONSECURE IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__SYSMMU_M2M_S0_STAGE2_NONSEC IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__SYSMMU_M2M_S1_STAGE2_NONSEC IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__SYSMMU_S0_MCSC_S2_NS IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__SYSMMU_MFC_S0_interrupt_s2_ns IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__SYSMMU_MFD_S0_interrupt_s2_ns IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__SYSMMU_S0_MLSC_S2_NS IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__SYSMMU_S0_MTNR_S2_NS IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__SYSMMU_S0_SK2_s2_ns IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__SYSMMU_S0_NPE_S2_NS IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__FROM_NPUCON_SYSMMU_NPUCON_S0_O_STAGE2_NONSEC IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__FROM_NPUCON_SYSMMU_NPUCON_S1_O_STAGE2_NONSEC IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__SYSMMU_PCIE_S0_STAGE2_NONSECURE_PCIE0 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__SYSMMU_PCIE_S0_STAGE2_NONSECURE_PCIE1 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__S2MPU_PERIS_S2_NS IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__SYSMMU_S0_RGBP_S2_NS IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__SYSMMU_UFS_S2_NONSECURE IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__SYSMMU_S0_VPS_S2_NS IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__SYSMMU_S0_YUVP_S2_NS IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__SYSMMU_AUDSP_S2_NS IRQ_TYPE_LEVEL_HIGH>;
+
+		/* PM QoS for SSS */
+//		pm-qos-sss-support;
+//		sss-freq-domain = "INT";
+//		qos-sss-freq = <400000>;
+
+		/* S2MPU version */
+		s2mpu-version = <0x90>;
+
+		/* S2MPU Revision version */
+		s2mpu-revision = <0x2>;
+	};
+
+	exynos-el2 {
+		compatible = "samsung,exynos-el2";
+		interrupts = <GIC_SPI INTREQ__S2_LV3_TABLE_ALLOC IRQ_TYPE_LEVEL_HIGH>;
+		memory-region = <&host_s2_pgtable>;
+		host-s2-pgtable-support;
+	};
+
+	exynos-hvm {
+		compatible = "samsung,exynos-hvm";
+		memory-region = <&vm_pgtable>;
+	};
+
+	/* tbase */
+	tee {
+		compatible = "samsung,exynos-tee";
+		interrupts = <GIC_SPI INTREQ__TBASE IRQ_TYPE_LEVEL_HIGH>;
+	};
+
+	tee-tui {
+		compatible = "samsung,exynos-tui";
+		samsung,tzmp;
+	};
+
+	/* Secure Log */
+	seclog {
+		compatible = "samsung,exynos-seclog";
+		interrupts = <GIC_SPI INTREQ__SECURE_LOG IRQ_TYPE_LEVEL_HIGH>;
+		memory-region = <&seclog_mem>;
+	};
+
+	smc_logging {
+		compatible = "samsung,exynos-smc_logging";
+		memory-region = <&smc_logging_mem>;
+	};
+
+	tzasc {
+		compatible = "samsung,exynos-tzasc";
+		channel = <4>;
+		tzc_ver = <400>;
+		irqcnt = <4>;
+		interrupts = <GIC_SPI INTREQ__DMC_TZCINT_D0_MIF0 IRQ_TYPE_LEVEL_HIGH>,
+			   <GIC_SPI INTREQ__DMC_TZCINT_D1_MIF0 IRQ_TYPE_LEVEL_HIGH>,
+			   <GIC_SPI INTREQ__DMC_TZCINT_D0_MIF1 IRQ_TYPE_LEVEL_HIGH>,
+			   <GIC_SPI INTREQ__DMC_TZCINT_D1_MIF1 IRQ_TYPE_LEVEL_HIGH>;
+		/* give affinity to core #2 for TZASC interrupt */
+		interrupt-affinity = <0x4>;
+	};
+
+	seh {
+		compatible = "samsung,exynos-seh";
+	};
+
+//	ppmpu {
+//		compatible = "samsung,exynos-ppmpu";
+//		channel = <4>;
+//		tzc_ver = <400>;
+//		irqcnt = <4>;
+//		interrupts = <GIC_SPI INTREQ__DMC_PPMPINT_MIF0 IRQ_TYPE_LEVEL_HIGH>,
+//			   <GIC_SPI INTREQ__DMC_PPMPINT_MIF1 IRQ_TYPE_LEVEL_HIGH>,
+//			   <GIC_SPI INTREQ__DMC_PPMPINT_MIF2 IRQ_TYPE_LEVEL_HIGH>,
+//			   <GIC_SPI INTREQ__DMC_PPMPINT_MIF3 IRQ_TYPE_LEVEL_HIGH>;
+//	};
+
+	hdcp {
+		compatible = "samsung,exynos-hdcp";
+		interrupts = <GIC_SPI INTREQ__HDCP IRQ_TYPE_LEVEL_HIGH>;
+	};
+
+	secmem {
+		compatible = "samsung,exynos-secmem";
+		memory-region = <&crypto>, <&vstream>;
+	};
+
+	/* Secure RPMB */
+	ufs-srpmb {
+		compatible = "samsung,ufs-srpmb";
+		interrupts = <GIC_SPI INTREQ__RPMB IRQ_TYPE_LEVEL_HIGH>;
+	};
+
+//	fmp {
+//		compatible = "samsung,exynos-fmp";
+//	};
+
+	psp: psp {
+		compatible = "samsung,exynos-psp";
+		interrupts = <GIC_SPI INTREQ__MAILBOX_PSP_AP_NS IRQ_TYPE_LEVEL_HIGH>,
+			   <GIC_SPI INTREQ__PSP_WDT IRQ_TYPE_LEVEL_HIGH>;
+	};
+
+	custos {
+		compatible = "exynos,custos";
+	};
+
+	/* SecurityDumpManager */
+	sdm {
+		compatible = "samsung,exynos-sdm";
+		sdm_enable = "true";
+	};
+};

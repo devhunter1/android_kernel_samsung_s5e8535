@@ -1,0 +1,54 @@
+/ {
+	/* camera mode - default */
+	set5: set@500 {
+		/* Boosting margin applied to frequency selection */
+		freqboost {			/* LIT MID BIG */
+			top-app	= <  5  5>;
+		};
+
+		ecs_dynamic {
+			dynamic-busy-ratio = <70 80>;
+			dynamic-nr-run-up-ratio = <500 800>;
+			min-cpus = "0-5";
+		};
+
+		cpufreq_gov {
+				/* LIT MID BIG */
+			ptb-margin = < 30 30 >;
+			ptb-min-freq = < 1248000 1632000 >;
+		};
+
+		ntu {
+			top-app = <12>;
+		};
+
+		support_uclamp {
+			enabled = <0>;
+		};
+
+		dslt {
+			runnable-sensitivity {
+				top-app    = <50>;
+				foreground = <25>;
+				camera-daemon = <30>;
+			};
+			running-sensitivity {
+				top-app    = <105>;
+			};
+		};
+
+		high_prio {
+			top-app        = <110>;
+			foreground     = <110>;
+			camera-daemon  = <112>;
+		};
+
+		should_spread {
+			enabled = <0>;
+		};
+
+		cpuidle_gov {
+			expired-ratio = <70 30>;
+		};
+	};
+};

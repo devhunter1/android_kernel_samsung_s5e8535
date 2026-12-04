@@ -1,0 +1,52 @@
+/ {
+	/* camera mode - touch boost */
+	set5_1: set@501 {
+
+		freqboost {
+			top-app = <15 15>;
+			camera-daemon = <10 10>;
+		};
+
+		ecs_dynamic {
+			dynamic-busy-ratio = <20 20>;
+			dynamic-nr-run-up-ratio = <200 200>;
+			min-cpus = "0-7";
+		};
+
+		cpuidle_gov {
+			expired-ratio = <100 100>;
+		};
+
+		util_est {
+			top-app       = <1>;
+			foreground    = <1>;
+			camera-daemon = <1>;
+		};
+
+		should_spread {
+			enabled = <1>;
+		};
+
+		cgroup_boost {
+			top-app       = <1>;
+			foreground    = <1>;
+			camera-daemon = <1>;
+		};
+
+		high_prio {
+			top-app       = <110>;
+			foreground = <110>;
+			camera-daemon = <112>;
+		};
+
+		ntu {
+			top-app = <20>;
+			foreground = <15>;
+			camera-daemon = <18>;
+		};
+
+		support_uclamp {
+			enabled = <1>;
+		};
+	};
+};

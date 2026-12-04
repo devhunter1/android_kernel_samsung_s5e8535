@@ -1,0 +1,105 @@
+/ {
+	/* normal mode - default */
+	set0: set@0 {
+		/* Boosting margin applied to frequency selection */
+		freqboost {		     /* MED-L MED-L MED-H BIG */
+			top-app			= < 5  5  5  5 >;
+		};
+
+		ecs_dynamic {
+			dynamic-busy-ratio = <50 50 80 80>;
+			dynamic-nr-run-up-ratio = <700 700 700 700>;
+			min-cpus = "0-2";
+		};
+
+		gsc {
+			boost_en_threshold = <1200>;
+			boost_dis_threshold = <400>;
+			boost_ratio = <25>;
+
+			level1 {
+				level = <1>;
+				up_threshold = <1200>;
+				down_threshold = <1024>;
+			};
+			level2 {
+				level = <2>;
+				up_threshold = <2300>;
+				down_threshold = <1500>;
+			};
+		};
+
+		/* task misfit ratio  */
+		misfit_ratio {            /* ML0 ML1 MH BIG */
+			root                    = <95 95 95 95>;
+			foreground              = <80 70 90 90>;
+			foreground_window       = <80 70 90 90>;
+			background              = <95 95 95 95>;
+			top-app                 = <80 70 90 90>;
+			rt                      = <95 95 95 95>;
+			system                  = <95 95 95 95>;
+			system-background       = <95 95 95 95>;
+			dex2oat                 = <95 95 95 95>;
+			nnapi-hal               = <95 95 95 95>;
+			camera-daemon           = <95 95 95 95>;
+		};
+
+		cpufreq_gov {
+				/* LIT MED-L MED-H BIG */
+			ptb-margin = < 30 30 30 30 >;
+			ptb-min-freq = < 1248000 1632000 1824000 1920000 >;
+
+			adap-fmax-enable = < 1 1 1 1 >;
+			adap-fmax-freq = < 2208000 2208000 2688000 3264000 >;
+
+			step-latency-enable = < 1 >;
+			step-margin-enable = < 1 >;
+
+				/* step1 step2 step3 step4 */
+			step-pelt-margin = < 25 20 15 12
+						 25 20 15 12
+						 25 20 15 12
+						 25 20 15 12 >;
+			step-margin-freq = < 400000 1920000 2208000 2688000
+						 672000 1920000 2304000 2688000
+						 672000 2208000 2592000 3072000
+						 768000 2112000 2880000 3264000 >;
+
+				/* step1 step2 step3 step4 */
+			step-latency = < 4 7 11 15
+					 4 7 11 15
+					 4 7 11 15
+					 4 9 15 21 >;
+			step-latency-freq = < 400000 1920000 2208000 2688000
+						  672000 1920000 2304000 2688000
+						  672000 2208000 2592000 3072000
+						  768000 2112000 2880000 3264000 >;
+		};
+
+		ntu {
+			top-app			= <12>;
+		};
+
+		support_uclamp {
+			enabled = <0>;
+		};
+
+		util_est {
+			top-app	= <1>;
+		};
+
+		et {
+			default-idx = < 0 >;
+		};
+
+		dslt {
+			runnable-sensitivity {
+				top-app    = <50>;
+				foreground = <30>;
+			};
+			running-sensitivity {
+				top-app    = <110>;
+			};
+		};
+	};
+};

@@ -1,0 +1,8 @@
+/ {
+	/* game mode - touch boost */
+	set3_1: set@0301{
+		high_prio {
+			top-app = <119>;
+		};
+	};
+};

@@ -1,0 +1,71 @@
+/ {
+	/* normal mode - default */
+	set0: set@0000 {
+		/* Boosting margin applied to frequency selection */
+		freqboost {			/* LIT BIG */
+			top-app			= <  5   5>;
+		};
+
+		ecs_dynamic {
+			dynamic-busy-ratio = <70 70>;
+			dynamic-nr-run-up-ratio = <500 500>;
+			min-cpus = "0-5";
+		};
+
+                gsc {
+                        level1 {
+                                level = <1>;
+                                up_threshold = <1024>;
+                                down_threshold = <1024>;
+                        };
+                };
+
+		fclamp {
+			monitor-group {
+				top-app = <1>;
+			};
+		};
+
+		cpufreq_gov {
+				/* LIT BIG */
+			ptb-margin = <30 30>;
+			ptb-min-freq = < 1248000 1632000 >;
+
+			step-latency-enable = < 1 >;
+			step-margin-enable = < 1 >;
+
+			/* step1 step2 step3 step4 */
+			step-latency = < 4 7 11 15
+					4 7 11 15 >;
+			step-latency-freq = < 533000 1056000 1248000 1536000
+					533000 1440000 1632000 1920000 >;
+
+				/* step1 step2 step3 step4 */ /* pelt 32ms */
+			step-pelt-margin = < 25 18 12 6
+					     25 18 12 6 >;
+			step-margin-freq = < 533000 1056000 1248000 1536000
+					     533000 1440000 1632000 1920000 >;
+		};
+
+		ntu {
+			top-app = <12>;
+		};
+
+		util_est {
+			top-app = <1>;
+		};
+
+                dslt {
+                        runnable-sensitivity {
+                                top-app    = <20>;
+                                foreground = <10>;
+                        };
+                        running-sensitivity {
+                                top-app    = <100>;
+                        };
+                };
+		high_prio {
+			foreground = <101>;
+		};
+	};
+};

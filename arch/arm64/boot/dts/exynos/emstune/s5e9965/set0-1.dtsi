@@ -1,0 +1,24 @@
+/ {
+	/* normal mode - touch boost */
+	set0_1: set@1 {
+		ecs_dynamic {
+			dynamic-busy-ratio = <50 50 80 80>;
+			dynamic-nr-run-up-ratio = <700 700 700 700>;
+			min-cpus = "0-5";
+		};
+
+		gsc { };
+
+		support_uclamp {
+			enabled = <1>;
+		};
+
+		high_prio {
+			top-app = <119>;
+		};
+
+		util_est {
+			top-app	= <1>;
+		};
+	};
+};

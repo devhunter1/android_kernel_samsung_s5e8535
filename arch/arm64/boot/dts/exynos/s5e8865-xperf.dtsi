@@ -1,0 +1,26 @@
+/*
+ * Exynos CPU Performance
+ * Device driver handle for testing kernel memcpy bandwidth
+ */
+
+/ {
+	xperf {
+		compatible = "samsung,exynos-perf";
+		status = "ok";
+
+		             /*CL0 CL1 CL2*/
+		power-coeff = <145 437 510>;
+
+		cl_info {
+			cpucl2-tz {
+				tz-name = "CPUCL2";
+			};
+			cpucl1-tz {
+				tz-name = "CPUCL1";
+			};
+			cpucl0-tz {
+				tz-name = "CPUCL0";
+			};
+		};
+	};
+};

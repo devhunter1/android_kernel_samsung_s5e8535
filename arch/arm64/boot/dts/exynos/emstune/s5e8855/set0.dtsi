@@ -1,0 +1,71 @@
+/ {
+	/* normal mode - default */
+	set0: set@0 {
+		/* Boosting margin applied to frequency selection */
+		freqboost {			/* LIT MID BIG */
+			top-app			= <  5  5  5>;
+		};
+
+		/* Ontime Migration */
+		ontime {
+			domain0 {
+				cpus = CPU_CL0;
+				lower-boundary = <0>;
+				upper-boundary = <31>;
+			};
+			domain1 {
+				cpus = CPU_CL1;
+				lower-boundary = <8>;
+				upper-boundary = <66>;
+			};
+			domain2 {
+				cpus = CPU_CL2;
+				lower-boundary = <43>;
+				upper-boundary = <100>;
+			};
+		};
+
+		ecs_dynamic {
+			dynamic-busy-ratio = <70 70 70>;
+			min-cpus = "0-5";
+		};
+
+		gsc {
+			level1 {
+				level = <1>;
+				up_threshold = <1200>;
+				down_threshold = <1024>;
+			};
+		};
+
+		fclamp {
+			monitor-group {
+				top-app         = <1>;
+			};
+		};
+
+		cpufreq_gov {
+				/* LITI MID BIG */
+			ptb-margin = < 30 30 30 >;
+			ptb-min-freq = < 1248000 1632000 1824000 >;
+		};
+
+		ntu {
+			top-app		= <12>;
+		};
+
+		util_est {
+			top-app	= <1>;
+		};
+
+		dslt {
+			runnable-sensitivity {
+				top-app    = <50>;
+				foreground = <30>;
+			};
+			running-sensitivity {
+				top-app    = <110>;
+			};
+		};
+	};
+};

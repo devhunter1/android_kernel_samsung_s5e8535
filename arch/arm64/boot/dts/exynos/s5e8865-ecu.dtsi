@@ -1,0 +1,1015 @@
+/*
+ * SAMSUNG S5E8865 SoC ECU device tree source
+ *
+ * Copyright (c) 2025 Samsung Electronics Co., Ltd.
+ *             http://www.samsung.com
+ *
+ * SAMSUNG EXYNOS8865 SoC device nodes are listed in this file.
+ * EXYNOS based board files can include this file and provide
+ * values for board specfic bindings.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 as
+ * published by the Free Software Foundation.
+ */
+
+#include <dt-bindings/soc/samsung/ecu.h>
+#include <dt-bindings/soc/samsung/s5e8865-ecu.h>
+
+/ {
+	ecu_alive0: ecu_alive0@118D0000 {
+		compatible = "samsung,exynos-ecu";
+		type = <ECU_TYPE__ALV>;
+		reg = <0x0 0x118D0000 0x600>;
+		reg-names = "ecu";
+
+		events {
+			event0 {
+				evtname = "HWACG_APM0";
+				bit = <CMU_ALIVE_ECU__BLK_ALIVE_UID_GREBEINTEGRATION0_IPCLKPORT_HCLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event1 {
+				evtname = "HWACG_APM1";
+				bit = <CMU_ALIVE_ECU__BLK_ALIVE_UID_GREBEINTEGRATION1_IPCLKPORT_HCLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event2 {
+				evtname = "HWACG_ASM0";
+				bit = <SS_SCA_ECU__BLK_SCA_UID_YAMIN_MCU_ASM_IPCLKPORT_CLKIN__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event3 {
+				evtname = "HWACG_ASM1";
+				bit = <SS_SCA_ECU__BLK_SCA_UID_YAMIN_MCU_ASM_IPCLKPORT_IWICCLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event4 {
+				evtname = "VDD_CAM";
+				bit = <PMU_V_PWREN_CAM>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event5 {
+				evtname = "VDD_G3D";
+				bit = <PMU_V_PWREN_G3D>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event6 {
+				evtname = "VDD_MIF0";
+				bit = <PMU_V_PWREN_MIF_0>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event7 {
+				evtname = "VDD_NPU";
+				bit = <PMU_V_PWREN_NPU_0>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event8 {
+				evtname = "PD_AUD_STATUS";
+				bit = <PMU_AUD_STATUS>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event9 {
+				evtname = "PD_CHUB_STATUS";
+				bit = <PMU_CHUB_STATUS>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event10 {
+				evtname = "PD_VTS_STATUS";
+				bit = <PMU_VTS_STATUS>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+
+			event11 {
+				evtname = "PD_CPUCL0_STATUS";
+				bit = <PMU_CPUCL0_STATUS>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event12 {
+				evtname = "PD_DPU_STATUS";
+				bit = <PMU_DPU_STATUS>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event13 {
+				evtname = "PD_G3D_STATUS";
+				bit = <PMU_G3D_STATUS>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event14 {
+				evtname = "PD_GNPU_STATUS";
+				bit = <PMU_GNPU0_STATUS>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event15 {
+				evtname = "PD_HSI_STATUS";
+				bit = <PMU_HSI_STATUS>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event16 {
+				evtname = "PD_ICPU_STATUS";
+				bit = <PMU_ICPU_STATUS>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event17 {
+				evtname = "PD_MFC_STATUS";
+				bit = <PMU_MFC_STATUS>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event18 {
+				evtname = "PD_MFC_STATUS";
+				bit = <PMU_M2M_STATUS>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event19 {
+				evtname = "PD_NOCL0_STATUS";
+				bit = <PMU_NOCL0_STATUS>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event20 {
+				evtname = "PD_NOCL1A_STATUS";
+				bit = <PMU_NOCL1A_STATUS>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event21 {
+				evtname = "PD_NOCL1B_STATUS";
+				bit = <PMU_NOCL1B_STATUS>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event22 {
+				evtname = "PD_PSP_STATUS";
+				bit = <PMU_PSP_STATUS>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event23 {
+				evtname = "PD_USB_STATUS";
+				bit = <PMU_USB_STATUS>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event24 {
+				evtname = "PD_USI_STATUS";
+				bit = <PMU_USI_STATUS>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event25 {
+				evtname = "PD_MIF_STATUS";
+				bit = <PMU_MIF_STATUS>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event26 {
+				evtname = "PD_TOP_STATUS";
+				bit = <PMU_TOP_STATUS>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event27 {
+				evtname = "CMU_ALIVEROOT";
+				bit = <CMU_ALIVEROOT_OSCCTRL__OSCCTRL__RCO__OSC_RESETB>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event28 {
+				evtname = "CMU_ALIVE";
+				bit = <CMU_ALIVE_OSCCTRL__RCO_400__OSC_RESETB>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event29 {
+				evtname = "PMU_SCA";
+				bit = <PMU_SCA_MERGED_PACTIVE__ALO>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event30 {
+				evtname = "VDD_CPUCL0_0";
+				bit = <PMU_V_PWREN_CPUCL0_0>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};			
+		};
+	};
+
+	ecu_alive1: ecu_alive1@119a0000 {
+		compatible = "samsung,exynos-ecu";
+		type = <ECU_TYPE__ALV>;
+		reg = <0x0 0x119a0000 0x600>;
+		reg-names = "ecu";
+
+		events {
+			event0 {
+				evtname = "VDD_CPUCL1";
+				bit = <PMU_V_PWREN_CPUCL1>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event1 {
+				evtname = "VDD_CPUCL0_2";
+				bit = <PMU_V_PWREN_CPUCL0_2>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event2 {
+				evtname = "VDD_MIF_1";
+				bit = <PMU_V_PWREN_MIF_1>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event3 {
+				evtname = "VDD_MIF_2";
+				bit = <PMU_V_PWREN_MIF_2>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event4 {
+				evtname = "PD_DNC_STATUS";
+				bit = <PMU_DNC_STATUS>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+		};
+	};
+
+	ecu_aud: ecu_aud@14c80000 {
+		compatible = "samsung,exynos-ecu";
+		type = <ECU_TYPE__BLK>;
+		reg = <0x0 0x14c80000 0x600>;
+		reg-names = "ecu";
+		power-domains = <&pd_aud>;
+
+		events {
+			event0 {
+				evtname = "HWACG_CA32";
+				bit = <CMU_AUD_ECU__BLK_AUD_UID_ABOX_IPCLKPORT_CCLK_CA32__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event1 {
+				evtname = "HWACG_STAT";
+				bit = <CMU_AUD_ECU__BLK_AUD_UID_ABOX_IPCLKPORT_CCLK_STAT__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event3 {
+				evtname = "HWACG_SPUM";
+				bit = <CMU_AUD_ECU__BLK_AUD_UID_ABOX_IPCLKPORT_ACLK_SPUM__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event4 {
+				evtname = "HWACG_SPUS";
+				bit = <CMU_AUD_ECU__BLK_AUD_UID_ABOX_IPCLKPORT_ACLK_SPUS__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event5 {
+				evtname = "HWACG_PLL_RESETB";
+				bit = <CMU_AUD_PLL_AUD__PLL_RESETB>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event6 {
+				evtname = "HWACG_PLL_iLDO";
+				bit = <CMU_AUD_PLL_AUD__PLL_RESETB_REG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+		};
+	};
+
+	ecu_chubvts: ecu_chubvts@11670000 {
+		compatible = "samsung,exynos-ecu";
+		type = <ECU_TYPE__ALV>;
+		reg = <0x0 0x11670000 0x600>;
+		reg-names = "ecu";
+
+		events {
+			event0 {
+				evtname = "HWACG_CHUB";
+				bit = <SS_CHUB_CMU_CHUB_ECU__BLK_CHUB_UID_CM4_CHUB_IPCLKPORT_FCLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event1 {
+				evtname = "HWACG_VTS";
+				bit = <SS_VTS_CMU_VTS_ECU__BLK_VTS_UID_CM4_VTS_IPCLKPORT_FCLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event2 {
+				evtname = "HWAPG";
+				bit = <PMU_CHUBVTS_GRESETn>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event3 {
+				evtname = "CHUB_ALV";
+				bit = <CHUB_ALV_GRESETn>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event4 {
+				evtname = "SS_PMU_VTS";
+				bit = <SS_VTS_PMU_VTS_GRESETn>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+		};
+	};
+
+
+	ecu_cpucl0: ecu_cpucl0@18d80000 {
+		compatible = "samsung,exynos-ecu";
+		type = <ECU_TYPE__SYS>;
+		reg = <0x0 0x18d80000 0x600>,
+			<0x0 0x18c0000 0x538>;
+		reg-names = "ecu", "sysreg_cpucl0";
+
+		events {
+			event0 {
+				evtname = "PLL_SHARED0_RESETB";
+				bit = <CMU_TOP_PLL_SHARED0__PLL_RESETB>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event1 {
+				evtname = "PLL_SHARED0_iLDO";
+				bit = <CMU_TOP_PLL_SHARED0__PLL_RESETB_REG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event2 {
+				evtname = "PLL_SHARED1_RESETB";
+				bit = <CMU_TOP_PLL_SHARED1__PLL_RESETB>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event3 {
+				evtname = "PLL_SHARED1_iLDO";
+				bit = <CMU_TOP_PLL_SHARED1__PLL_RESETB_REG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event4 {
+				evtname = "PLL_SHARED2_RESETB";
+				bit = <CMU_TOP_PLL_SHARED2__PLL_RESETB>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event5 {
+				evtname = "PLL_SHARED2_iLDO";
+				bit = <CMU_TOP_PLL_SHARED2__PLL_RESETB_REG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event6 {
+				evtname = "PLL_SHARED3_RESETB";
+				bit = <CMU_TOP_PLL_SHARED3__PLL_RESETB>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event7 {
+				evtname = "PLL_SHARED3_iLDO";
+				bit = <CMU_TOP_PLL_SHARED3__PLL_RESETB_REG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event8 {
+				evtname = "PLL_SHARED4_RESETB";
+				bit = <CMU_TOP_PLL_SHARED4__PLL_RESETB>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event9 {
+				evtname = "PLL_SHARED4_iLDO";
+				bit = <CMU_TOP_PLL_SHARED4__PLL_RESETB_REG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event10 {
+				evtname = "PLL_MIF_SWITCH_RESETB";
+				bit = <CMU_TOP_PLL_MIF_SWITCH__PLL_RESETB>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event11 {
+				evtname = "PLL_MIF_SWITCH_iLDO";
+				bit = <CMU_TOP_PLL_MIF_SWITCH__PLL_RESETB_REG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event12 {
+				evtname = "PLL_MMC_RESETB";
+				bit = <CMU_TOP_PLL_MMC__PLL_RESETB>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event13 {
+				evtname = "PLL_MMC_iLDO";
+				bit = <CMU_TOP_PLL_MMC__PLL_RESETB_REG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event14 {
+				evtname = "HWACG_COMPLEX0";
+				bit = <CMU_CPUCL0_ECU__BLK_CPUCL0_UID_CLUSTER0_IPCLKPORT_COMPLEX0CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};	
+			event15 {
+				evtname = "HWACG_COMPLEX1";
+				bit = <CMU_CPUCL0_ECU__BLK_CPUCL0_UID_CLUSTER0_IPCLKPORT_COMPLEX1CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event16 {
+				evtname = "HWACG_CORE4";
+				bit = <CMU_CPUCL1_ECU__BLK_CPUCL0_UID_CLUSTER0_IPCLKPORT_CORE4CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event17 {
+				evtname = "HWACG_CORE5";
+				bit = <CMU_CPUCL1_ECU__BLK_CPUCL0_UID_CLUSTER0_IPCLKPORT_CORE5CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event18 {
+				evtname = "HWACG_CORE6";
+				bit = <CMU_CPUCL1_ECU__BLK_CPUCL0_UID_CLUSTER0_IPCLKPORT_CORE6CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event19 {
+				evtname = "HWACG_CORE7";
+				bit = <CMU_CPUCL1_ECU__BLK_CPUCL0_UID_CLUSTER0_IPCLKPORT_CORE7CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event20 {
+				evtname = "HWACG_COREBIG";
+				bit = <CMU_CPUCL2_ECU__BLK_CPUCL2_UID_CLUSTER0_IPCLKPORT_CORECLK_BIG__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};	
+			event21 {
+				evtname = "HWACG_DSU_CL0";
+				bit = <CMU_DSU_ECU__BLK_DSU_UID_CLUSTER0_IPCLKPORT_SCLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event22 {
+				evtname = "HWACG_DSU_CPUCL0";
+				bit = <CMU_DSU_ECU__BLK_DSU_UID_LH_AXI_SI_LD_CPUCL0_MIF0_IPCLKPORT_I_CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event23 {
+				evtname = "HWACG_DSU_CL0_CPU0";
+				bit = <CMU_DSU_ECU__BLK_DSU_UID_SLH_AXI_SI_P_CLUSTER0_CPUCL0_IPCLKPORT_I_CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event24 {
+				evtname = "RPLL_CL0_RESETB";
+				bit = <CMU_CPUCL0_rPLL_CTRL_PLL_CPUCL0__PLL_RESETB>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event25 {
+				evtname = "RPLL_CL0_iLDO";
+				bit = <CMU_CPUCL0_rPLL_CTRL_PLL_CPUCL0__PLL_RESETB>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event26 {
+				evtname = "RPLL_CL1_RESETB";
+				bit = <CMU_CPUCL1_rPLL_CTRL_PLL_CPUCL1__PLL_RESETB>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event27 {
+				evtname = "RPLL_CL1_iLDO";
+				bit = <CMU_CPUCL1_rPLL_CTRL_PLL_CPUCL1__PLL_RESETB_REG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event28 {
+				evtname = "RPLL_CL2_RESETB";
+				bit = <CMU_CPUCL2_rPLL_CTRL_PLL_CPUCL2__PLL_RESETB>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event29 {
+				evtname = "RPLL_CL2_iLDO";
+				bit = <CMU_CPUCL2_rPLL_CTRL_PLL_CPUCL2__PLL_RESETB_REG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event30 {
+				evtname = "RPLL_DSU_RESETB";
+				bit = <CMU_DSU_rPLL_CTRL_PLL_DSU__PLL_RESETB>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event31 {
+				evtname = "RPLL_DSU_iLDO";
+				bit = <CMU_DSU_rPLL_CTRL_PLL_DSU__PLL_RESETB_REG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+		};
+	};
+
+
+	ecu_dpu: ecu_dpu@16830000 {
+		compatible = "samsung,exynos-ecu";
+		type = <ECU_TYPE__BLK>;
+		reg = <0x0 0x16830000 0x600>;
+		reg-names = "ecu";
+		power-domains = <&pd_dpu>;
+
+		events {
+			event0 {
+				evtname = "HWACG_DPP";
+				bit = <CMU_DPU_ECU__BLK_DPU_UID_DPU_IPCLKPORT_ACLK_DPP__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event1 {
+				evtname = "HWACG_DMA";
+				bit = <CMU_DPU_ECU__BLK_DPU_UID_DPU_IPCLKPORT_ACLK_DMA__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event2 {
+				evtname = "HWACG_C2SERV";
+				bit = <CMU_DPU_ECU__BLK_DPU_UID_DPU_IPCLKPORT_ACLK_C2SERV__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+		};
+	};
+
+
+	ecu_g3d: ecu_g3d@10c50000 {
+		compatible = "samsung,exynos-ecu";
+		type = <ECU_TYPE__BLK>;
+		reg = <0x0 0x10c50000 0x600>;
+		reg-names = "ecu";
+		power-domains = <&pd_g3dcore>;
+
+		events {
+			event0 {
+				evtname = "HWACG";
+				bit = <CMU_G3DCORE_ECU__BLK_G3DCORE_UID_ASB_G3D_IPCLKPORT_CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event1 {
+				evtname = "PLL_G3D";
+				bit = <CMU_G3DCORE_rPLL_CTRL_PLL_G3D__PLL_RESETB>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event2 {
+				evtname = "PLL_G3D_iLDO";
+				bit = <CMU_G3DCORE_rPLL_CTRL_PLL_G3D__PLL_RESETB_REG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+		};
+	};
+
+	ecu_hsi: ecu_hsi@17080000 {
+		compatible = "samsung,exynos-ecu";
+		type = <ECU_TYPE__SYS>;
+		reg = <0x0 0x17080000 0x600>;
+		reg-names = "ecu";
+
+		events {
+			event0 {
+				evtname = "LPM0";		/* hiber8 */
+				bit = <UFS_EMBD_o_ufs_idle_state>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_HI>;
+			};
+		};
+	};
+
+	ecu_mfc: ecu_mfc@15cb0000 {
+		compatible = "samsung,exynos-ecu";
+		type = <ECU_TYPE__BLK>;
+		reg = <0x0 0x15cb0000 0x600>;
+		reg-names = "ecu";
+		power-domains = <&pd_mfc>;
+
+		events {
+			event0 {
+				evtname = "HWACG";
+				bit = <CMU_MFC_ECU__BLK_MFC_UID_MFC_IPCLKPORT_ACLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+		};
+	};
+
+	ecu_mif0: ecu_mif0@10460000 {
+		compatible = "samsung,exynos-ecu";
+		type = <ECU_TYPE__SYS>;
+		reg = <0x0 0x10460000 0x600>;
+		reg-names = "ecu";
+
+		events {
+			event0 {
+				evtname = "HWACG";	
+				bit = <CMU_MIF_ECU__BLK_MIF_UID_DMC_IPCLKPORT_soc_clk__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event1 {
+				evtname = "DDRPHY_PHY_CG0";	
+				bit = <DDRPHY_ctrl_phy_cg_en0>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event2 {
+				evtname = "DDRPHY_PHY_CG1";	
+				bit = <DDRPHY_ctrl_phy_cg_en1>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event3 {
+				evtname = "HWACG_DDRPHY";	
+				bit = <DDRPHY_DDRPHY2XCLKGATE_ENABLE>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event4 {
+				evtname = "DDRPHY_WCK_CLK";	
+				bit = <DDRPHY_dfi_wck_en_p0>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event5 {
+				evtname = "DDRPHY_DRAM_CLK";	
+				bit = <DDRPHY_dfi_dram_clk_disable>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event6 {
+				evtname = "PLL_MIF_MAIN";	
+				bit = <CMU_MIF_PLL_MIF_MAIN__PLL_RESETB>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event7 {
+				evtname = "PLL_MIF_MAIN_iLDO";	
+				bit = <CMU_MIF_PLL_MIF_MAIN__PLL_RESETB_REG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event8 {
+				evtname = "PLL_MIF_SUB";	
+				bit = <CMU_MIF_PLL_MIF_SUB__PLL_RESETB>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event9 {
+				evtname = "PLL_MIF_SUB_iLDO";	
+				bit = <CMU_MIF_PLL_MIF_SUB__PLL_RESETB_REG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event10 {
+				evtname = "HWACG_SCI";	
+				bit = <CMU_MIF_ECU__BLK_MIF_UID_SCI_Lite_D_MIF_IPCLKPORT_I_CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event11 {
+				evtname = "HWACG_TREX";	
+				bit = <CMU_MIF_ECU__BLK_MIF_UID_TREX_D_MIF_IPCLKPORT_ACLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+		};
+	};
+
+	ecu_mif1: ecu_mif1@10860000 {
+		compatible = "samsung,exynos-ecu";
+		type = <ECU_TYPE__SYS>;
+		reg = <0x0 0x10860000 0x600>;
+		reg-names = "ecu";
+
+		events {
+			event0 {
+				evtname = "HWACG";	
+				bit = <CMU_MIF_ECU__BLK_MIF_UID_DMC_IPCLKPORT_soc_clk__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event1 {
+				evtname = "DDRPHY_PHY_CG0";	
+				bit = <DDRPHY_ctrl_phy_cg_en0>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event2 {
+				evtname = "DDRPHY_PHY_CG1";	
+				bit = <DDRPHY_ctrl_phy_cg_en1>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event3 {
+				evtname = "HWACG_DDRPHY";	
+				bit = <DDRPHY_DDRPHY2XCLKGATE_ENABLE>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event4 {
+				evtname = "DDRPHY_WCK_CLK";	
+				bit = <DDRPHY_dfi_wck_en_p0>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event5 {
+				evtname = "DDRPHY_DRAM_CLK";	
+				bit = <DDRPHY_dfi_dram_clk_disable>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event6 {
+				evtname = "PLL_MIF_MAIN";	
+				bit = <CMU_MIF_PLL_MIF_MAIN__PLL_RESETB>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event7 {
+				evtname = "PLL_MIF_MAIN_iLDO";	
+				bit = <CMU_MIF_PLL_MIF_MAIN__PLL_RESETB_REG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event8 {
+				evtname = "PLL_MIF_SUB";	
+				bit = <CMU_MIF_PLL_MIF_SUB__PLL_RESETB>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event9 {
+				evtname = "PLL_MIF_SUB_iLDO";	
+				bit = <CMU_MIF_PLL_MIF_SUB__PLL_RESETB_REG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event10 {
+				evtname = "HWACG_SCI";	
+				bit = <CMU_MIF_ECU__BLK_MIF_UID_SCI_Lite_D_MIF_IPCLKPORT_I_CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event11 {
+				evtname = "HWACG_TREX";	
+				bit = <CMU_MIF_ECU__BLK_MIF_UID_TREX_D_MIF_IPCLKPORT_ACLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+		};
+	};
+
+	ecu_nocl0s: ecu_nocl0s@138B0000 {
+		compatible = "samsung,exynos-ecu";
+		type = <ECU_TYPE__SYS>;
+		reg = <0x0 0x138B0000 0x600>;
+		reg-names = "ecu";
+
+		events {
+			event0 {
+				evtname = "HWACG";
+				bit = <CMU_NOCL0_ECU__BLK_NOCL0_UID_TREX_D_NOCL0_IPCLKPORT_ACLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event1 {
+				evtname = "HWACG_SDMA_D0";
+				bit = <CMU_NOCL0_ECU__BLK_NOCL0_UID_LH_AXI_MI_D0_SDMA_NOCL0_IPCLKPORT_I_CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event2 {
+				evtname = "HWACG_M2M_D0";
+				bit = <CMU_NOCL0_ECU__BLK_NOCL0_UID_LH_AXI_MI_D0_M2M_CAM_IPCLKPORT_I_CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event3 {
+				evtname = "HWACG_MFC_D0";
+				bit = <CMU_NOCL0_ECU__BLK_NOCL0_UID_LH_AXI_MI_D0_MFC_IPCLKPORT_I_CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event4 {
+				evtname = "HWACG_SDMA_D1";
+				bit = <CMU_NOCL0_ECU__BLK_NOCL0_UID_LH_AXI_MI_D1_SDMA_NOCL0_IPCLKPORT_I_CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event5 {
+				evtname = "HWACG_M2M_D1";
+				bit = <CMU_NOCL0_ECU__BLK_NOCL0_UID_LH_AXI_MI_D1_M2M_CAM_IPCLKPORT_I_CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event6 {
+				evtname = "HWACG_AUD";
+				bit = <CMU_NOCL0_ECU__BLK_NOCL0_UID_LH_AXI_MI_D_AUD_IPCLKPORT_I_CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event7 {
+				evtname = "HWACG_G3D";
+				bit = <CMU_NOCL0_ECU__BLK_NOCL0_UID_LH_AXI_MI_D_G3D_IPCLKPORT_I_CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event8 {
+				evtname = "HWACG_MODEM_D0";
+				bit = <CMU_NOCL0_ECU__BLK_NOCL0_UID_SLH_AXI_MI_D0_MODEM_IPCLKPORT_I_CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event9 {
+				evtname = "HWACG_MODEM_D1";
+				bit = <CMU_NOCL0_ECU__BLK_NOCL0_UID_SLH_AXI_MI_D1_MODEM_IPCLKPORT_I_CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event10 {
+				evtname = "HWACG_MODEM_D2";
+				bit = <CMU_NOCL0_ECU__BLK_NOCL0_UID_SLH_AXI_MI_D2_MODEM_IPCLKPORT_I_CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event11 {
+				evtname = "HWACG_PERIC_D";
+				bit = <CMU_NOCL0_ECU__BLK_NOCL0_UID_SLH_AXI_MI_D_PERIC_IPCLKPORT_I_CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event12 {
+				evtname = "HWACG_WLBT";
+				bit = <CMU_NOCL0_ECU__BLK_NOCL0_UID_SLH_AXI_MI_D_WLBT_IPCLKPORT_I_CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event13 {
+				evtname = "HWACG_SDMA";
+				bit = <CMU_NOCL0_ECU__BLK_NOCL0_UID_LH_AXI_MI_D0_SDMA_NOCL0_IPCLKPORT_I_CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event14 {
+				evtname = "HWACG_NOCL1A_D0";
+				bit = <CMU_NOCL0_ECU__BLK_NOCL0_UID_LH_TAXI_MI_D0_NOCL1A_NOCL0_IPCLKPORT_I_CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event15 {
+				evtname = "HWACG_NOCL1B_D0";
+				bit = <CMU_NOCL0_ECU__BLK_NOCL0_UID_LH_TAXI_MI_D0_NOCL1B_CAM_IPCLKPORT_I_CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event16 {
+				evtname = "HWACG_NOCL1A_D1";
+				bit = <CMU_NOCL0_ECU__BLK_NOCL0_UID_LH_TAXI_MI_D1_NOCL1A_NOCL0_IPCLKPORT_I_CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event17 {
+				evtname = "HWACG_NOCL1B_D1";
+				bit = <CMU_NOCL0_ECU__BLK_NOCL0_UID_LH_TAXI_MI_D1_NOCL1B_CAM_IPCLKPORT_I_CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event18 {
+				evtname = "HWACG_P_CLUSTER0";
+				bit = <CMU_NOCL0_ECU__BLK_NOCL0_UID_SLH_AXI_MI_P_CLUSTER0_CPUCL0_IPCLKPORT_I_CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event19 {
+				evtname = "HWACG_P_PERIM";
+				bit = <CMU_NOCL0_ECU__BLK_NOCL0_UID_SLH_AXI_MI_P_PERIM_ALIVE_IPCLKPORT_I_CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+		};
+	};
+
+	ecu_nocl1a: ecu_nocl1a@16450000 {
+		compatible = "samsung,exynos-ecu";
+		type = <ECU_TYPE__SYS>;
+		reg = <0x0 0x16450000 0x600>;
+		reg-names = "ecu";
+
+		events {
+			event0 {
+				evtname = "HWACG_NOCL1A_D";
+				bit = <CMU_NOCL1A_ECU__BLK_NOCL1A_UID_TREX_D_NOCL1A_IPCLKPORT_ACLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event1 {
+				evtname = "HWACG_DPU_D0";
+				bit = <CMU_NOCL1A_ECU__BLK_NOCL1A_UID_LH_AXI_MI_D0_DPU_IPCLKPORT_I_CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event2 {
+				evtname = "HWACG_DPU_D1";
+				bit = <CMU_NOCL1A_ECU__BLK_NOCL1A_UID_LH_AXI_MI_D1_DPU_IPCLKPORT_I_CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event3 {
+				evtname = "HWACG_HSI_D";
+				bit = <CMU_NOCL1A_ECU__BLK_NOCL1A_UID_LH_AXI_MI_D_HSI_IPCLKPORT_I_CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event4 {
+				evtname = "HWACG_PSP_D";
+				bit = <CMU_NOCL1A_ECU__BLK_NOCL1A_UID_LH_AXI_MI_D_PSP_IPCLKPORT_I_CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event5 {
+				evtname = "HWACG_USB_D";
+				bit = <CMU_NOCL1A_ECU__BLK_NOCL1A_UID_LH_AXI_MI_D_USB_IPCLKPORT_I_CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event6 {
+				evtname = "HWACG_ALIVE_D";
+				bit = <CMU_NOCL1A_ECU__BLK_NOCL1A_UID_SLH_AXI_MI_D_ALIVE_IPCLKPORT_I_CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event7 {
+				evtname = "HWAPG";
+				bit = <PMU_NOCL1A_GRESETn>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+			event8 {
+				evtname = "HWACG_TAXI";
+				bit = <CMU_NOCL1A_ECU__BLK_NOCL1A_UID_LH_TAXI_MI_P_NOCL0_NOCL1A_IPCLKPORT_I_CLK__CLKGATE_ENABLE_DEBUG>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+		};
+	};
+
+	ecu_psp: ecu_psp@13ca0000 {
+		compatible = "samsung,exynos-ecu";
+		type = <ECU_TYPE__SYS>;
+		reg = <0x0 0x13ca0000 0x600>;
+		reg-names = "ecu";
+
+		events {
+			event0 {
+				evtname = "HWAPG";
+				bit = <PMU_PSP_GRESETn>;
+				mode = <DETECT_LEVEL>;
+				polarity = <POLARITY_LO>;
+			};
+		};
+	};	
+
+};

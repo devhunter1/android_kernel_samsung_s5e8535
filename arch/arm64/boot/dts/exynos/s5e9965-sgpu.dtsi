@@ -1,0 +1,134 @@
+/*
+ * SAMSUNG SGPU device tree source
+ *
+ * Copyright (c) 2024 Samsung Electronics Co., Ltd.
+ *		http://www.samsung.com
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 as
+ * published by the Free Software Foundation.
+ */
+
+#define IFPO_DISABLED	0x0
+#define IFPO_ABORT	0x1
+#define IFPO_HALF_AUTO	0x2
+#define IFPO_FULL_AUTO	0x3
+
+#define MAIN_PMIC	0
+#define SUB_PMIC	1
+#define EXTRA_PMIC	2
+
+/ {
+	/* sgpu */
+	sgpu: sgpu@23400000 {
+		#address-cells = <0x2>;
+		#size-cells = <0x1>;
+		#cooling-cells = <2>; /* min followed by max */
+		compatible = "samsung-sgpu,samsung-sgpu";
+		reg = <
+			0x0 0x23400000 0x100000
+			0x0 0x23500000 0x100000
+			0x0 0x230F0000 0x5000
+			0x0 0x230D0000 0x1000
+			0x0 0x23000000 0x2000
+			0x0 0x23040000 0x10000
+			0x0 0x23030000 0x10000
+			>;
+		reg-names = "gpu", "doorbell", "debug", "pwrctl", "sysreg", "htu", "cmu_g3dcore";
+		interrupts = <GIC_SPI INTREQ__GPU_INT IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__HTU_G3D_INT IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__PWRCTL IRQ_TYPE_LEVEL_HIGH>;
+		interrupt-names =  "SGPU", "GPU-AFM", "PWRCTL";
+
+		chip_revision = <0x04600100>;
+		genID = <0x1>;
+		gl2acem_instances_count = <0x4>;
+		samsung,imgloader-s2mpu-support;
+		dma-coherent;
+		power-domains = <&pd_g3dcore>;
+
+		g3d_cmu_cal_id = <ACPM_DVFS_G3D>;
+		gpu_power_coeff = <625>;
+		ect-coeff-index = <4>;
+		dm_type = <DM_G3D>;
+
+		/* GPU DVFS */
+		freq_table = <226000 262000 298000 356000 408000 461000 509000 557000 605000 629000 653000 692000 730000 764000 797000 836000 874000 903000 940000 980000>;
+		min_freq = <226000>;
+		max_freq = <980000>;
+		max_threshold = "80 262000:90 298000:91 356000:89 408000:90 461000:91 509000:92 557000:92 605000:92 629000:94 653000:94 692000:93 730000:93 764000:94 797000:90 836000:88 874000:96 903000:93 940000:96 980000:91";
+		min_threshold = "0 262000:75 298000:71 356000:69 408000:75 461000:76 509000:72 557000:72 605000:72 629000:74 653000:74 692000:73 730000:73 764000:74 797000:70 836000:68 874000:76 903000:76 940000:79 980000:78";
+		downstay_time = "8 874000:32";
+		mif_min_lock = "676000 356000:1352000 461000:1539000 509000:2028000 605000:2730000 797000:3172000 836000:4205000 903000:4780000 980000:5333000";
+		mif_cl_boost_min_lock = "421000 461000:1014000 509000:1352000 730000:1539000 797000:1716000 874000:5333000";
+		cl_boost_freq = <980000>;
+		cl_boost_dsu_freq = <1632000>;
+		mo_scenario = "default 461000:g3d_performance";
+		highspeed_freq = <461000>;
+		highspeed_load = <99>;
+		highspeed_delay = <0>;
+
+		/*  TLPBB freq ranges mapping
+
+		Light	< 450-ish
+		Medium	> 450 and < 550
+		Heavy	> 550
+		*/
+
+		tlpbb_light_threshold = <450000>;
+		tlpbb_medium_threshold = <550000>;
+
+		/* LLC Info */
+		llc_enable_freq = <509000>;
+		llc_way_size = <0x200000>; /* 2MB per way */
+		llc_info = <
+				0xf 0 12
+				0x1 8 4
+				0x2 0 8
+				>;
+
+		/* GPU VF */
+		gvf_table = <120000>;
+		gvf_run_freq = <240000>;
+
+		/* DIDT */
+		didt_threshold = <180000>;
+		edc_threshold = <950000>;
+		didt = <0x0 0x2200ff00 0x1 0xa1c00000 0x2 0x2040033c 0x4 0x000c3041 0xd 0x00040083
+			0xe 0x00000401 0x10 0x92a83915 0x11 0x000000ff 0x14 0x00dc1c30
+			0x15 0x00000034 0x19 0x00002aab>;
+		ddic_threshold = <557000>;
+		se_cac = <0x5 0x01ce03d2 0x6 0x00011c31 0xe 0x01b1079d 0xf 0x00ba1c31
+			  0x10 0x00010e09 0x22 0x0c7a17e8 0x23 0x043809e6 0x24 0x00010000
+			  0x25 0x15a70001>;
+
+		/* GPU AFM */
+		/* pmic-info = <pmic-type pmic-num enable-offset warn-level-offset> */
+		pmic-info = <SUB_PMIC 1 0x18 0x19
+			     EXTRA_PMIC 1 0x18 0x19>;
+		down-step = <1>;
+		release-duration = <15>;
+		register-duration = <15000>; /* GPU init faster than loading PMIC interface */
+
+		/* IFPO */
+		ifpo_type = <IFPO_ABORT>;
+
+		/* GPU INFO */
+		gc-max-shader-engines = <2>;		/* GPU__GC__NUM_SE */
+		gc-max-cu-per-sh = <4>;			/* GPU__GC__NUM_SA_PER_SE * GPU__GC__NUM_WGP_PER_SA */
+		gc-max-sh-per-se = <2>;			/* GPU__GC__NUM_SA_PER_SE */
+		gc-max-backends-per-se = <4>;		/* GPU__GC__NUM_RB_PER_SE */
+		gc-max-texture-channel-caches = <4>;	/* GPU__GC__NUM_GL2C */
+		gc-max-gprs = <1024>;			/* GPU__GC__NUM_GPRS */
+		gc-max-gs-threads = <32>;		/* GPU__GC__NUM_MAX_GS_THDS */
+		gc-vgt-table-depth = <32>;		/* GPU__GC__GS_TABLE_DEPTH */
+		gc-prim-buffer-depth = <1792>;		/* GPU__GC__GSPRIM_BUFF_DEPTH */
+		gc-double-offchip-lds-buffer = <1>;	/* GPU__GC__DOUBLE_OFFCHIP_LDS_BUFFER */
+		gc-wave-front-size = <32>;		/* GC__SQ_WAVE_SIZE */
+		gc-max-waves-per-simd = <16>;		/* GPU__GC__NUM_WAVES_PER_SIMD */
+		gc-max-scratch-slots-per-cu = <32>;	/* GPU__GC__TMP_SCBD_SLOTS_PER_CU */
+		gc-lds-size = <128>;			/* GPU__LDS__SIZE */
+		num-sc-per-sh =	<0>;			/* GPU__GC__NUM_SC_PER_SE / GPU__GC__NUM_SA_PER_SE */
+		num-packer-per-sc = <4>;		/* GPU__GC__NUM_PACKER_PER_SC */
+	};
+};

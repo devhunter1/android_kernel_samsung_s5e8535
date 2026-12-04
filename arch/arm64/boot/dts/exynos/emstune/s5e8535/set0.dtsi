@@ -1,0 +1,53 @@
+/ {
+	/* normal mode - default */
+	set0: set@0000 {
+		/* Boosting margin applied to frequency selection */
+		freqboost {			/* LIT BIG */
+			top-app			= <  5   5>;
+		};
+
+		ecs_dynamic {
+			dynamic-busy-ratio = <50 50>;
+			dynamic-nr-run-up-ratio = <500 500>;
+			min-cpus = "0-6";
+		};
+
+                gsc {
+                        level1 {
+                                level = <1>;
+                                up_threshold = <1200>;
+                                down_threshold = <1024>;
+                        };
+                };
+
+		fclamp {
+			monitor-group {
+				top-app = <1>;
+			};
+		};
+
+		cpufreq_gov {
+				/* LIT BIG */
+			ptb-margin = <30 30>;
+			ptb-min-freq = < 1248000 1632000 >;
+		};
+
+		ntu {
+			top-app = <12>;
+		};
+
+		util_est {
+			top-app = <1>;
+		};
+
+                dslt {
+                        runnable-sensitivity {
+                                top-app    = <50>;
+                                foreground = <30>;
+                        };
+                        running-sensitivity {
+                                top-app    = <110>;
+                        };
+                };
+	};
+};

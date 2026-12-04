@@ -1,0 +1,217 @@
+/*
+ * SAMSUNG S5E9965 PCIe device tree source
+ *
+ * Copyright (c) 2024 Samsung Electronics Co., Ltd.
+ *		http://www.samsung.com
+ *
+ * SAMSUNG S5E9965 SoC device nodes are listed in this file.
+ * S5E9965 based board files can include this file and provide
+ * values for board specfic bindings.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 as
+ * published by the Free Software Foundation.
+ */
+
+#include <dt-bindings/pci/pci.h>
+#include <dt-bindings/soc/samsung,sysmmu-v9.h>
+/ {
+	/* PCIe0 channel - GEN4 2Lane */
+	pcie_0: pcie@39150000 {
+		compatible = "exynos-pcie-rc,wifi_qc";
+		gpios = <&gpf0 1 0x1 /* PERST */>;
+		reg = <0x0 0x39150000 0x2000    /* elbi base */
+			0x0 0x391B0000 0xF000   /* soc base */
+			0x0 0x39120000 0xB000   /* phy pcs base */
+			0x0 0x39130000 0xD000   /* phy udbg base */
+			0x0 0x39110000 0x7000   /* phy pma base */
+			0x0 0x39400000 0x381000 /* DBI base */
+			0x0 0x39180000 0x1000   /* I/A space */
+			0x0 0x39190000 0x1000   /* I/A space */
+			0x0 0x391A0000 0x1000   /* I/A space */
+			0x0 0x10000000 0xc310	/* OTP TOP */
+			0x1 0x01000000 0x2000>; /* Configuration space */
+		reg-names = "elbi", "soc", "pcs", "phyudbg", "phy", "dbi", "ia", "ia1", "ia2", "otp", "config";
+		interrupts = <GIC_SPI INTREQ__PCIE_GEN4_2L_SubSystem_PCIE0 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__PCIE_GEN4_2L_msi_recieved_from_EP_NUM_0_PCIE0 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__PCIE_GEN4_2L_msi_recieved_from_EP_NUM_1_PCIE0 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__PCIE_GEN4_2L_msi_recieved_from_EP_NUM_2_PCIE0 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__PCIE_GEN4_2L_msi_recieved_from_EP_NUM_3_PCIE0 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__PCIE_GEN4_2L_msi_recieved_from_EP_NUM_4_PCIE0 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__PCIE_GEN4_2L_msi_recieved_from_EP_NUM_5_PCIE0 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__PCIE_GEN4_2L_msi_recieved_from_EP_NUM_6_PCIE0 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__PCIE_GEN4_2L_msi_recieved_from_EP_NUM_7_PCIE0 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__PCIE_GEN4_2L_SOC_CTRL_PCIE0 IRQ_TYPE_LEVEL_HIGH>;
+		/* !!Keep the 'interrupt-names' like below!! */
+		interrupt-names = "pcie_int", "msi0", "msi1";
+		#interrupt-cells = <1>;
+		samsung,pmu-phandle = <&pmu_system_controller>;
+		samsung,sysreg-phandle = <&pcie0_sysreg_controller>;
+		pinctrl-names = "active", "idle";
+		pinctrl-0 = <&pcie0_clkreq &pcie0_perst>;
+		pinctrl-1 = <&pcie0_clkreq &pcie0_perst>;
+		#address-cells = <3>;
+		#size-cells = <2>;
+		device_type = "pci";
+		/* non-prefetchable memory */
+		ranges = <0x83000000 0x1 0x00000000 0x1 0x00000000 0 0x1000000>;
+		bus-range = <0x0 0x1>;
+		ip-ver = <0x996500>;
+		num-lanes = <2>;
+		ch-num = <0>;
+		linux,pci-domain = <0>;
+		sysmmu_pcie = <&sysmmu_pcie0>;
+		vid = <0>;
+		/* pcie-pm-qos-int = <267000>; */
+		use-sysmmu = "false";
+		use-ia = "false";
+		use-l1ss = "true";
+
+		/* PMU/SYSREG registers offset */
+		/* pmu-phy-isolation = <0x610>;*/ /* It will be handled by PMU at HSI block off */
+		pmu-hw-ctrl-en = <0x670>;
+		pmu-gpio-retention = <0x3B20>;
+		pmu-psw-pcie0 = <0x3d34>;
+		sysreg-sharability = <0x1100>;
+		sysreg-ia0-channel-sel = <0x1008>;
+		sysreg-ia1-channel-sel = <0x100c>;
+		sysreg-ia2-channel-sel = <0x1010>;
+		dma-coherent;
+
+		/* dump range */
+		elbi = <0x0 0x1000>;
+		phy = <0x0 0x2000>;
+		pcs = <0x0 0x200>;
+		udbg = <0x0 0x1000>;
+		dbi = <0x0 0x900>;
+
+		max-link-speed = <LINK_SPEED_GEN4>;
+		power-domains = <&pd_pcie0>;
+		status = "okay";
+	};
+
+	sysmmu_pcie0: sysmmu@39090000 {
+		compatible = "samsung,hsi-sysmmu";
+		reg = <0x0 0x39090000 0x10000>;
+		interrupts = <0 INTREQ__SYSMMU_PCIE_S0_STAGE1_NONSECURE_PCIE0 IRQ_TYPE_LEVEL_HIGH>;
+		qos = <15>;
+		num_pmmu = <1>;
+		map_tlb_inval = <0x0>;
+		fault_mode = <1>; /* 0 = termination, 1 = stall */
+		fault_proc = <2>; /* 0 = No action, 1 = panic, 2 = watchdog */
+		fault_proc_time = <3000>; /* ms unit */
+		fault_tlb_dump = <1>;
+		port-name = "PCIe0";
+		#iommu-cells = <0>;
+		power-domains = <&pd_pcie0>;
+
+		memory-region = <&sysmmu_rmem0>;
+
+		pmmu0,default_stream =
+			<STREAM_CFG(PTLB_ID(0x0), STLB_ID(0x0), FETCH_SIZE(SIZE1), PTLB_DIS, STLB_DIS)>;
+	};
+
+	pcie0_sysreg_controller: pcie-sysreg-controller@39040000 {
+		compatible = "samsung,pcie-sysreg", "syscon";
+		reg = <0x0 0x39040000 0x2000>;
+	};
+
+	/* PCIe1 channel - GEN4 2Lane */
+	pcie_1: pcie@39950000 {
+		compatible = "exynos-pcie-rc,cp_ss";
+		gpios = <&gpf1 1 0x1 /* PERST */
+			&gpa4 1 0x0 /* WAKE */>;
+		reg = <0x0 0x39950000 0x2000    /* elbi base */
+			0x0 0x399B0000 0xF000   /* soc base */
+			0x0 0x39920000 0xB000   /* phy pcs base */
+			0x0 0x39930000 0xD000   /* phy udbg base */
+			0x0 0x39910000 0x7000   /* phy pma base */
+			0x0 0x39C00000 0x381000 /* DBI base */
+			0x0 0x39980000 0x1000   /* I/A space */
+			0x0 0x39990000 0x1000   /* I/A space */
+			0x0 0x399A0000 0x1000   /* I/A space */
+			0x0 0x10000000 0xc310	/* OTP TOP */
+			0x1 0x21000000 0x2000>; /* Configuration space */
+		reg-names = "elbi", "soc", "pcs", "phyudbg", "phy", "dbi", "ia", "ia1", "ia2", "otp", "config";
+		interrupts = <GIC_SPI INTREQ__PCIE_GEN4_2L_SubSystem_PCIE1 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__PCIE_GEN4_2L_msi_recieved_from_EP_NUM_0_PCIE1 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__PCIE_GEN4_2L_msi_recieved_from_EP_NUM_1_PCIE1 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__PCIE_GEN4_2L_msi_recieved_from_EP_NUM_2_PCIE1 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__PCIE_GEN4_2L_msi_recieved_from_EP_NUM_3_PCIE1 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__PCIE_GEN4_2L_msi_recieved_from_EP_NUM_4_PCIE1 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__PCIE_GEN4_2L_msi_recieved_from_EP_NUM_5_PCIE1 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__PCIE_GEN4_2L_msi_recieved_from_EP_NUM_6_PCIE1 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__PCIE_GEN4_2L_msi_recieved_from_EP_NUM_7_PCIE1 IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__PCIE_GEN4_2L_SOC_CTRL_PCIE1 IRQ_TYPE_LEVEL_HIGH>;
+		/* !!Keep the 'interrupt-names' like below!! */
+		interrupt-names = "pcie_int", "msi0", "msi1";
+		#interrupt-cells = <1>;
+		samsung,pmu-phandle = <&pmu_system_controller>;
+		samsung,sysreg-phandle = <&pcie1_sysreg_controller>;
+		pinctrl-names = "active", "idle";
+		pinctrl-0 = <&pcie1_clkreq &pcie1_perst &pcie1_wakepin>;
+		pinctrl-1 = <&pcie1_clkreq &pcie1_perst &pcie1_wakepin>;
+		#address-cells = <3>;
+		#size-cells = <2>;
+		device_type = "pci";
+		/* non-prefetchable memory */
+		ranges = <0x83000000 0x1 0x20000000 0x1 0x20000000 0 0x1000000>;
+		bus-range = <0x0 0x1>;
+		ip-ver = <0x996500>;
+		num-lanes = <2>;
+		ch-num = <1>;
+		linux,pci-domain = <1>;
+		sysmmu_pcie = <&sysmmu_pcie1>;
+		vid = <0>;
+		/* pcie-pm-qos-int = <267000>; */
+		use-sysmmu = "false";
+		use-ia = "false";
+		use-l1ss = "true";
+
+		/* PMU/SYSREG registers offset */
+		/* pmu-phy-isolation = <0x610>;*/ /* It will be handled by PMU at HSI block off */
+		pmu-hw-ctrl-en = <0x678>;
+		pmu-gpio-retention = <0x3B20>;
+		sysreg-sharability = <0x1100>;
+		sysreg-ia0-channel-sel = <0x1008>;
+		sysreg-ia1-channel-sel = <0x100c>;
+		sysreg-ia2-channel-sel = <0x1010>;
+		dma-coherent;
+
+		/* dump range */
+		elbi = <0x0 0x1000>;
+		phy = <0x0 0x2000>;
+		pcs = <0x0 0x200>;
+		udbg = <0x0 0x1000>;
+		dbi = <0x0 0x900>;
+
+		max-link-speed = <LINK_SPEED_GEN4>;
+		power-domains = <&pd_pcie1>;
+		status = "okay";
+	};
+
+	sysmmu_pcie1: sysmmu@39890000 {
+		compatible = "samsung,hsi-sysmmu";
+		reg = <0x0 0x39890000 0x10000>;
+		interrupts = <0 INTREQ__SYSMMU_PCIE_S0_STAGE1_NONSECURE_PCIE1 IRQ_TYPE_LEVEL_HIGH>;
+		qos = <15>;
+		num_pmmu = <1>;
+		fault_mode = <1>; /* 0 = termination, 1 = stall */
+		fault_proc = <2>; /* 0 = No action, 1 = panic, 2 = watchdog */
+		fault_proc_time = <3000>; /* ms unit */
+		fault_tlb_dump = <1>;
+		port-name = "PCIe1";
+		#iommu-cells = <0>;
+		power-domains = <&pd_pcie1>;
+
+		memory-region = <&sysmmu_rmem1>;
+
+		pmmu0,default_stream =
+			<STREAM_CFG(PTLB_ID(0x0), STLB_ID(0x0), FETCH_SIZE(SIZE1), PTLB_DIS, STLB_DIS)>;
+	};
+
+	pcie1_sysreg_controller: pcie-sysreg-controller@39840000 {
+		compatible = "samsung,pcie-sysreg", "syscon";
+		reg = <0x0 0x39840000 0x2000>;
+	};
+};

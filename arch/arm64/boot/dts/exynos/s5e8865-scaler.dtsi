@@ -1,0 +1,61 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+/*
+ * EXYNOS M2M device tree source for M2M IP(MSCL, SMFC)
+ *
+ * Copyright (c) 2012 Samsung Electronics Co., Ltd.
+ *		http://www.samsung.com
+ */
+#include <dt-bindings/clock/s5e8865.h>
+#include <dt-bindings/interrupt-controller/s5e8865.h>
+#include <dt-bindings/soc/samsung/exynos_pm_qos.h>
+
+/ {
+	aliases {
+                scaler0 = &scaler_0;
+	};
+
+	scaler_0: scaler@16060000 {
+		compatible = "samsung,exynos5-scaler";
+		reg = <0x0 0x16060000 0x3000>;
+		interrupts = <0 INTREQ__M2M IRQ_TYPE_LEVEL_HIGH>;
+		itmon,master = "MSCL";
+		itmon,dest = "M2M";
+        /*	dma-coherent;*/
+		iommus = <&sysmmu_m2m_s0>;
+		samsung,iommu-group=<&iommu_group_mscl_smfc>;
+		samsung,tzmp;
+
+		#dma-address-cells = <1>;
+		#dma-size-cells = <1>;
+		dma-window = <0x0 0xE0000000>;
+
+		/* MIF (not used) | INT | MSCL_clock */
+		mscl_qos_table = < 0 800000 800000
+                                   0 666000 666000
+                                   0 533000 533000
+                                   0 444000 444000
+                                   0 333000 333000
+                                   0 267000 267000
+                                   0 200000 200000
+                                   0 178000 178000 >;
+                /* bpp means, YUV420(12), YUV422(16), P010(24), RGB(32), SBWC(100) */
+                /* bpp | ppc * 100 | ppc * 100 with rotation */
+                mscl_ppc_table = <  12  337 314
+                                    16  266 241
+                                    24  185 183
+                                    32  132 133
+                                   100  391 365 >;
+                mscl_mif_ref = < 1014000 >;
+                mscl_bw_ref = < 3037500 >;
+                mscl_dvfs_class = <PM_QOS_INTCAM_THROUGHPUT>;
+
+                /* bpp means, YUV420(12), YUV422(16), P010(24), RGB(32), SBWC(100) */
+                /* bpp | min_bus_int */
+                mscl_min_bus_int_table = < 12 178000
+                                           16 178000
+                                           24 178000
+                                           32 178000
+                                          100 178000 >;
+	};
+
+};

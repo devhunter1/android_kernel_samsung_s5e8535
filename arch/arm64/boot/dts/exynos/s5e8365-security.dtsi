@@ -1,0 +1,148 @@
+/*
+ * SAMSUNG S5E8365 SoC security device tree source
+ *
+ * Copyright (c) 2025 Samsung Electronics Co., Ltd.
+ *              http://www.samsung.com
+ *
+ * SAMSUNG S5E8365 SoC security device nodes are listed in this file.
+ * EXYNOS based board files can include this file and provide
+ * values for board specfic bindings.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 as
+ * published by the Free Software Foundation.
+ */
+#include <dt-bindings/interrupt-controller/s5e8365.h>
+/ {
+	s2mpu {
+		compatible = "samsung,exynos-s2mpu";
+		memory_region = <&s2mpu_table>;
+		subsystem-num = <16>;
+		subsystem-names = "MFC0",
+				  "ABOX",
+				  "CHUB",
+				  "GNSS",
+				  "ISP_ICPU",
+				  "G3D",
+				  "MODEM",
+				  "APM",
+				  "DPU",
+				  "CAMERA",
+				  "MEDIA",
+				  "SYSTEM",
+				  "TZMP2_MFC0",
+				  "TZMP2_SCALER",
+				  "TZMP2_DPU",
+				  "TZMP2_GPU";
+		instance-num = <12>;
+		instance-names = "DPU_D0",
+				 "DPU_D1",
+				 "AUD",
+				 "G3D",
+				 "HSI",
+				 "ICPU",
+				 "MFCMSCL",
+				 "NOCL1A",
+				 "PERI",
+				 "USB",
+				 "D0_IS",
+				 "D1_IS";
+		irqcnt = <12>;
+		interrupts = <GIC_SPI INTREQ__SYSMMU_D0_DPU_S2_NS IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__SYSMMU_D1_DPU_S2_NS IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__SYSMMU_ABOX_S2_NS IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__SYSMMU_D_G3D_S2_NS IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__S2MPU_D_HSI_NS IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__SYSMMU_D_ICPU_S2_NS IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__SYSMMU_D_MFCMSCL_S2_NS IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__SYSMMU_AXI_D_NOCL1A_O_INTERRUPT_S2_NS IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__S2MPU_D_PERI_S2_NS IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__S2MPU_D_USB_NS IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__SYSMMU_D0_IS_S2_NS IRQ_TYPE_LEVEL_HIGH>,
+			     <GIC_SPI INTREQ__SYSMMU_D1_IS_S2_NS IRQ_TYPE_LEVEL_HIGH>;
+		/* PM QoS for SSS */
+		pm-qos-sss-support;
+		sss-freq-domain = "INT";
+		qos-sss-freq = <400000>;
+		/* S2MPU version */
+		s2mpu-version = <0x12>;
+	};
+	exynos-el2 {
+		compatible = "samsung,exynos-el2";
+		interrupts = <GIC_SPI INTREQ__S2_LV3_TABLE_ALLOC IRQ_TYPE_LEVEL_HIGH>;
+	};
+//	/* tbase */
+//	tee {
+//		compatible = "samsung,exynos-tee";
+//		interrupts = <GIC_SPI INTREQ__TBASE IRQ_TYPE_EDGE_RISING>;
+//	};
+	tee-tui {
+		compatible = "samsung,exynos-tui";
+		samsung,tzmp;
+	};
+
+	/* TEEGRIS */
+	teegris {
+		compatible = "samsung,teegris";
+		interrupts =  <GIC_SPI INTREQ__TEEGRIS_EVENT IRQ_TYPE_LEVEL_HIGH>,
+					  <GIC_SPI INTREQ__TEEGRIS_PANIC IRQ_TYPE_LEVEL_HIGH>;
+	};
+
+	/* Secure Log */
+	seclog {
+		compatible = "samsung,exynos-seclog";
+		interrupts = <GIC_SPI INTREQ__SECURE_LOG IRQ_TYPE_LEVEL_HIGH>;
+		memory-region = <&seclog_mem>;
+	};
+	tzasc {
+		compatible = "samsung,exynos-tzasc";
+		channel = <2>;
+		tzc_ver = <400>;
+		irqcnt = <2>;
+		interrupts = <GIC_SPI INTREQ__DMC_TZCINT_MIF0 IRQ_TYPE_LEVEL_HIGH>,
+			   <GIC_SPI INTREQ__DMC_TZCINT_MIF1 IRQ_TYPE_LEVEL_HIGH>;
+		interrupt-affinity = <0x4>;
+	};
+	seh {
+		compatible = "samsung,exynos-seh";
+	};
+//	ppmpu {
+//		compatible = "samsung,exynos-ppmpu";
+//		channel = <2>;
+//		tzc_ver = <400>;
+//		irqcnt = <2>;
+//		interrupts = <GIC_SPI INTREQ__DMC_PPMPINT_MIF0 IRQ_TYPE_LEVEL_HIGH>,
+//			   <GIC_SPI INTREQ__DMC_PPMPINT_MIF1 IRQ_TYPE_LEVEL_HIGH>;
+//	};
+//	hdcp {
+//		compatible = "samsung,exynos-hdcp";
+//		interrupts = <GIC_SPI INTREQ__HDCP IRQ_TYPE_LEVEL_HIGH>;
+//	};
+	secmem {
+		compatible = "samsung,exynos-secmem";
+		memory-region = <&crypto>, <&vstream>;
+	};
+	/* Secure RPMB */
+	ufs-srpmb {
+		compatible = "samsung,ufs-srpmb";
+		interrupts = <GIC_SPI INTREQ__RPMB IRQ_TYPE_LEVEL_HIGH>;
+	};
+	/* Flash Memory Protector */
+//	fmp {
+//		compatible = "samsung,exynos-fmp";
+//	};
+	/* CryptoManager */
+	cryptomanager {
+		compatible = "samsung,exynos-cm";
+		cryptomanager-ver="CryptoManagerV60";
+		sysreg_addr = <0x12821508>;
+		ap_addr = <0x12960000>;
+		cp_addr = <0x12970000>;
+	};
+
+	/* SecurityDumpManager */
+	sdm {
+		compatible = "samsung,exynos-sdm";
+		sdm_enable = "true";
+	};
+};

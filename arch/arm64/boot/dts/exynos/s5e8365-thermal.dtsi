@@ -1,0 +1,421 @@
+/*
+ * SAMSUNG S5E8365 SoC Dynamic Thermal Management device tree source
+ *
+ * Copyright (c) 2025 Samsung Electronics Co., Ltd.
+ *		http://www.samsung.com
+ *
+ * SAMSUNG S5E8365 SoC device nodes are listed in this file.
+ * EXYNOS based board files can include this file and provide
+ * values for board specfic bindings.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 as
+ * published by the Free Software Foundation.
+ */
+
+/ {
+	tmuctrl_0: CPUCL1@10080000 {
+		compatible = "samsung,exynos-tmu-v2";
+		reg = <0x0 0x10080000 0x800>;
+		interrupts = <GIC_SPI INTREQ__TMU IRQ_TYPE_LEVEL_HIGH>;
+		tmu_name = "CPUCL1";
+		id = <0>;
+		hotplug_enable = <1>;
+		hotplug_in_threshold = <91>;
+		hotplug_out_threshold = <96>;
+		cpu_domain = CPU_CL1;
+		#thermal-sensor-cells = <0>;
+		cal_id = <ACPM_DVFS_CPUCL1>;
+
+		use-pi-thermal;
+		polling_delay_on = <30>;
+		polling_delay_off = <1000>;
+		k_po = <0>;
+		k_pu = <0>;
+		k_i = <0>;
+		i_max = <0>;
+		integral_cutoff = <0>;
+		sustainable_power = <0>;
+
+		thermal_status_level = <80000 85000 90000>;
+	};
+
+	tmuctrl_1: CPUCL0@10080000 {
+		compatible = "samsung,exynos-tmu-v2";
+		reg = <0x0 0x10080000 0x800>;
+		interrupts = <GIC_SPI INTREQ__TMU IRQ_TYPE_LEVEL_HIGH>;
+		tmu_name = "CPUCL0";
+		id = <1>;
+		#thermal-sensor-cells = <0>;
+
+		use-pi-thermal;
+		polling_delay_on = <30>;
+		polling_delay_off = <1000>;
+		k_po = <0>;
+		k_pu = <0>;
+		k_i = <0>;
+		i_max = <0>;
+		integral_cutoff = <0>;
+		sustainable_power = <0>;
+	};
+
+	tmuctrl_2: G3D@10080000 {
+		compatible = "samsung,exynos-tmu-v2";
+		reg = <0x0 0x10080000 0x800>;
+		interrupts = <GIC_SPI INTREQ__TMU IRQ_TYPE_LEVEL_HIGH>;
+		tmu_name = "G3D";
+		id = <2>;
+		#thermal-sensor-cells = <0>;
+
+		use-pi-thermal;
+		polling_delay_on = <30>;
+		polling_delay_off = <1000>;
+		k_po = <0>;
+		k_pu = <0>;
+		k_i = <0>;
+		i_max = <0>;
+		integral_cutoff = <0>;
+		sustainable_power = <0>;
+	};
+
+	tmuctrl_3: ISP@10080000 {
+		compatible = "samsung,exynos-tmu-v2";
+		reg = <0x0 0x10080000 0x800>;
+		interrupts = <GIC_SPI INTREQ__TMU IRQ_TYPE_LEVEL_HIGH>;
+		tmu_name = "ISP";
+		id = <3>;
+		#thermal-sensor-cells = <0>;
+	};
+
+	tmuctrl_4: CP@10080000 {
+		compatible = "samsung,exynos-tmu-v2";
+		reg = <0x0 0x10080000 0x800>;
+		interrupts = <GIC_SPI INTREQ__TMU IRQ_TYPE_LEVEL_HIGH>;
+		tmu_name = "CP";
+		id = <4>;
+		#thermal-sensor-cells = <0>;
+	};
+
+	acpm_tmu {
+		acpm-ipc-channel = <7>;
+	};
+
+	exynos_isp_thermal: exynos_isp_thermal {
+		#cooling-cells = <2>; /* min followed by max */
+	};
+
+	thermal-zones {
+		cpucl1_thermal: CPUCL1 {
+			zone_name  = "CPUCL1_THERMAL";
+			polling-delay-passive = <0>;
+			polling-delay = <0>;
+			thermal-sensors = <&tmuctrl_0>;
+
+			trips {
+				cpucl1_cold: cpucl1-cold {
+					temperature = <20000>;
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				cpucl1_switch_on: cpucl1-switch-on {
+					temperature = <60000>; /* millicelsius */
+					hysteresis = <2000>; /* millicelsius */
+					type = "active";
+				};
+				cpucl1_control_temp: cpucl1-control-temp {
+					temperature = <75000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "passive";
+				};
+				cpucl1_alert0: cpucl1-alert0 {
+					temperature = <95000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				cpucl1_alert1: cpucl1-alert1 {
+					temperature = <100000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				cpucl1_alert2: cpucl1-alert2 {
+					temperature = <105000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				cpucl1_alert3: cpucl1-alert3 {
+					temperature = <110000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				cpucl1_hot: cpucl1-hot {
+					temperature = <120000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "hot";
+				};
+			};
+			cooling-maps {
+				map0 {
+					trip = <&cpucl1_control_temp>;
+					cooling-device = <&cpufreq_domain1 0 0>;
+				};
+			};
+		};
+
+
+		cpucl0_thermal: CPUCL0 {
+			zone_name  = "CPUCL0_THERMAL";
+			polling-delay-passive = <0>;
+			polling-delay = <0>;
+			thermal-sensors = <&tmuctrl_1>;
+
+			trips {
+				cpucl0_cold: cpucl0-cold {
+					temperature = <20000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				cpucl0_switch_on: cpucl0-switch-on {
+					temperature = <60000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				cpucl0_control_temp: cpucl0-control-temp {
+					temperature = <75000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "passive";
+				};
+				cpucl0_alert0: cpucl0-alert0 {
+					temperature = <95000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				cpucl0_alert1: cpucl0-alert1 {
+					temperature = <100000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				cpucl0_alert2: cpucl0-alert2 {
+					temperature = <105000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				cpucl0_alert3: cpucl0-alert3 {
+					temperature = <110000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				cpucl0_hot: cpucl0-hot {
+					temperature = <120000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "hot";
+				};
+			};
+			cooling-maps {
+				map0 {
+					trip = <&cpucl0_control_temp>;
+					cooling-device = <&cpufreq_domain0 0 0>;
+				};
+			};
+		};
+
+		gpu_thermal: G3D {
+			zone_name  = "G3D_THERMAL";
+			polling-delay-passive = <0>;
+			polling-delay = <0>;
+			thermal-sensors = <&tmuctrl_2>;
+
+			trips {
+				gpu_cold: gpu-cold {
+					temperature = <20000>;
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				gpu_switch_on: gpu-switch-on {
+					temperature = <60000>; /* millicelsius */
+					hysteresis = <2000>; /* millicelsius */
+					type = "active";
+				};
+				gpu_control_temp: gpu-control-temp {
+					temperature = <75000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "passive";
+				};
+				gpu_alert0: gpu-alert0 {
+					temperature = <95000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				gpu_alert1: gpu-alert1 {
+					temperature = <100000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				gpu_alert2: gpu-alert2 {
+					temperature = <105000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				gpu_alert3: gpu-alert3 {
+					temperature = <110000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				gpu_hot: gpu-hot {
+					temperature = <120000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "hot";
+				};
+			};
+			cooling-maps {
+				map0 {
+					trip = <&gpu_control_temp>;
+					cooling-device = <&mali 0 0>;
+				};
+			};
+		};
+
+		isp_thermal: ISP {
+			zone_name  = "ISP_THERMAL";
+			polling-delay-passive = <0>;
+			polling-delay = <0>;
+			thermal-sensors = <&tmuctrl_3>;
+
+			trips {
+				isp_alert0: isp-alert0 {
+					temperature = <20000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				isp_alert1: isp-alert1 {
+					temperature = <85000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				isp_alert2: isp-alert2 {
+					temperature = <950000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				isp_alert3: isp-alert3 {
+					temperature = <120000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				isp_alert4: isp-alert4 {
+					temperature = <120000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				isp_alert5: isp-alert5 {
+					temperature = <1200000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				isp_alert6: isp-alert6 {
+					temperature = <1200000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				isp_hot: isp-hot {
+					temperature = <120000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "hot";
+				};
+			};
+			cooling-maps {
+				map0 {
+					trip = <&isp_alert0>;
+					cooling-device = <&exynos_isp_thermal 0 0>;
+				};
+				map1 {
+					trip = <&isp_alert1>;
+					cooling-device = <&exynos_isp_thermal 0 0>;
+				};
+				map2 {
+					trip = <&isp_alert2>;
+					cooling-device = <&exynos_isp_thermal 0 0>;
+				};
+				map3 {
+					trip = <&isp_alert3>;
+					cooling-device = <&exynos_isp_thermal 0 0>;
+				};
+				map4 {
+					trip = <&isp_alert4>;
+					cooling-device = <&exynos_isp_thermal 0 0>;
+				};
+				map5 {
+					trip = <&isp_alert5>;
+					cooling-device = <&exynos_isp_thermal 0 0>;
+				};
+				map6 {
+					trip = <&isp_alert6>;
+					cooling-device = <&exynos_isp_thermal 0 0>;
+				};
+				map7 {
+					trip = <&isp_hot>;
+					cooling-device = <&exynos_isp_thermal 0 0>;
+				};
+			};
+		};
+
+		cp_thermal: CP {
+			zone_name = "CP_THERMAL";
+			polling-delay-passive = <0>;
+			polling-delay = <0>;
+			thermal-sensors = <&tmuctrl_4>;
+		};
+	};
+
+        mcinfo_common {
+                bit_field = <24 5>;
+                /* start bit, width */
+                hotplug_cond = <0xc>;
+                normal_code_upper = <0xf>;
+                hotplug_cpu_list = "6-7";
+        };
+        mcinfo_0 {
+                compatible = "samsung,exynos-mcinfo";
+                reg = <0x0 0x1043F04C 0x4>;
+                interrupts = <GIC_SPI INTREQ__DMC_TEMPERR_MIF0 IRQ_TYPE_LEVEL_HIGH>,
+                        <GIC_SPI INTREQ__DMC_TEMPHOT_MIF0 IRQ_TYPE_LEVEL_HIGH>;
+        };
+        mcinfo_1 {
+                compatible = "samsung,exynos-mcinfo";
+                reg = <0x0 0x1053F04C 0x4>;
+                interrupts = <GIC_SPI INTREQ__DMC_TEMPERR_MIF1 IRQ_TYPE_LEVEL_HIGH>,
+                        <GIC_SPI INTREQ__DMC_TEMPHOT_MIF1 IRQ_TYPE_LEVEL_HIGH>;
+        };
+
+        amb_control: amb_control {
+                compatible = "samsung,exynos-amb-control";
+
+                amb_tz_name = "battery";
+
+                default_sampling_rate = <1000>;
+                high_sampling_rate = <100>;
+                amb_switch_on = <55000>;
+
+                mcinfo_threshold = <60000>;
+
+                use_mif_throttle;
+                mif_down_threshold = <60000>;
+                mif_up_threshold = <55000>;
+                mif_throttle_freq = <1541000>;
+
+                mif_tz_name = "CPUCL0";
+                mif_hot_switch_on = <145000>;
+                mif_hot_on_threshold = <150000>;
+                mif_hot_off_threshold = <145000>;
+                mif_hot_throttle_freq = <2730000>;
+
+                tz_cpucl1 {
+                        tz = <&cpucl1_thermal>;
+
+                        hotplug_cpu_list = CPU_CL1;
+                        hotplug_in_threshold = <60000>;
+                        hotplug_out_threshold = <65000>;
+                };
+        };
+
+};
+

@@ -1,0 +1,31 @@
+/ {
+	/* performance mode - default */
+	set2: set@0200 {
+		/* Boosting margin applied to frequency selection */
+		freqboost {			/* LIT BIG */
+			top-app			= < 5   5>;
+		};
+
+		fclamp {
+			monitor-group {
+				top-app         = <1>;
+			};
+		};
+
+		cpufreq_gov {
+				/* LIT BIG */
+			ptb-margin = < 30 30 >;
+			ptb-min-freq = < 1248000 1632000 >;
+		};
+
+                dslt {
+                        runnable-sensitivity {
+                                top-app    = <50>;
+                                foreground = <30>;
+                        };
+                        running-sensitivity {
+                                top-app    = <110>;
+                        };
+                };
+	};
+};

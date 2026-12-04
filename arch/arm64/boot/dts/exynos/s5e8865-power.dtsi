@@ -1,0 +1,42 @@
+/*
+ * SAMSUNG S5E8865 SoC power device tree source
+ *
+ * Copyright (c) 2025 Samsung Electronics Co., Ltd.
+ *		http://www.samsung.com
+ *
+ * SAMSUNG S5E8865 SoC power device nodes are listed in this file.
+ * EXYNOS based board files can include this file and provide
+ * values for board specfic bindings.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 as
+ * published by the Free Software Foundation.
+ */
+
+#include <dt-bindings/soc/samsung/s5e8865-esca-ipc.h>
+#include "s5e8865-dm.dtsi"
+#include "s5e8865-devfreq.dtsi"
+#include "s5e8865-bus.dtsi"
+#include "s5e8865-thermal.dtsi"
+
+
+/ {
+
+	exynos-ect {
+		compatible = "samsung,exynos-ect";
+		memory-region = <&ect_binary>;
+	};
+
+	acpm_dvfs {
+		compatible = "samsung,exynos-acpm-dvfs";
+		esca-ipc-channel = <ESCA_IPC_PHY__NOTI_MIF>;
+	};
+
+	exynos-esca-wow {
+		compatible = "samsung,exynos-esca-wow";
+		esca-ipc-channel = <ESCA_IPC_APP__WOW>;
+
+		polling_delay = <2000>; /* ms */
+	};
+};
+

@@ -1,0 +1,18 @@
+/ {
+	/* camera mode - touch boost */
+	set5_1: set@501 {
+		ecs_dynamic {
+			dynamic-busy-ratio      = <50 50 50>;
+			dynamic-nr-run-up-ratio = <700 700 700>;
+			min-cpus = "0-5";
+		};
+
+		high_prio {
+			top-app = <119>;
+		};
+
+		support_uclamp {
+			enabled = <1>;
+		};
+	};
+};

@@ -1,0 +1,2262 @@
+/*
+ * SAMSUNG EXYNOS SoC BTS device tree source
+ * 
+ * Copyright (c) 2018 Samsung Electronics Co., Ltd.
+ *		http://www.samsung.com
+ *
+ * SAMSUNG EXYNOS SoC BTS device nodes are listed in this file.
+ * EXYNOS based board files should include this file.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 as
+ * published by the Free Software Foundation.
+ *
+ */
+
+#include <dt-bindings/soc/samsung/exynos-bts.h>
+
+/*
+SCI					0x300B0000
+TREX_D_NOCL0        0x30070000
+TREX_D_NOCL1        0x31070000
+TREX_D_NOCL2A       0x318E0000
+TREX_D_NOCL2B       0x32060000
+TREX_D_NPUCON       0x214D0000
+TREX_D_G3D          0x231A0000
+*/
+
+/ {
+    exynos-bts {
+    	compatible = "samsung,exynos-bts";
+	ranges;
+        esca-ipc-channel = <ESCA_IPC_PHY__SCI>;
+		bw_params = <4 16 32 70 70>;
+
+		list-scen = "default",
+			"ufs_performance",
+			"cp_throughput",
+			"mfc_uhd",
+			"mfc_uhd_10bit",
+			"mfc_8k_dec30",
+			"gdc_8k_8b_30",
+			"gdc_8k_8b_60",
+			"g3d_heavy",
+			"g3d_performance",
+			"dp_default",
+			"npu_gpu_perf",
+			"camera_default",
+			"npu_normal",
+			"mfc_uhd_enc60",
+			"camera_heavy",
+			"npu_performance";
+
+		complex_scen {
+			cam_opencl {
+				scen_idx = <9 12>;
+				num_complex_param = <5>;
+				/* target ip_idx, rmo, wmo, rqos, wqos */
+				complex_params =  <58 0x10 0x10 0x4 0x4>,
+					       <59 0x10 0x10 0x4 0x4>,
+					       <60 0x10 0x10 0x4 0x4>,
+					       <61 0x10 0x10 0x4 0x4>;
+				mif_freq = <4205000>;
+				int_freq = <0>;
+			};
+		};
+		bts_ip {
+			#address-cells = <2>;
+			#size-cells = <1>;
+			ranges;
+			/* SCI */
+			sci_node { //CRP_URGENT[CPU/GPU]
+				reg = <0x0 0x300B0188 0x100>;
+				status = "okay";
+				bts-type = <SCI_BTS>;
+				default {
+					stat_on = <1>;
+					hurrylevel3mo_0 = <0x88>;
+					hurrylevel3mo_1 = <0x88>;
+				};
+			};
+
+			/* IRPS0/1/2/3 for TREX_S_NODE */
+			nocl0_irps0 {
+				reg = <0x0 0x3007A000 0x40>;
+				status = "okay";
+				bts-type = <TREX_BTS>;
+			};
+			nocl0_irps1 {
+				reg = <0x0 0x3007A040 0x40>;
+				status = "okay";
+				bts-type = <TREX_BTS>;
+			};
+			nocl0_irps2 {
+				reg = <0x0 0x3007A080 0x40>;
+				status = "okay";
+				bts-type = <TREX_BTS>;
+			};
+			nocl0_irps3 {
+				reg = <0x0 0x3007A0C0 0x40>;
+				status = "okay";
+				bts-type = <TREX_BTS>;
+			};
+			/* QMAX threshold */
+			snode_irps0 {
+				reg = <0x0 0x3007B000 0x8>;
+				status = "okay";
+				bts-type = <BUSC_BTS>;
+			};
+			snode_irps1 {
+				reg = <0x0 0x3007B010 0x8>;
+				status = "okay";
+				bts-type = <BUSC_BTS>;
+			};
+			snode_irps2 {
+				reg = <0x0 0x3007B020 0x8>;
+				status = "okay";
+				bts-type = <BUSC_BTS>;
+			};
+			snode_irps3 {
+				reg = <0x0 0x3007B030 0x8>;
+				status = "okay";
+				bts-type = <BUSC_BTS>;
+			};
+
+			/* TREX_D_NOCL0 */
+			mmu_sk2 {
+				reg = <0x0 0x30078000 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					qurgent_on = <0x0>;
+				};
+			};
+			d0_sk2 {
+				reg = <0x0 0x30078080 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					qurgent_on = <0x0>;
+				};
+			};
+			d1_sk2 {
+				reg = <0x0 0x30078100 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					qurgent_on = <0x0>;
+				};
+			};
+			d0_m2m {
+				reg = <0x0 0x31078000 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x18>;
+					wmo = <0x18>;
+					blocking_on = <1>;
+					qmax0_limit_r = <0x8>;
+					qmax0_limit_w = <0x8>;
+				};
+				mfc_8k_dec30 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x80>;
+					wmo = <0x80>;
+					blocking_on = <1>;
+					qmax0_limit_r = <0x8>;
+					qmax0_limit_w = <0x8>;
+				};
+				camera_default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x8>;
+					wmo = <0x8>;
+				};
+				camera_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x20>;
+					wmo = <0x20>;
+				};
+				npu_normal {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x8>;
+					wmo = <0x8>;
+				};
+				mfc_uhd_enc60 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x8>;
+					wmo = <0x8>;
+				};
+				npu_performance {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x8>;
+					wmo = <0x8>;
+				};
+			};
+			d1_m2m {
+				reg = <0x0 0x31078080 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x20>;
+					wmo = <0x20>;
+					blocking_on = <1>;
+					qmax0_limit_r = <0x8>;
+					qmax0_limit_w = <0x8>;
+				};
+				mfc_8k_dec30 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x80>;
+					wmo = <0x80>;
+					blocking_on = <1>;
+					qmax0_limit_r = <0x8>;
+					qmax0_limit_w = <0x8>;
+				};
+				camera_default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x20>;
+					wmo = <0x20>;
+					blocking_on = <1>;
+					qmax0_limit_r = <0x8>;
+					qmax0_limit_w = <0x8>;
+				};
+				camera_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x20>;
+					wmo = <0x20>;
+					blocking_on = <1>;
+					qmax0_limit_r = <0x8>;
+					qmax0_limit_w = <0x8>;
+				};
+				npu_normal {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x8>;
+					wmo = <0x8>;
+				};
+				mfc_uhd_enc60 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x8>;
+					wmo = <0x8>;
+				};
+				npu_performance {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x8>;
+					wmo = <0x8>;
+				};
+			};
+			d2_m2m {
+				reg = <0x0 0x31078100 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x20>;
+					wmo = <0x20>;
+				};
+			};
+			d_icpu {
+				reg = <0x0 0x31078180 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+				};
+			};
+
+			/* TREX_D_NOCL2A */
+			d0_csis {
+				reg = <0x0 0x318E8000 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0xC>;
+					awqos = <0xC>;
+					qurgent_on = <0x1>;
+					qurgent_th_r = <0xA>;
+					qurgent_th_w = <0x6>;
+				};
+			};
+			d1_csis {
+				reg = <0x0 0x318E8080 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0xC>;
+					awqos = <0xC>;
+					qurgent_on = <0x1>;
+					qurgent_th_r = <0xA>;
+					qurgent_th_w = <0x6>;
+				};
+			};
+			d2_csis {
+				reg = <0x0 0x318E8100 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0xC>;
+					qurgent_on = <0x1>;
+					qurgent_th_r = <0xFF>;
+					qurgent_th_w = <0x6>;
+				};
+			};
+			d_byrp {
+				reg = <0x0 0x318E8180 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0xC>;
+					rmo = <0x8>;
+					wmo = <0xFFFF>;
+					qurgent_on = <0x1>;
+					qurgent_th_r = <0xFF>;
+					qurgent_th_w = <0x6>;
+				};
+				mfc_8k_dec30{
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0xC>;
+					qurgent_on = <1>;
+					qurgent_th_r = <0xFF>;
+					qurgent_th_w = <0x6>;
+				};
+				camera_default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0xC>;
+					rmo = <0x8>;
+					wmo = <0xFFFF>;
+					qurgent_on = <0x1>;
+					qurgent_th_r = <0xFF>;
+					qurgent_th_w = <0x6>;
+				};
+				camera_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0xC>;
+					rmo = <0x8>;
+					wmo = <0xFFFF>;
+					qurgent_on = <0x1>;
+					qurgent_th_r = <0xFF>;
+					qurgent_th_w = <0x6>;
+				};
+			};
+			d0_rgbp {
+				reg = <0x0 0x318E8200 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0xC>;
+					rmo = <0x8>;
+					wmo = <0xFFFF>;
+					qurgent_on = <0x1>;
+					qurgent_th_r = <0xFF>;
+					qurgent_th_w = <0x6>;
+				};
+				mfc_8k_dec30{
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0xC>;
+					qurgent_on = <1>;
+					qurgent_th_r = <0xFF>;
+					qurgent_th_w = <0x6>;
+				};
+				camera_default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0xC>;
+					rmo = <0x8>;
+					wmo = <0xFFFF>;
+					qurgent_on = <0x1>;
+					qurgent_th_r = <0xFF>;
+					qurgent_th_w = <0x6>;
+				};
+				camera_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0xC>;
+					rmo = <0x8>;
+					wmo = <0xFFFF>;
+					qurgent_on = <0x1>;
+					qurgent_th_r = <0xFF>;
+					qurgent_th_w = <0x6>;
+				};
+			};
+			d1_rgbp {
+				reg = <0x0 0x318E8280 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0xC>;
+					rmo = <0x8>;
+					wmo = <0xFFFF>;
+					qurgent_on = <0x1>;
+					qurgent_th_r = <0xFF>;
+					qurgent_th_w = <0x6>;
+				};
+				mfc_8k_dec30{
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0xC>;
+					qurgent_on = <1>;
+					qurgent_th_r = <0xFF>;
+					qurgent_th_w = <0x6>;
+				};
+				camera_default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0xC>;
+					rmo = <0x8>;
+					wmo = <0xFFFF>;
+					qurgent_on = <0x1>;
+					qurgent_th_r = <0xFF>;
+					qurgent_th_w = <0x6>;
+				};
+				camera_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0xC>;
+					rmo = <0x8>;
+					wmo = <0xFFFF>;
+					qurgent_on = <0x1>;
+					qurgent_th_r = <0xFF>;
+					qurgent_th_w = <0x6>;
+				};
+			};
+			d0_mlsc {
+				reg = <0x0 0x318E8300 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0xC>;
+					rmo = <0x10>;
+					wmo = <0xFFFF>;
+					qurgent_on = <0x1>;
+					qurgent_th_r = <0xFF>;
+					qurgent_th_w = <0x6>;
+				};
+				mfc_8k_dec30 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0xC>;
+					qurgent_on = <1>;
+					qurgent_th_r = <0xFF>;
+					qurgent_th_w = <0x6>;
+				};
+				camera_default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0xC>;
+					rmo = <0x10>;
+					wmo = <0xFFFF>;
+					qurgent_on = <0x1>;
+					qurgent_th_r = <0xFF>;
+					qurgent_th_w = <0x6>;
+				};
+				camera_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0xC>;
+					rmo = <0x10>;
+					wmo = <0xFFFF>;
+					qurgent_on = <0x1>;
+					qurgent_th_r = <0xFF>;
+					qurgent_th_w = <0x6>;
+				};
+			};
+			d1_mlsc {
+				reg = <0x0 0x318E8380 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0xC>;
+					rmo = <0x10>;
+					wmo = <0xFFFF>;
+					qurgent_on = <0x1>;
+					qurgent_th_r = <0xFF>;
+					qurgent_th_w = <0x6>;
+				};
+				mfc_8k_dec30 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0xC>;
+					qurgent_on = <1>;
+					qurgent_th_r = <0xFF>;
+					qurgent_th_w = <0x6>;
+				};
+				camera_default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0xC>;
+					rmo = <0x10>;
+					wmo = <0xFFFF>;
+					qurgent_on = <0x1>;
+					qurgent_th_r = <0xFF>;
+					qurgent_th_w = <0x6>;
+				};
+				camera_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0xC>;
+					rmo = <0x10>;
+					wmo = <0xFFFF>;
+					qurgent_on = <0x1>;
+					qurgent_th_r = <0xFF>;
+					qurgent_th_w = <0x6>;
+				};
+			};
+			d0_mtnr {
+				reg = <0x0 0x318E8400 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x18>;
+					wmo = <0xC>;
+					qurgent_on = <0x0>;
+				};
+				mfc_8k_dec30 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x18>;
+					wmo = <0xC>;
+					qurgent_on = <0>;
+				};
+				camera_default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x18>;
+					wmo = <0xC>;
+					qurgent_on = <0>;
+				};
+				camera_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x30>;
+					wmo = <0x30>;
+					qurgent_on = <0>;
+				};
+			};
+			d1_mtnr {
+				reg = <0x0 0x318E8480 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x18>;
+					wmo = <0xC>;
+					qurgent_on = <0x0>;
+				};
+				mfc_8k_dec30 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x18>;
+					wmo = <0xC>;
+					qurgent_on = <0>;
+				};
+				camera_default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x18>;
+					wmo = <0xC>;
+					qurgent_on = <0>;
+				};
+				camera_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x30>;
+					wmo = <0x30>;
+					qurgent_on = <0>;
+				};
+			};
+			d2_mtnr {
+				reg = <0x0 0x318E8500 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x18>;
+					wmo = <0xC>;
+					qurgent_on = <0x0>;
+				};
+				mfc_8k_dec30 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x18>;
+					wmo = <0xC>;
+					qurgent_on = <0>;
+				};
+				camera_default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x18>;
+					wmo = <0xC>;
+					qurgent_on = <0>;
+				};
+				camera_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x30>;
+					wmo = <0x30>;
+					qurgent_on = <0>;
+				};
+			};
+			d3_mtnr {
+				reg = <0x0 0x318E8580 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x18>;
+					wmo = <0xC>;
+					qurgent_on = <0x0>;
+				};
+				mfc_8k_dec30 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x18>;
+					wmo = <0xC>;
+					qurgent_on = <0>;
+				};
+				camera_default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x18>;
+					wmo = <0xC>;
+					qurgent_on = <0>;
+				};
+				camera_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x30>;
+					wmo = <0x30>;
+					qurgent_on = <0>;
+				};
+			};
+			d0_mcsc {
+				reg = <0x0 0x318E8600 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x18>;
+					wmo = <0xC>;
+					qurgent_on = <0x0>;
+				};
+				mfc_8k_dec30 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x18>;
+					wmo = <0xC>;
+					qurgent_on = <0>;
+				};
+				camera_default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x18>;
+					wmo = <0xC>;
+					qurgent_on = <0>;
+				};
+				camera_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x30>;
+					wmo = <0x30>;
+					qurgent_on = <0>;
+				};
+			};
+			d1_mcsc {
+				reg = <0x0 0x318E8680 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x18>;
+					wmo = <0xC>;
+					qurgent_on = <0x0>;
+				};
+				mfc_8k_dec30 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x18>;
+					wmo = <0xC>;
+					qurgent_on = <0>;
+				};
+				camera_default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x18>;
+					wmo = <0xC>;
+					qurgent_on = <0>;
+				};
+				camera_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x30>;
+					wmo = <0x30>;
+					qurgent_on = <0>;
+				};
+			};
+			d2_mcsc {
+				reg = <0x0 0x318E8700 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x18>;
+					wmo = <0xC>;
+					qurgent_on = <0x0>;
+				};
+				mfc_8k_dec30 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x18>;
+					wmo = <0xC>;
+					qurgent_on = <0>;
+				};
+				camera_default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x18>;
+					wmo = <0xC>;
+					qurgent_on = <0>;
+				};
+				camera_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x30>;
+					wmo = <0x30>;
+					qurgent_on = <0>;
+				};
+			};
+			d0_yuvp {
+				reg = <0x0 0x318E8780 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x10>;
+					wmo = <0x10>;
+					qurgent_on = <0x0>;
+				};
+			};
+			d1_yuvp {
+				reg = <0x0 0x318E8800 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x10>;
+					wmo = <0x10>;
+					qurgent_on = <0x0>;
+				};
+			};
+			d_pcie0 {
+				reg = <0x0 0x318E8880 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					qurgent_on = <0x0>;
+				};
+			};
+
+			/* TREX_D_NOCL2B */
+			d0_dpuf0 {
+				reg = <0x0 0x32068000 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x8>;
+					awqos = <0xC>;
+					qurgent_on = <0x1>;
+					qurgent_th_r = <0x10>;
+					qurgent_th_w = <0x32>;
+					qurgent_ex = <1>;
+				};
+				mfc_8k_dec30 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x8>;
+					awqos = <0xC>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <1>;
+					qurgent_th_r = <0x10>;
+					qurgent_th_w = <0x32>;
+					qurgent_ex = <1>;
+				};
+				camera_default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x8>;
+					awqos = <0xC>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <1>;
+					qurgent_th_r = <0x10>;
+					qurgent_ex = <1>;
+				};
+				camera_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x8>;
+					awqos = <0xC>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <1>;
+					qurgent_th_r = <0x10>;
+					qurgent_ex = <1>;
+				};
+				npu_normal {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x8>;
+					awqos = <0xc>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <1>;
+					qurgent_th_r = <0x20>;
+					qurgent_ex = <1>;
+				};
+				mfc_uhd_enc60 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x8>;
+					awqos = <0xc>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <1>;
+					qurgent_th_r = <0x10>;
+					qurgent_ex = <1>;
+				};
+				npu_performance {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x8>;
+					awqos = <0xc>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <1>;
+					qurgent_th_r = <0x20>;
+					qurgent_ex = <1>;
+				};
+			};
+			d1_dpuf0 {
+				reg = <0x0 0x32068080 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x8>;
+					awqos = <0xC>;
+					qurgent_on = <0x1>;
+					qurgent_th_r = <0x10>;
+					qurgent_th_w = <0x32>;
+					qurgent_ex = <1>;
+				};
+				mfc_8k_dec30 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x8>;
+					awqos = <0xC>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <1>;
+					qurgent_th_r = <0x10>;
+					qurgent_th_w = <0x32>;
+					qurgent_ex = <1>;
+				};
+				camera_default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x8>;
+					awqos = <0xC>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <1>;
+					qurgent_th_r = <0x10>;
+					qurgent_ex = <1>;
+				};
+				camera_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x8>;
+					awqos = <0xC>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <1>;
+					qurgent_th_r = <0x10>;
+					qurgent_ex = <1>;
+				};
+				npu_normal {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x8>;
+					awqos = <0xc>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <1>;
+					qurgent_th_r = <0x20>;
+					qurgent_ex = <1>;
+				};
+				mfc_uhd_enc60 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x8>;
+					awqos = <0xc>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <1>;
+					qurgent_th_r = <0x10>;
+					qurgent_ex = <1>;
+				};
+				npu_performance {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x8>;
+					awqos = <0xc>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <1>;
+					qurgent_th_r = <0x20>;
+					qurgent_ex = <1>;
+				};
+			};
+			d0_dpuf1 {
+				reg = <0x0 0x32068100 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x8>;
+					awqos = <0xC>;
+					qurgent_on = <0x1>;
+					qurgent_th_r = <0x10>;
+					qurgent_th_w = <0x32>;
+					qurgent_ex = <1>;
+				};
+				mfc_8k_dec30 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x8>;
+					awqos = <0xC>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <1>;
+					qurgent_th_r = <0x10>;
+					qurgent_th_w = <0x32>;
+					qurgent_ex = <1>;
+				};
+				camera_default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x8>;
+					awqos = <0xC>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <1>;
+					qurgent_th_r = <0x10>;
+					qurgent_ex = <1>;
+				};
+				camera_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x8>;
+					awqos = <0xC>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <1>;
+					qurgent_th_r = <0x10>;
+					qurgent_ex = <1>;
+				};
+				npu_normal {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x8>;
+					awqos = <0xc>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <1>;
+					qurgent_th_r = <0x20>;
+					qurgent_ex = <1>;
+				};
+				mfc_uhd_enc60 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x8>;
+					awqos = <0xc>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <1>;
+					qurgent_th_r = <0x10>;
+					qurgent_ex = <1>;
+				};
+				npu_performance {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x8>;
+					awqos = <0xc>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <1>;
+					qurgent_th_r = <0x20>;
+					qurgent_ex = <1>;
+				};
+			};
+			d1_dpuf1 {
+				reg = <0x0 0x32068180 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x8>;
+					awqos = <0xC>;
+					qurgent_on = <0x1>;
+					qurgent_th_r = <0x10>;
+					qurgent_th_w = <0x32>;
+					qurgent_ex = <1>;
+				};
+				mfc_8k_dec30 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x8>;
+					awqos = <0xC>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <1>;
+					qurgent_th_r = <0x10>;
+					qurgent_th_w = <0x32>;
+					qurgent_ex = <1>;
+				};
+				camera_default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x8>;
+					awqos = <0xC>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <1>;
+					qurgent_th_r = <0x10>;
+					qurgent_ex = <1>;
+				};
+				camera_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x8>;
+					awqos = <0xC>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <1>;
+					qurgent_th_r = <0x10>;
+					qurgent_ex = <1>;
+				};
+				npu_normal {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x8>;
+					awqos = <0xc>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <1>;
+					qurgent_th_r = <0x20>;
+					qurgent_ex = <1>;
+				};
+				mfc_uhd_enc60 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x8>;
+					awqos = <0xc>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <1>;
+					qurgent_th_r = <0x10>;
+					qurgent_ex = <1>;
+				};
+				npu_performance {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x8>;
+					awqos = <0xc>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <1>;
+					qurgent_th_r = <0x20>;
+					qurgent_ex = <1>;
+				};
+			};
+			d_vps {
+				reg = <0x0 0x32068200 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x20>;
+					wmo = <0x20>;
+					qurgent_on = <0x0>;
+				};
+			};
+			d_npe {
+				reg = <0x0 0x32068280 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x40>;
+					wmo = <0x40>;
+					qurgent_on = <0x0>;
+				};
+			};
+			d0_aud {
+				reg = <0x0 0x32068300 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0xC>;
+					awqos = <0xC>;
+					qurgent_on = <0x1>;
+					qurgent_th_r = <0xA>;
+					qurgent_th_w = <0xA>;
+				};
+			};
+			d1_aud {
+				reg = <0x0 0x32068380 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <0x0>;
+				};
+			};
+			d_pcie1 {
+				reg = <0x0 0x32068400 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					qurgent_on = <0x0>;
+				};
+			};
+			d_ufs {
+				reg = <0x0 0x32068480 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x10>;
+					wmo = <0xC>;
+					qurgent_on = <0x0>;
+					blocking_on = <1>;
+					qmax0_limit_r = <0x1>;
+					qmax0_limit_w = <0x1>;
+				};
+				ufs_performance { //for UFS perf
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x18>;
+					wmo = <0xC>;
+					qurgent_on = <0>;
+					blocking_on = <1>;
+					qmax0_limit_r = <0x1>;
+					qmax0_limit_w = <0x1>;
+				};
+			};
+			d_psp {
+				reg = <0x0 0x32068500 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x4>;
+					wmo = <0x4>;
+					qurgent_on = <0x0>;
+				};
+			};
+			d0_lme {
+				reg = <0x0 0x32068580 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x14>;
+					wmo = <0x10>;
+					qurgent_on = <0>;
+				};
+			};
+			d1_lme {
+				reg = <0x0 0x32068600 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x14>;
+					wmo = <0x8>;
+					qurgent_on = <0>;
+				};
+				mfc_8k_dec30 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x80>;
+					wmo = <0x80>;
+					qurgent_on = <0>;
+				};
+				gdc_8k_8b_30 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x80>;
+					wmo = <0x80>;
+					qurgent_on = <0>;
+				};
+				gdc_8k_8b_60 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x80>;
+					wmo = <0x80>;
+					qurgent_on = <0>;
+				};
+				camera_default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x14>;
+					wmo = <0x8>;
+					qurgent_on = <0>;
+				};
+				camera_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x28>;
+					wmo = <0x10>;
+					qurgent_on = <0>;
+				};
+			};
+			d2_lme {
+				reg = <0x0 0x32068680 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0xC>;
+					wmo = <0xC>;
+					qurgent_on = <0>;
+					blocking_on = <0>;
+				};
+				mfc_8k_dec30 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0xC>;
+					wmo = <0xC>;
+					qurgent_on = <0>;
+				};
+				camera_default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0xC>;
+					wmo = <0xC>;
+					qurgent_on = <0>;
+				};
+				camera_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x14>;
+					wmo = <0x14>;
+					qurgent_on = <0>;
+					blocking_on = <0>;
+				};
+			};
+			d0_mfc {
+				reg = <0x0 0x32068700 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x20>;
+					wmo = <0x20>;
+					qurgent_on = <0>;
+				};
+				mfc_8k_dec30 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <0>;
+				};
+				camera_default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x20>;
+					wmo = <0x20>;
+					qurgent_on = <0>;
+				};
+				camera_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x40>;
+					wmo = <0x20>;
+					qurgent_on = <0>;
+				};
+				mfc_uhd_enc60 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <0>;
+				};
+			};
+			d1_mfc {
+				reg = <0x0 0x32068780 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x20>;
+					wmo = <0x20>;
+					qurgent_on = <0>;
+				};
+				mfc_8k_dec30 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <0>;
+				};
+				camera_default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x20>;
+					wmo = <0x20>;
+					qurgent_on = <0>;
+				};
+				camera_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x40>;
+					wmo = <0x20>;
+					qurgent_on = <0>;
+				};
+				mfc_uhd_enc60 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <0>;
+				};
+			};
+			d0_mfd {
+				reg = <0x0 0x32068800 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x20>;
+					wmo = <0x20>;
+					qurgent_on = <0>;
+				};
+				mfc_8k_dec30 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <0>;
+				};
+				camera_default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x20>;
+					wmo = <0x20>;
+					qurgent_on = <0>;
+				};
+				camera_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x40>;
+					wmo = <0x20>;
+					qurgent_on = <0>;
+				};
+				mfc_uhd_enc60 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <0>;
+				};
+			};
+			d1_mfd {
+				reg = <0x0 0x32068880 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x20>;
+					wmo = <0x20>;
+					qurgent_on = <0>;
+				};
+				mfc_8k_dec30 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <0>;
+				};
+				camera_default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x20>;
+					wmo = <0x20>;
+					qurgent_on = <0>;
+				};
+				camera_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x40>;
+					wmo = <0x20>;
+					qurgent_on = <0>;
+				};
+				mfc_uhd_enc60 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <0>;
+				};
+			};
+			d_hsi0 {
+				reg = <0x0 0x32068900 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x4>;
+					wmo = <0x4>;
+					qurgent_on = <0x0>;
+					blocking_on = <1>;
+					qmax0_limit_r = <0x1>;
+					qmax0_limit_w = <0x1>;
+				};
+			};
+
+			/* TREX_D_NPUCON */
+			d0_npucon {
+				reg = <0x0 0x214D8000 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				cal-pdid = <0xB1380017>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x50>;
+					wmo = <0x50>;
+					qurgent_on = <0x0>;
+				};
+				npu_performance {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <0>;
+				};
+			};
+			d1_npucon {
+				reg = <0x0 0x214D8080 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				cal-pdid = <0xB1380017>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x50>;
+					wmo = <0x50>;
+					qurgent_on = <0x0>;
+				};
+				npu_performance {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <0>;
+				};
+			};
+			d2_npucon {
+				reg = <0x0 0x214D8100 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				cal-pdid = <0xB1380017>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x50>;
+					wmo = <0x50>;
+					qurgent_on = <0x0>;
+				};
+				npu_performance {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <0>;
+				};
+			};
+			d3_npucon {
+				reg = <0x0 0x214D8180 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				cal-pdid = <0xB1380017>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x50>;
+					wmo = <0x50>;
+					qurgent_on = <0x0>;
+				};
+				npu_performance {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <0>;
+				};
+			};
+			d4_npucon {
+				reg = <0x0 0x214D8200 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				cal-pdid = <0xB1380017>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x50>;
+					wmo = <0x50>;
+					qurgent_on = <0x0>;
+				};
+				npu_performance {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0xFFFF>;
+					wmo = <0xFFFF>;
+					qurgent_on = <0>;
+				};
+			};
+
+			/* TREX_D_G3D */
+			d0_g3d {
+				reg = <0x0 0x231A8000 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				cal-pdid = <0xB1380009>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x10>;
+					wmo = <0x10>;
+				};
+				mfc_8k_dec30 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x10>;
+					wmo = <0x10>;
+				};
+				g3d_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x40>;
+					wmo = <0x40>;
+				};
+				g3d_performance {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x40>;
+					wmo = <0x40>;
+				};
+				npu_gpu_perf {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x40>;
+					wmo = <0x40>;
+				};
+				camera_default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x8>;
+					wmo = <0x8>;
+				};
+				npu_normal {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x8>;
+					wmo = <0x8>;
+				};
+				mfc_uhd_enc60 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x8>;
+					wmo = <0x8>;
+				};
+				camera_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x8>;
+					wmo = <0x8>;
+				};
+				npu_performance {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x40>;
+					wmo = <0x40>;
+				};
+			};
+			d1_g3d {
+				reg = <0x0 0x231A8080 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				cal-pdid = <0xB1380009>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x10>;
+					wmo = <0x10>;
+				};
+				mfc_8k_dec30 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x10>;
+					wmo = <0x10>;
+				};
+				g3d_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x40>;
+					wmo = <0x40>;
+				};
+				g3d_performance {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x40>;
+					wmo = <0x40>;
+				};
+				npu_gpu_perf {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x40>;
+					wmo = <0x40>;
+				};
+				camera_default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x8>;
+					wmo = <0x8>;
+				};
+				npu_normal {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x8>;
+					wmo = <0x8>;
+				};
+				mfc_uhd_enc60 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x8>;
+					wmo = <0x8>;
+				};
+				camera_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x8>;
+					wmo = <0x8>;
+				};
+				npu_performance {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x40>;
+					wmo = <0x40>;
+				};
+			};
+			d2_g3d {
+				reg = <0x0 0x231A8100 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				cal-pdid = <0xB1380009>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x10>;
+					wmo = <0x10>;
+				};
+				mfc_8k_dec30 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x10>;
+					wmo = <0x10>;
+				};
+				g3d_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x40>;
+					wmo = <0x40>;
+				};
+				g3d_performance {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x40>;
+					wmo = <0x40>;
+				};
+				npu_gpu_perf {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x40>;
+					wmo = <0x40>;
+				};
+				camera_default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x8>;
+					wmo = <0x8>;
+				};
+				npu_normal {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x8>;
+					wmo = <0x8>;
+				};
+				mfc_uhd_enc60 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x8>;
+					wmo = <0x8>;
+				};
+				camera_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x8>;
+					wmo = <0x8>;
+				};
+				npu_performance {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x40>;
+					wmo = <0x40>;
+				};
+			};
+			d3_g3d {
+				reg = <0x0 0x231A8180 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				cal-pdid = <0xB1380009>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x10>;
+					wmo = <0x10>;
+				};
+				mfc_8k_dec30 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x10>;
+					wmo = <0x10>;
+				};
+				g3d_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x40>;
+					wmo = <0x40>;
+				};
+				g3d_performance {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x40>;
+					wmo = <0x40>;
+				};
+				npu_gpu_perf {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x40>;
+					wmo = <0x40>;
+				};
+				camera_default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x8>;
+					wmo = <0x8>;
+				};
+				npu_normal {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x8>;
+					wmo = <0x8>;
+				};
+				mfc_uhd_enc60 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x8>;
+					wmo = <0x8>;
+				};
+				camera_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x8>;
+					wmo = <0x8>;
+				};
+				npu_performance {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x40>;
+					wmo = <0x40>;
+				};
+			};
+			g3dmmu {
+				reg = <0x0 0x231A8200 0x80>;
+				status = "okay";
+				bts-type = <IP_BTS>;
+				cal-pdid = <0xB1380009>;
+				default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x10>;
+					wmo = <0x10>;
+				};
+				mfc_8k_dec30 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x10>;
+					wmo = <0x10>;
+				};
+				g3d_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x40>;
+					wmo = <0x40>;
+				};
+				g3d_performance {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x40>;
+					wmo = <0x40>;
+				};
+				npu_gpu_perf {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x40>;
+					wmo = <0x40>;
+				};
+				camera_default {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x8>;
+					wmo = <0x8>;
+				};
+				npu_normal {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x8>;
+					wmo = <0x8>;
+				};
+				mfc_uhd_enc60 {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x8>;
+					wmo = <0x8>;
+				};
+				camera_heavy {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x8>;
+					wmo = <0x8>;
+				};
+				npu_performance {
+					stat_on = <1>;
+					bypass = <0>;
+					arqos = <0x4>;
+					awqos = <0x4>;
+					rmo = <0x40>;
+					wmo = <0x40>;
+				};
+			};
+		};
+	};
+};

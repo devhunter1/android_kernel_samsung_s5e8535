@@ -1,0 +1,852 @@
+/*
+ * SAMSUNG EXYNOS9955 SoC DVFS Manager device tree source
+ *
+ * Copyright (c) 2024 Samsung Electronics Co., Ltd.
+ *		http://www.samsung.com
+ *
+ * SAMSUNG EXYNOS9955 SoC device nodes are listed in this file.
+ * EXYNOS based board files can include this file and provide
+ * values for board specfic bindings.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 as
+ * published by the Free Software Foundation.
+ */
+
+/ {
+	tmuctrl_0: CPUCL3@10060000 {
+		compatible = "samsung,exynos-tmu-v2";
+		tmu_name = "CPUCL3";
+		id = <0>;
+		hotplug_enable = <1>;
+		hotplug_in_threshold = <91>;
+		hotplug_out_threshold = <96>;
+		cpu_domain = "9";
+		#thermal-sensor-cells = <0>;
+
+		use-pi-thermal;
+		polling_delay_on = <4>;
+		polling_delay_off = <1000>;
+		k_po = <0>;
+		k_pu = <0>;
+		k_i = <0>;
+		i_max = <0>;
+		integral_cutoff = <0>;
+		sustainable_power = <0>;
+
+		thermal_status_level = <80000 85000 90000>;
+	};
+
+	tmuctrl_1: CPUCL2@10070000 {
+		compatible = "samsung,exynos-tmu-v2";
+		tmu_name = "CPUCL2";
+		hotplug_enable = <1>;
+		hotplug_in_threshold = <91>;
+		hotplug_out_threshold = <96>;
+		cpu_domain = "6-8";
+		id = <1>;
+		#thermal-sensor-cells = <0>;
+
+		use-pi-thermal;
+		polling_delay_on = <10>;
+		polling_delay_off = <1000>;
+		k_po = <0>;
+		k_pu = <0>;
+		k_i = <0>;
+		i_max = <0>;
+		integral_cutoff = <0>;
+		sustainable_power = <0>;
+	};
+
+	tmuctrl_2: CPUCL1@10080000 {
+		compatible = "samsung,exynos-tmu-v2";
+		tmu_name = "CPUCL1";
+		hotplug_enable = <1>;
+		hotplug_in_threshold = <91>;
+		hotplug_out_threshold = <96>;
+		cpu_domain = "3-5";
+		id = <2>;
+		#thermal-sensor-cells = <0>;
+
+		use-pi-thermal;
+		polling_delay_on = <10>;
+		polling_delay_off = <1000>;
+		k_po = <0>;
+		k_pu = <0>;
+		k_i = <0>;
+		i_max = <0>;
+		integral_cutoff = <0>;
+		sustainable_power = <0>;
+	};
+
+	tmuctrl_3: CPUCL0@10060000 {
+		compatible = "samsung,exynos-tmu-v2";
+		tmu_name = "CPUCL0";
+		id = <3>;
+		#thermal-sensor-cells = <0>;
+
+		use-pi-thermal;
+		polling_delay_on = <10>;
+		polling_delay_off = <1000>;
+		k_po = <0>;
+		k_pu = <0>;
+		k_i = <0>;
+		i_max = <0>;
+		integral_cutoff = <0>;
+		sustainable_power = <0>;
+	};
+
+	tmuctrl_4: G3D@10090000 {
+		compatible = "samsung,exynos-tmu-v2";
+		tmu_name = "G3D";
+		id = <4>;
+		#thermal-sensor-cells = <0>;
+
+		use-pi-thermal;
+		polling_delay_on = <10>;
+		polling_delay_off = <1000>;
+		k_po = <0>;
+		k_pu = <0>;
+		k_i = <0>;
+		i_max = <0>;
+		integral_cutoff = <0>;
+		sustainable_power = <0>;
+	};
+
+	tmuctrl_5: NPU0@100A0000 {
+		compatible = "samsung,exynos-tmu-v2";
+		tmu_name = "NPU0";
+		id = <5>;
+		#thermal-sensor-cells = <0>;
+	};
+
+	tmuctrl_6: NPU1@100A0000 {
+		compatible = "samsung,exynos-tmu-v2";
+		tmu_name = "NPU1";
+		id = <6>;
+		#thermal-sensor-cells = <0>;
+	};
+
+	tmuctrl_7: ISP@10090000 {
+		compatible = "samsung,exynos-tmu-v2";
+		tmu_name = "ISP";
+		id = <7>;
+		#thermal-sensor-cells = <0>;
+	};
+
+	tmuctrl_8: MIF@100A0000 {
+		compatible = "samsung,exynos-tmu-v2";
+		tmu_name = "MIF";
+		id = <8>;
+		#thermal-sensor-cells = <0>;
+	};
+
+	tmuctrl_9: DSU@10070000 {
+		compatible = "samsung,exynos-tmu-v2";
+		tmu_name = "DSU";
+		id = <9>;
+		#thermal-sensor-cells = <0>;
+	};
+
+	acpm_tmu {
+		esca-ipc-channel = <ESCA_IPC_APP__TMU>;
+	};
+
+	acpm_noti_tmu {
+		esca-ipc-channel = <ESCA_IPC_APP__NOTI_TMU>;
+		slave-ipc-channel = <ESCA_IPC_PHY__NOTI_DVFS>;
+	};
+
+	exynos_isp_thermal: exynos_isp_thermal {
+		#cooling-cells = <2>; /* min followed by max */
+	};
+
+	thermal-zones {
+		cpucl3_thermal: CPUCL3 {
+			zone_name  = "CPUCL3_THERMAL";
+			polling-delay-passive = <0>;
+			polling-delay = <0>;
+			thermal-sensors = <&tmuctrl_0>;
+
+			trips {
+				cpucl3_cold: cpucl3-cold {
+					temperature = <20000>;
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				cpucl3_switch_on: cpucl3-switch-on {
+					temperature = <60000>; /* millicelsius */
+					hysteresis = <2000>; /* millicelsius */
+					type = "active";
+				};
+				cpucl3_control_temp: cpucl3-control-temp {
+					temperature = <70000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "passive";
+				};
+				cpucl3_alert0: cpucl3-alert0 {
+					temperature = <95000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				cpucl3_alert1: cpucl3-alert1 {
+					temperature = <100000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "passive";
+				};
+				cpucl3_alert2: cpucl3-alert2 {
+					temperature = <105000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "passive";
+				};
+				cpucl3_alert3: cpucl3-alert3 {
+					temperature = <110000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				cpucl3_hot: cpucl3-hot {
+					temperature = <115000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "hot";
+				};
+			};
+			cooling-maps {
+				map0 {
+					trip = <&cpucl3_control_temp>;
+					cooling-device = <&cpufreq_domain3 0 0>;
+				};
+			};
+		};
+
+		cpucl2_thermal: CPUCL2 {
+			zone_name  = "CPUCL2_THERMAL";
+			polling-delay-passive = <0>;
+			polling-delay = <0>;
+			thermal-sensors = <&tmuctrl_1>;
+
+			trips {
+				cpucl2_cold: cpucl2-cold {
+					temperature = <20000>;
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				cpucl2_switch_on: cpucl2-switch-on {
+					temperature = <60000>; /* millicelsius */
+					hysteresis = <2000>; /* millicelsius */
+					type = "active";
+				};
+				cpucl2_control_temp: cpucl2-control-temp {
+					temperature = <70000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "passive";
+				};
+				cpucl2_alert0: cpucl2-alert0 {
+					temperature = <95000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				cpucl2_alert1: cpucl2-alert1 {
+					temperature = <100000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "passive";
+				};
+				cpucl2_alert2: cpucl2-alert2 {
+					temperature = <105000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "passive";
+				};
+				cpucl2_alert3: cpucl2-alert3 {
+					temperature = <110000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				cpucl2_hot: cpucl2-hot {
+					temperature = <115000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "hot";
+				};
+			};
+
+			cooling-maps {
+				map0 {
+					trip = <&cpucl2_control_temp>;
+					cooling-device = <&cpufreq_domain2 0 0>;
+				};
+			};
+		};
+
+		cpucl1_thermal: CPUCL1 {
+			zone_name  = "CPUCL1_THERMAL";
+			polling-delay-passive = <0>;
+			polling-delay = <0>;
+			thermal-sensors = <&tmuctrl_2>;
+
+			trips {
+				cpucl1_cold: cpucl1-cold {
+					temperature = <20000>;
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				cpucl1_switch_on: cpucl1-switch-on {
+					temperature = <60000>; /* millicelsius */
+					hysteresis = <2000>; /* millicelsius */
+					type = "active";
+				};
+				cpucl1_control_temp: cpucl1-control-temp {
+					temperature = <70000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "passive";
+				};
+				cpucl1_alert0: cpucl1-alert0 {
+					temperature = <95000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				cpucl1_alert1: cpucl1-alert1 {
+					temperature = <100000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "passive";
+				};
+				cpucl1_alert2: cpucl1-alert2 {
+					temperature = <105000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "passive";
+				};
+				cpucl1_alert3: cpucl1-alert3 {
+					temperature = <110000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				cpucl1_hot: cpucl1-hot {
+					temperature = <115000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "hot";
+				};
+			};
+
+			cooling-maps {
+				map0 {
+					trip = <&cpucl1_control_temp>;
+					cooling-device = <&cpufreq_domain1 0 0>;
+				};
+			};
+		};
+
+		cpucl0_thermal: CPUCL0 {
+			zone_name  = "CPUCL0_THERMAL";
+			polling-delay-passive = <0>;
+			polling-delay = <0>;
+			thermal-sensors = <&tmuctrl_3>;
+
+			trips {
+				cpucl0_cold: cpucl0-cold {
+					temperature = <20000>;
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				cpucl0_switch_on: cpucl0-switch-on {
+					temperature = <60000>; /* millicelsius */
+					hysteresis = <2000>; /* millicelsius */
+					type = "active";
+				};
+				cpucl0_control_temp: cpucl0-control-temp {
+					temperature = <70000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "passive";
+				};
+				cpucl0_alert0: cpucl0-alert0 {
+					temperature = <95000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				cpucl0_alert1: cpucl0-alert1 {
+					temperature = <100000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "passive";
+				};
+				cpucl0_alert2: cpucl0-alert2 {
+					temperature = <105000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "passive";
+				};
+				cpucl0_alert3: cpucl0-alert3 {
+					temperature = <110000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				cpucl0_hot: cpucl0-hot {
+					temperature = <115000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "hot";
+				};
+			};
+
+			cooling-maps {
+				map0 {
+					trip = <&cpucl0_control_temp>;
+					cooling-device = <&cpufreq_domain0 0 0>;
+				};
+			};
+		};
+
+		gpu_thermal: G3D {
+			zone_name  = "G3D_THERMAL";
+			polling-delay-passive = <0>;
+			polling-delay = <0>;
+			thermal-sensors = <&tmuctrl_4>;
+
+			trips {
+				gpu_cold: gpu-cold {
+					temperature = <20000>;
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				gpu_switch_on: gpu-switch-on {
+					temperature = <65000>; /* millicelsius */
+					hysteresis = <2000>; /* millicelsius */
+					type = "active";
+				};
+				gpu_control_temp: gpu-control-temp {
+					temperature = <70000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "passive";
+				};
+				gpu_alert0: gpu-alert0 {
+					temperature = <95000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				gpu_alert1: gpu-alert1 {
+					temperature = <100000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "passive";
+				};
+				gpu_alert2: gpu-alert2 {
+					temperature = <105000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "passive";
+				};
+				gpu_alert3: gpu-alert3 {
+					temperature = <110000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				gpu_hot: gpu-hot {
+					temperature = <115000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "hot";
+				};
+			};
+
+			cooling-maps {
+				map0 {
+					trip = <&gpu_control_temp>;
+					cooling-device = <&sgpu 0 0>;
+				};
+			};
+		};
+
+		npu0_thermal: NPU0 {
+			zone_name  = "NPU0_THERMAL";
+			polling-delay-passive = <0>;
+			polling-delay = <0>;
+			thermal-sensors = <&tmuctrl_5>;
+
+			trips {
+				npu0_alert0: npu0-alert0 {
+					temperature = <20000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				npu0_alert1: npu0-alert1 {
+					temperature = <76000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				npu0_alert2: npu0-alert2 {
+					temperature = <81000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				npu0_alert3: npu0-alert3 {
+					temperature = <86000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				npu0_alert4: npu0-alert4 {
+					temperature = <91000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				npu0_alert5: npu0-alert5 {
+					temperature = <96000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				npu0_alert6: npu0-alert6 {
+					temperature = <101000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				npu0_hot: npu0-hot {
+					temperature = <115000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "hot";
+				};
+			};
+
+			cooling-maps {
+				map0 {
+					trip = <&npu0_alert0>;
+					cooling-device = <&devfreq_2 0 0>;
+				};
+				map1 {
+					trip = <&npu0_alert1>;
+					cooling-device = <&devfreq_2 0 0>;
+				};
+				map2 {
+					trip = <&npu0_alert2>;
+					cooling-device = <&devfreq_2 0 0>;
+				};
+				map3 {
+					trip = <&npu0_alert3>;
+					cooling-device = <&devfreq_2 0 0>;
+				};
+				map4 {
+					trip = <&npu0_alert4>;
+					cooling-device = <&devfreq_2 0 0>;
+				};
+				map5 {
+					trip = <&npu0_alert5>;
+					cooling-device = <&devfreq_2 0 0>;
+				};
+				map6 {
+					trip = <&npu0_alert6>;
+					cooling-device = <&devfreq_2 0 0>;
+				};
+				map7 {
+					trip = <&npu0_hot>;
+					cooling-device = <&devfreq_2 0 0>;
+				};
+			};
+		};
+
+		npu1_thermal: NPU1 {
+			zone_name  = "NPU1_THERMAL";
+			polling-delay-passive = <0>;
+			polling-delay = <0>;
+			thermal-sensors = <&tmuctrl_6>;
+
+			trips {
+				npu1_alert0: npu1-alert0 {
+					temperature = <20000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				npu1_alert1: npu1-alert1 {
+					temperature = <76000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				npu1_alert2: npu1-alert2 {
+					temperature = <81000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				npu1_alert3: npu1-alert3 {
+					temperature = <86000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				npu1_alert4: npu1-alert4 {
+					temperature = <91000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				npu1_alert5: npu1-alert5 {
+					temperature = <96000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				npu1_alert6: npu1-alert6 {
+					temperature = <101000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				npu1_hot: npu1-hot {
+					temperature = <115000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "hot";
+				};
+			};
+
+			cooling-maps {
+				map0 {
+					trip = <&npu1_alert0>;
+					cooling-device = <&devfreq_3 0 0>;
+				};
+				map1 {
+					trip = <&npu1_alert1>;
+					cooling-device = <&devfreq_3 0 0>;
+				};
+				map2 {
+					trip = <&npu1_alert2>;
+					cooling-device = <&devfreq_3 0 0>;
+				};
+				map3 {
+					trip = <&npu1_alert3>;
+					cooling-device = <&devfreq_3 0 0>;
+				};
+				map4 {
+					trip = <&npu1_alert4>;
+					cooling-device = <&devfreq_3 0 0>;
+				};
+				map5 {
+					trip = <&npu1_alert5>;
+					cooling-device = <&devfreq_3 0 0>;
+				};
+				map6 {
+					trip = <&npu1_alert6>;
+					cooling-device = <&devfreq_3 0 0>;
+				};
+				map7 {
+					trip = <&npu1_hot>;
+					cooling-device = <&devfreq_3 0 0>;
+				};
+			};
+		};
+
+		isp_thermal: ISP {
+			zone_name  = "ISP_THERMAL";
+			polling-delay-passive = <0>;
+			polling-delay = <0>;
+			thermal-sensors = <&tmuctrl_7>;
+
+			trips {
+				isp_alert0: isp-alert0 {
+					temperature = <20000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				isp_alert1: isp-alert1 {
+					temperature = <95000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				isp_alert2: isp-alert2 {
+					temperature = <100000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				isp_alert3: isp-alert3 {
+					temperature = <105000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				isp_alert4: isp-alert4 {
+					temperature = <110000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				isp_alert5: isp-alert5 {
+					temperature = <115000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				isp_alert6: isp-alert6 {
+					temperature = <115000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "active";
+				};
+				isp_hot: isp-hot {
+					temperature = <115000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "hot";
+				};
+			};
+
+			cooling-maps {
+				map0 {
+					trip = <&isp_alert0>;
+					cooling-device = <&exynos_isp_thermal 0 0>;
+				};
+				map1 {
+					trip = <&isp_alert1>;
+					cooling-device = <&exynos_isp_thermal 0 0>;
+				};
+				map2 {
+					trip = <&isp_alert2>;
+					cooling-device = <&exynos_isp_thermal 0 0>;
+				};
+				map3 {
+					trip = <&isp_alert3>;
+					cooling-device = <&exynos_isp_thermal 0 0>;
+				};
+				map4 {
+					trip = <&isp_alert4>;
+					cooling-device = <&exynos_isp_thermal 0 0>;
+				};
+				map5 {
+					trip = <&isp_alert5>;
+					cooling-device = <&exynos_isp_thermal 0 0>;
+				};
+				map6 {
+					trip = <&isp_alert6>;
+					cooling-device = <&exynos_isp_thermal 0 0>;
+				};
+				map7 {
+					trip = <&isp_hot>;
+					cooling-device = <&exynos_isp_thermal 0 0>;
+				};
+			};
+		};
+
+		mif_thermal: MIF {
+			zone_name = "MIF_THERMAL";
+			polling-delay-passive = <0>;
+			polling-delay = <0>;
+			thermal-sensors = <&tmuctrl_8>;
+			trips {
+				mif_alert0: mif-alert0 {
+					temperature = <0>; /* millicelsius */
+					hysteresis = <0>; /* millicelsius */
+					type = "passive";
+				};
+			};
+		};
+
+		dsu_thermal: DSU {
+			zone_name = "DSU_THERMAL";
+			polling-delay-passive = <0>;
+			polling-delay = <0>;
+			thermal-sensors = <&tmuctrl_9>;
+			trips {
+				dsu_alert0: dsu-alert0 {
+					temperature = <125000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "passive";
+				};
+				dsu_alert1: dsu-alert1 {
+					temperature = <125000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "passive";
+				};
+				dsu_alert2: dsu-alert2 {
+					temperature = <125000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "passive";
+				};
+				dsu_alert3: dsu-alert3 {
+					temperature = <125000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "passive";
+				};
+				dsu_alert4: dsu-alert4 {
+					temperature = <125000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "passive";
+				};
+				dsu_alert5: dsu-alert5 {
+					temperature = <125000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "passive";
+				};
+				dsu_alert6: dsu-alert6 {
+					temperature = <125000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "passive";
+				};
+				dsu_hot: dsu-hot {
+					temperature = <125000>; /* millicelsius */
+					hysteresis = <5000>; /* millicelsius */
+					type = "hot";
+				};
+			};
+		};
+	};
+
+	mcinfo_common {
+		bit_field = <24 5>;
+		/* start bit, width */
+		hotplug_cond = <0xc>;
+		normal_code_upper = <0xf>;
+		hotplug_cpu_list = "3-9";
+		mif_throttle_freq = <3172000>;
+	};
+	mcinfo_0 {
+		compatible = "samsung,exynos-mcinfo";
+		reg = <0x0 0x3403F04C 0x4>;
+		interrupts = <GIC_SPI INTREQ__DMC_TEMPERR_D0_MIF0 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI INTREQ__DMC_TEMPHOT_D0_MIF0 IRQ_TYPE_LEVEL_HIGH>;
+	};
+	mcinfo_1 {
+		compatible = "samsung,exynos-mcinfo";
+		reg = <0x0 0x3413F04C 0x4>;
+		interrupts = <GIC_SPI INTREQ__DMC_TEMPERR_D1_MIF0 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI INTREQ__DMC_TEMPHOT_D1_MIF0 IRQ_TYPE_LEVEL_HIGH>;
+	};
+	mcinfo_2 {
+		compatible = "samsung,exynos-mcinfo";
+		reg = <0x0 0x3423F04C 0x4>;
+		interrupts = <GIC_SPI INTREQ__DMC_TEMPERR_D0_MIF1 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI INTREQ__DMC_TEMPHOT_D0_MIF1 IRQ_TYPE_LEVEL_HIGH>;
+	};
+	mcinfo_3 {
+		compatible = "samsung,exynos-mcinfo";
+		reg = <0x0 0x3433F04C 0x4>;
+		interrupts = <GIC_SPI INTREQ__DMC_TEMPERR_D1_MIF1 IRQ_TYPE_LEVEL_HIGH>,
+			<GIC_SPI INTREQ__DMC_TEMPHOT_D1_MIF1 IRQ_TYPE_LEVEL_HIGH>;
+	};
+
+	amb_control: amb_control {
+		compatible = "samsung,exynos-amb-control";
+
+		amb_tz_name = "battery";
+
+		default_sampling_rate = <1000>;
+		high_sampling_rate = <100>;
+		amb_switch_on = <55000>;
+
+		mcinfo_threshold = <60000>;
+
+		use_mif_throttle;
+		mif_down_threshold = <60000>;
+		mif_up_threshold = <55000>;
+		mif_throttle_freq = <2028000>;
+
+		mif_tz_name = "MIF";
+		mif_hot_switch_on = <95000>;
+		mif_hot_on_threshold = <105000>;
+		mif_hot_off_threshold = <95000>;
+		mif_hot_throttle_freq = <3172000>;
+
+		tz_cpucl3 {
+			tz = <&cpucl3_thermal>;
+
+			hotplug_cpu_list = "9";
+			hotplug_in_threshold = <60000>;
+			hotplug_out_threshold = <65000>;
+		};
+
+		tz_cpucl2 {
+			tz = <&cpucl2_thermal>;
+
+			hotplug_cpu_list = "6-8";
+			hotplug_in_threshold = <60000>;
+			hotplug_out_threshold = <65000>;
+		};
+
+		tz_cpucl1 {
+			tz = <&cpucl1_thermal>;
+
+			hotplug_cpu_list = "3-5";
+			hotplug_in_threshold = <60000>;
+			hotplug_out_threshold = <65000>;
+		};
+
+		tz_isp {
+			tz = <&isp_thermal>;
+		};
+	};
+
+};

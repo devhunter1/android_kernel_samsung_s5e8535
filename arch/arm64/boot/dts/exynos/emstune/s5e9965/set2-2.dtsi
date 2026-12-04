@@ -1,0 +1,28 @@
+/ {
+	/* performance mode - app boost */
+	set2_2: set@202 {
+		ecs_dynamic { };
+
+		cpufreq_gov {
+				/* MED-L MED-L MED-H BIG */
+			ptb-margin = < 30 30 30 30 >;
+			ptb-min-freq = < 1248000 1632000 1824000 1920000 >;
+
+			adap-fmax-enable = < 0 0 0 0 >;
+		};
+
+		high_prio {
+			top-app = <110>;
+			foreground = <110>;
+		};
+
+		should_spread {
+			enabled = <1>;
+		};
+
+		cgroup_boost {
+			top-app = <1>;
+			foreground = <1>;
+		};
+	};
+};

@@ -1,0 +1,20 @@
+/{
+        dcpu: dcpu {
+                compatible = "samsung,exynos-dcpu";
+                dcpu-memlog = <0>;
+                power-domains = <&pd_dcpu>;
+
+                interrupts = <GIC_SPI INTREQ__MAILBOX_DCPU2AP IRQ_TYPE_LEVEL_HIGH>;
+                interrupt-names = "mbox_dcpu2ap";
+
+                reg =   < 0x0 0x199D0000 0x20000 >,
+                        < 0x0 0x199C0000 0x10000 >,
+                        < 0x0 0x19840000 0x40000 >,
+                        < 0x0 0x14F00000 0x10000 >,
+                        < 0x0 0x14F10000 0x10000 >,
+                        < 0x0 0x14F20000 0x10000 >;
+
+                reg-names = "sram", "dcpu", "sysreg_dcpu",
+                        "mbox_ap2dcpu", "mbox_apm2dcpu", "mbox_chub2dcpu";
+        };
+};

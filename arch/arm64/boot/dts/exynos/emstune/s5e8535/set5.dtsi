@@ -1,0 +1,45 @@
+/ {
+	/* camera mode - default */
+	set5: set@500 {
+		/* Boosting margin applied to frequency selection */
+		freqboost {			/* LIT MID BIG */
+			top-app	= <  5  5>;
+		};
+
+		ecs_dynamic {
+			dynamic-busy-ratio = <70 70>;
+			dynamic-nr-run-up-ratio = <500 500>;
+			min-cpus = "0-6";
+		};
+
+		fclamp {
+			monitor-group {
+				top-app = <1>;
+			};
+		};
+
+		cpufreq_gov {
+				/* LIT MID BIG */
+			ptb-margin = < 30 30 >;
+			ptb-min-freq = < 1248000 1632000 >;
+		};
+
+		support_uclamp {
+			enabled = <0>;
+		};
+
+		ntu {
+			top-app	= <12>;
+		};
+
+		dslt {
+			runnable-sensitivity {
+				top-app    = <50>;
+				foreground = <30>;
+			};
+			running-sensitivity {
+				top-app    = <110>;
+			};
+		};
+	};
+};

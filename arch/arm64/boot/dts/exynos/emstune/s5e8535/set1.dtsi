@@ -1,0 +1,27 @@
+/ {
+	/* power-scenario mode - default */
+	set1: set@0100 {
+
+		ecs_dynamic {
+			dynamic-busy-ratio	= <50 50>;
+			dynamic-nr-run-up-ratio = <500 500>;
+			min-cpus = "0-6";
+		};
+
+		fclamp {
+			monitor-group {
+				top-app         = <1>;
+			};
+		};
+
+                dslt {
+                        runnable-sensitivity {
+                                top-app    = <50>;
+                                foreground = <30>;
+                        };
+                        running-sensitivity {
+                                top-app    = <110>;
+                        };
+                };
+	};
+};

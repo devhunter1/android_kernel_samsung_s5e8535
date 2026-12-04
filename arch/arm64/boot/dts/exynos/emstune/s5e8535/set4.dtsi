@@ -1,0 +1,36 @@
+/ {
+	/* balance mode - default */
+	set4: set@0400 {
+		/* Boosting margin applied to frequency selection */
+		freqboost {	/* LIT BIG */
+			top-app	= <  5   5>;
+		};
+
+                ecs_dynamic {
+                        dynamic-busy-ratio = <50 50>;
+                        dynamic-nr-run-up-ratio = <500 500>;
+                        min-cpus = "0-6";
+                };
+
+		fclamp {
+			max-freq          = < 1536000 2016000>;
+			max-target-period = <       4       4>;
+			max-target-ratio  = <      80      80>;
+
+			monitor-group {
+				top-app         = <1>;
+				foreground      = <1>;
+			};
+		};
+
+                dslt {
+                        runnable-sensitivity {
+                                top-app    = <50>;
+                                foreground = <30>;
+                        };
+                        running-sensitivity {
+                                top-app    = <110>;
+                        };
+                };
+	};
+};

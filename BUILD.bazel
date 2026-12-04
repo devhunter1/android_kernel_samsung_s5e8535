@@ -7,6 +7,11 @@ load("//build/kernel/kleaf:kernel.bzl",
     "kernel_module",
     "ddk_headers",
 )
+load(":s5e9955_modules.bzl", "register_s5e9955_soc_ddk_module")
+load(":s5e9965_modules.bzl", "register_s5e9965_soc_ddk_module")
+load(":s5e8865_modules.bzl", "register_s5e8865_soc_ddk_module")
+load(":s5e8535_modules.bzl", "register_s5e8535_soc_ddk_module")
+load(":s5e8365_modules.bzl", "register_s5e8365_soc_ddk_module")
 package(
     default_visibility = [
         "//exynos/device:__subpackages__",
@@ -277,3 +282,32 @@ alias(
         "//exynos/external-modules:__subpackages__",
     ],
 )
+
+filegroup(
+    name = "exynos.soc_fragment",
+    srcs = glob([
+        "arch/**/configs/*.fragment",
+    ]),
+    visibility = [
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+exports_files([
+    "build.config.s5e9955_b",
+    "build.config.s5e9965_b",
+    "build.config.s5e8865_b",
+    "build.config.s5e8535_b",
+    "build.config.s5e8365_b",
+])
+
+exports_files(glob([
+    "arch/arm64/configs/*.fragment",
+]))
+
+# Register all SoC DDK modules.
+register_s5e9955_soc_ddk_module()
+register_s5e9965_soc_ddk_module()
+register_s5e8865_soc_ddk_module()
+register_s5e8535_soc_ddk_module()
+register_s5e8365_soc_ddk_module()

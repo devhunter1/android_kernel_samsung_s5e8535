@@ -1,0 +1,59 @@
+/ {
+	/* game mode - default */
+	set3: set@300{
+		/* Ontime Migration */
+		ontime {
+			foreground	= <1>;
+			top-app		= <1>;
+
+			domain0 {
+				cpus = CPU_CL0;
+				lower-boundary = <0>;
+				upper-boundary = <60>;
+			};
+			domain1 {
+				cpus = CPU_CL1;
+				lower-boundary = <12>;
+				upper-boundary = <54>;
+			};
+			domain2 {
+				cpus = CPU_CL2;
+				lower-boundary = <6>;
+				upper-boundary = <100>;
+			};
+		};
+
+		/* cpus_binding applied to core selection */
+		cpus_binding {
+			target-sched-class = <0x8>;	/* fair */
+
+			background	= "0-3";
+		};
+
+		fclamp {
+			monitor-group {
+				top-app         = <1>;
+			};
+		};
+
+		cpufreq_gov {
+				/* LIT MID BIG */
+			ptb-margin = < 30 30 30 >;
+			ptb-min-freq = < 1248000 1632000 1824000 >;
+		};
+
+		support_uclamp {
+			enabled = <0>;
+		};
+
+		dslt {
+			runnable-sensitivity {
+				top-app    = <50>;
+				foreground = <30>;
+			};
+			running-sensitivity {
+				top-app    = <110>;
+			};
+		};
+	};
+};

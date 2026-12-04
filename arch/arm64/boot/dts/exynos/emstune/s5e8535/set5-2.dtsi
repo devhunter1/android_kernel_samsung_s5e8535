@@ -1,0 +1,29 @@
+/ {
+	/* camera mode - app boost */
+	set5_2: set@502 {
+
+		ecs_dynamic { };
+
+		high_prio {
+			top-app = <110>;
+			foreground = <110>;
+		};
+
+		cpuidle_gov {
+			expired-ratio = < 50 50 >;
+		};
+
+		ntu {
+			top-app	= <0>;
+		};
+
+		support_uclamp {
+			enabled = <1>;
+		};
+
+		cgroup_boost {
+			top-app = <1>;
+			foreground = <1>;
+		};
+	};
+};

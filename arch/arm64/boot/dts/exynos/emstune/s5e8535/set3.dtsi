@@ -1,0 +1,37 @@
+/ {
+	/* game mode - default */
+	set3: set@0300{
+
+		/* cpus_binding applied to core selection */
+		cpus_binding {
+			target-sched-class = <0x8>;	/* fair */
+			background	= "0-5";
+		};
+
+		fclamp {
+			monitor-group {
+				top-app = <1>;
+			};
+		};
+
+		cpufreq_gov {
+				/* LIT BIG */
+			ptb-margin = < 30 30 >;
+			ptb-min-freq = < 1248000 1632000 >;
+		};
+
+                support_uclamp {
+                        enabled = <0>;
+                };
+
+                dslt {
+                        runnable-sensitivity {
+                                top-app    = <50>;
+                                foreground = <30>;
+                        };
+                        running-sensitivity {
+                                top-app    = <110>;
+                        };
+                };
+	};
+};

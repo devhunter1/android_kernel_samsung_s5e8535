@@ -1,0 +1,23 @@
+/ {
+	/* booting exclusive set */
+	boot_set: boot_set {
+		/* Boosting margin applied to frequency selection */
+		freqboost {		     /* MED-L MED-L MED-H BIG */
+			top-app			= <  5   5   5   5>;
+		};
+
+		ecs_dynamic { };
+
+		gsc { };
+
+		fclamp {
+			monitor-group {
+				top-app         = <1>;
+			};
+		};
+
+		util_est {
+			top-app	= <1>;
+		};
+	};
+};

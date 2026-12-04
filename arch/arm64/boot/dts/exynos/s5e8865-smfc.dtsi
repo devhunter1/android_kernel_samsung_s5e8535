@@ -1,0 +1,29 @@
+/* SPDX-License-Identifier: GPL-2.0-only */
+/*
+ * EXYNOS M2M device tree source for M2M IP(MSCL, SMFC)
+ *
+ *		http://www.samsung.com
+ */
+#include <dt-bindings/clock/s5e8865.h>
+#include <dt-bindings/interrupt-controller/s5e8865.h>
+#include <dt-bindings/soc/samsung/exynos_pm_qos.h>
+
+/ {
+	aliases {
+		smfc0 = &smfc_0;
+	};
+
+	smfc_0: smfc@16090000 {
+		compatible = "samsung,exynos8890-jpeg";
+	/*	dma-coherent;*/
+		reg = <0x0 0x16090000 0x1000>;
+		interrupts = <0 INTREQ__JPEG IRQ_TYPE_LEVEL_HIGH>;
+	        iommus = <&sysmmu_m2m_s0>;
+		samsung,iommu-group=<&iommu_group_mscl_smfc>;
+                core_dvfs_class = <PM_QOS_INTCAM_THROUGHPUT>;
+                smfc,core_qos_minlock = <800000>;
+                smfc,mif_qos_minlock = <1352000>;
+                smfc_bpc = <16>;
+                smfc_core_clk = <800000>;
+	};
+};

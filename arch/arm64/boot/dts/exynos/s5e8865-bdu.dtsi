@@ -1,0 +1,31 @@
+/*
+ * SAMSUNG EXYNOS SoC BDU device tree source
+ *
+ * Copyright (c) 2025 Samsung Electronics Co., Ltd.
+ *		http://www.samsung.com
+ *
+ * SAMSUNG EXYNOS SoC BDU device nodes are listed in this file.
+ * EXYNOS based board files should include this file.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 as
+ * published by the Free Software Foundation.
+ *
+ */
+
+#include <dt-bindings/soc/samsung/exynos-bdu.h>
+/ {
+	exynos-bdu {
+		compatible = "samsung,exynos-bdu";
+		memory-region = <&debug_bdu>;
+
+	ip_gpu{
+		ip_name	=	<IP_GPU>;
+		ip_id	=	<0xA0>;
+		};
+	ip_dpu{
+		ip_name	=	<IP_DPU>;
+		ip_id	=	<0x40>;
+		};
+	};
+};

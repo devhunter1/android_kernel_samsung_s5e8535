@@ -1,0 +1,76 @@
+/*
+ * SAMSUNG EXYNOS8535 SoC DVFS Manager device tree source
+ *
+ * Copyright (c) 2014 Samsung Electronics Co., Ltd.
+ *		http://www.samsung.com
+ *
+ * SAMSUNG EXYNOS9935 SoC device nodes are listed in this file.
+ * EXYNOS based board files can include this file and provide
+ * values for board specfic bindings.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 as
+ * published by the Free Software Foundation.
+ */
+
+/ {
+	acpm {
+		compatible = "samsung,exynos-acpm";
+		#address-cells = <2>;
+		#size-cells = <1>;
+		acpm-ipc-channel = <4>;
+		use-plugin-library;
+		fvmap_offset = <0x37000>;		/* 244KB - 24KB(FVMAP) */
+		reg = <0x0 0x11A70000 0x1000>;		/* TIMER_APM */
+		reg-names = "timer_apm";
+		peritimer-cnt = <0xFFFF>;
+	};
+
+	acpm_ipc {
+		compatible = "samsung,exynos-acpm-ipc";
+		#address-cells = <2>;
+		#size-cells = <1>;
+		interrupts = <GIC_SPI INTREQ__MAILBOX_APM2AP IRQ_TYPE_LEVEL_HIGH>;	/* AP2APM MAILBOX SPI NUM*/
+		reg = <0x0 0x11990000 0x1000>,		/* AP2APM MAILBOX */
+			<0x0 0x2039000 0x3D000>;	/* APM SRAM */
+		initdata-base = <0x10800>;
+		num-timestamps = <32>;
+		debug-log-level = <0>;
+		logging-period = <500>;
+		dump-base = <0x203E000>;
+		dump-size = <0x38000>;			/* 244KB - 20KB(SACPM) = 224KB */
+		dram-dump-base = <0x90014000>;
+		board-id = <0x10>;			/* unused */
+		board-rev = <0x0>;
+		interrupt-ch = <0>;
+		nfc-log-offset = <0x43760>;		/* TODO */
+		nfc-log-len = <16>;
+	};
+
+	flexpmu_dbg {
+		compatible = "samsung,flexpmu-dbg";
+		#address-cells = <2>;
+		#size-cells = <1>;
+		data-base = <0x2039000>;
+		data-size = <0x3D000>;
+		flexpmu-dbg-offset = <0x36700>;
+		reg = <0x0 0x11910000 0x1000>;
+		rtc-tick2us = <32>;
+		rtc-offset = <0x90>;
+		rtc-max = <0xfffff>;
+		mif_requesters {
+				requester-name =
+						"MIF_AUD",
+						"MIF_WLBT",
+						"MIF_CHUB",
+						"MIF_CP",
+						"MIF_GNSS",
+						"MIF_AP";
+		};
+	};
+
+	acpm_mfd_bus: acpm_mfd_bus{
+		compatible = "samsung,exynos-acpm-mfd-bus";
+		status = "okay";
+	};
+};

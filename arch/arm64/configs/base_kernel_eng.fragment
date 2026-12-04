@@ -1,0 +1,14 @@
+# CONFIG_MODULE_SIG_PROTECT is not set
+CONFIG_CMDLINE="console=ttynull stack_depot_disable=off cgroup_disable=pressure kasan.stacktrace=off kvm-arm.mode=protected bootconfig ioremap_guard"
+CONFIG_DEBUG_LOCK_ALLOC=y
+# CONFIG_SLUB_DEBUG_ON is not set
+CONFIG_MEM_ALLOC_PROFILING=y
+CONFIG_MEM_ALLOC_PROFILING_ENABLED_BY_DEFAULT=y
+
+# Debugging
+CONFIG_DEBUG_PREEMPT=y
+CONFIG_DEBUG_RT_MUTEXES=y
+CONFIG_DEBUG_SPINLOCK=y
+CONFIG_DEBUG_MUTEXES=y
+CONFIG_DEBUG_RWSEMS=y
+CONFIG_DEBUG_ATOMIC_SLEEP=y

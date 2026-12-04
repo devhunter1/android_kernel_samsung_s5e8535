@@ -1,0 +1,28 @@
+/ {
+	/* camera mode - default */
+	set5: set@500 {
+		/* Boosting margin applied to frequency selection */
+		freqboost {			/* LIT MED-L MED-H BIG */
+			top-app			= <  5   5   5   5 >;
+		};
+
+		ecs_dynamic {
+			dynamic-busy-ratio		= <70 70 70 70>;
+			min-cpus = "0-6";
+		};
+
+		util_est {
+			top-app	= <1>;
+		};
+
+		dslt {
+			runnable-sensitivity {
+				top-app    = <50>;
+				foreground = <30>;
+			};
+			running-sensitivity {
+				top-app    = <110>;
+			};
+		};
+	};
+};

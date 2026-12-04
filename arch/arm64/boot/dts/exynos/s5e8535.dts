@@ -1,0 +1,459 @@
+/*
+ * SAMSUNG S5E8535 SoC device tree source
+ *
+ * Copyright (c) 2025 Samsung Electronics Co., Ltd.
+ *		http://www.samsung.com
+ *
+ * SAMSUNG S5E8535 SoC device nodes are listed in this file.
+ * EXYNOS based board files can include this file and provide
+ * values for board specfic bindings.
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 as
+ * published by the Free Software Foundation.
+ */
+
+/dts-v1/;
+/plugin/;
+#include <dt-bindings/clock/s5e8535.h>
+#include <dt-bindings/interrupt-controller/s5e8535.h>
+#include <dt-bindings/soc/samsung/s5e8535-dm.h>
+#include <dt-bindings/soc/samsung/s5e8535-devfreq.h>
+#include <dt-bindings/soc/samsung/exynos_pm_qos.h>
+#include "s5e8535-pm-domains.dtsi"
+#include "s5e8535-usi.dtsi"
+#include "s5e8535-pinctrl.dtsi"
+#include "s5e8535-rmem.dtsi"
+#include "s5e8535-security.dtsi"
+#include "s5e8535-dma-heap.dtsi"
+#include "s5e8535-sysmmu.dtsi"
+#include "s5e8535-ufs.dtsi"
+#include "s5e8535-debug.dtsi"
+#include "s5e8535-acpm.dtsi"
+#include "s5e8535-mali.dtsi"
+#include "s5e8535-drm-dpu.dtsi"
+#include "s5e8535-power.dtsi"
+#include "s5e8535-cpu.dtsi"
+#include "s5e8535-scaler.dtsi"
+#include "s5e8535-smfc.dtsi"
+#include "s5e8535-usb.dtsi"
+#include "s5e8535-mmc.dtsi"
+#include "s5e8535-mfc.dtsi"
+#include "s5e8535-ems.dtsi"
+#include "s5e8535-xperf.dtsi"
+#include "s5e8535-chub.dtsi"
+
+/ {
+	compatible = "samsung,armv8", "samsung,s5e8535";
+	interrupt-parent = <&gic>;
+	#address-cells = <2>;
+	#size-cells = <1>;
+
+	aliases {
+		pinctrl0 = &pinctrl_0;
+		pinctrl1 = &pinctrl_1;
+		pinctrl2 = &pinctrl_2;
+		pinctrl3 = &pinctrl_3;
+		pinctrl4 = &pinctrl_4;
+	};
+
+	fixed-rate-clocks {
+		oscclk {
+			compatible = "samsung,s5e8535-oscclk";
+			clock-frequency = <52000000>;
+		};
+	};
+
+	ext_uart: ext_uart {
+			 compatible = "fixed-clock";
+			 #clock-cells = <0>;
+			 clock-frequency = <1843200>;
+			 clock-output-names = "ext-uart";
+	};
+
+	ext_133m: ext_133m {
+			 compatible = "fixed-clock";
+			 #clock-cells = <0>;
+			 clock-frequency = <133250000>;
+			 clock-output-names = "ext-133m";
+	};
+
+	chosen: chosen {
+		bootargs = "console=ram clk_ignore_unused clocksource=arch_sys_counter printk.devkmsg=on nokaslr kasan=off arm64.nomte arm64.nopauth rcupdate.rcu_expedited=1 swiotlb=noforce arm64.nopauth debug_non_panic_cpus firmware_class.path=/vendor/firmware cpufreq.default_governor=energy_aware android_arch_task_struct_size=512";
+		linux,initrd-start = <0x84000000>;
+		linux,initrd-end = <0x84FFFFFF>;
+	};
+
+	gic:interrupt-controller@12b00000 {
+		compatible = "arm,gic-400";
+		#interrupt-cells = <3>;
+		#address-cells = <0>;
+		interrupt-controller;
+		reg =	<0x0 0x12b01000 0x1000>,
+			<0x0 0x12b02000 0x1000>,
+			<0x0 0x12b04000 0x2000>,
+			<0x0 0x12b06000 0x2000>;
+		interrupts = <1 9 0xf04>;
+	};
+
+	chipid@10000000 {
+		compatible = "samsung,s5e8xxx-chipid";
+		reg = <0x0 0x10000000 0x10000>;
+	};
+
+        clock: clock-controller@0x12900000 {
+                compatible = "samsung,s5e8535-clock";
+                reg = <0x0 0x12900000 0x8000>;
+                #clock-cells = <1>;
+        };
+
+        cal_if {
+                compatible = "samsung,exynos_cal_if";
+                reg = <0x0 0x12900000 0x8000>,
+                        <0x0 0x14e00000 0x1000>,
+                        <0x0 0x12800000 0x1000>,
+                        <0x0 0x10820000 0x1000>,
+                        <0x0 0x10830000 0x1000>,
+                        <0x0 0x108a0000 0x1000>;
+                acpm-ipc-channel = <0>;
+        };
+
+        exynos-pmu {
+                compatible = "samsung,exynos-pmu";
+                samsung,syscon-phandle = <&pmu_system_controller>;
+                reg = <0x0 0x11860000 0x10000>;
+                reg-names = "pmu_alive";
+                cpu_offset = <0x0>, <0x80>, <0x100>, <0x180>,
+                           <0x200>, <0x280>, <0x500>, <0x580>;
+        };
+
+        exynos-pm {
+                compatible = "samsung,exynos-pm";
+                reg = <0x0 0x11850000 0x1000>,
+                        <0x0 0x12B01200 0x100>,
+                        <0x0 0x11950000 0x1000>;
+                reg-names = "gpio_alive_base",
+                        "gicd_ispendrn_base",
+                        "sysreg_vgpio2pmu";
+
+                eint-pend-offsets = <0xa00>, <0xa04>, <0xa08>, <0xa0c>,
+                        <0xa10>, <0xa14>, <0xa18>, <0xa1c>, <0xa20>;
+                num-eint-pends = <8>, <8>, <8>, <8>, <2>, <1>, <1>, <1>, <1>;
+                num-gic = <31>;
+                suspend_mode_idx = <8>;         /* SYS_SLEEP */
+
+                /* WAKEUP_STAT,      WAKEUP2_STAT*/
+                wakeup_stat_offset = <0x3b50>,         <0x3b54>;
+                wakeup_int_en_offset = <0x3b44>,         <0x3b64>;
+                wakeup_int_en = <0x003ff56f>,         <0x6258>;
+                usbl2_wakeup_int_en = <0x0>, <0x10>;
+                eint_wakeup_mask_offset = <0x60C>;
+                wakeup-stat-eint = <12>;
+                wakeup-stat-rtc = <0>;
+
+                vgpio_wakeup_inten = <0xfc0>; // check needed
+                vgpio_wakeup_inten_offset = <0x288>;
+
+                wake_lock = <0>;                /* 1: held wake_lock */
+
+                pcieon_suspend_available = <1>;
+                pcieon_suspend_mode_idx = <13>;  /* SYS_SLEEP_HSI1ON */
+
+                wakeup_stats {
+                        wakeup_stat {
+                                ws-name =
+                                        "RTC_ALARM",                    /* [0] */
+                                        "RTC_TICK",                     /* [1] */
+                                        "TRTC_ALARM",                   /* [2] */
+                                        "TRTC_TICK",                    /* [3] */
+                                        "SPARE",                        /* [4] */
+                                        "CMGP2PMU_AP_EINT0",            /* [5] */
+                                        "CMGP2PMU_AP_EINT1",            /* [6] */
+                                        "MAILBOX_APM2AP",               /* [7] */
+                                        "MAILBOX_CP2AP",                /* [8] */
+                                        "RESERVED",                     /* [9] */
+                                        "S_MAILBOX_CP2AP",              /* [10] */
+                                        "RESERVED",                     /* [11] */
+                                        "EINT",                         /* [12] */
+                                        "MAILBOX_GNSS2AP",              /* [13] */
+                                        "MAILBOX_WLBT_WL2AP",           /* [14] */
+                                        "MAILBOX_WLBT_BT2AP",           /* [15] */
+                                        "MAILBOX_CHUB2AP",              /* [16] */
+                                        "RESETREQ_CP",                  /* [17] */
+                                        "RESETREQ_GNSS",                /* [18] */
+                                        "RESETREQ_WLBT",                /* [19] */
+                                        "USB_REWA",                     /* [20] */
+                                        "USBDP",                        /* [21] */
+                                        "RESERVED",                     /* [22] */
+                                        "TIMER",                        /* [23] */
+                                        "CLUSTER0_CPU0_nIRQOUT",        /* [24] */
+                                        "CLUSTER0_CPU1_nIRQOUT",        /* [25] */
+                                        "CLUSTER0_CPU2_nIRQOUT",        /* [26] */
+                                        "CLUSTER0_CPU3_nIRQOUT",        /* [27] */
+                                        "CLUSTER0_CPU4_nIRQOUT",        /* [28] */
+                                        "CLUSTER0_CPU5_nIRQOUT",        /* [29] */
+                                        "CLUSTER1_CPU0_nIRQOUT",        /* [30] */
+                                        "CLUSTER1_CPU1_nIRQOUT";        /* [31] */
+
+                        };
+                        wakeup_stat2 {
+                                ws-name =
+                                        "CP_ACTIVE",                    /* [0] */
+                                        "GNSS_ACTIVE",                  /* [1] */
+                                        "WLBT_ACTIVE",                  /* [2] */
+                                        "INTREQ__AUD_ABOX_GIC400",      /* [3] */
+                                        "USB20_PHY_FSPLUS_VMINUS",      /* [4] */
+                                        "RESERVED",                     /* [5] */
+                                        "CHUB_WDT",                     /* [6] */
+                                        "RESERVED",                     /* [7] */
+                                        "RESERVED",                     /* [8] */
+                                        "GNSS2AP_WAKEUP_INT_REQ",       /* [9] */
+                                        "CHUB2PMU_AP_EINT0",            /* [10] */
+                                        "CHUB2PMU_AP_EINT1",            /* [11] */
+                                        "RESERVED",                     /* [12] */
+                                        "vGPIO2PMU_EINT1",              /* [13] */
+                                        "INTREQ__USB20DRD_0",           /* [14] */
+                                        "INTREQ__USB20DRD_1",           /* [15] */
+                                        "RESERVED",                     /* [16] */
+                                        "RESERVED",                     /* [17] */
+                                        "RESERVED",                     /* [18] */
+                                        "RESERVED",                     /* [19] */
+                                        "RESERVED",                     /* [20] */
+                                        "RESERVED",                     /* [21] */
+                                        "RESERVED",                     /* [22] */
+                                        "RESERVED",                     /* [23] */
+                                        "RESERVED",                     /* [24] */
+                                        "RESERVED",                     /* [25] */
+                                        "RESERVED",                     /* [26] */
+                                        "RESERVED",                     /* [27] */
+                                        "RESERVED",                     /* [28] */
+                                        "RESERVED",                     /* [29] */
+                                        "RESERVED",                     /* [30] */
+                                        "RESERVED";                     /* [31] */
+                        };
+                };
+                debug_subsystem {
+                        sfr-name =
+                                "CP_OUT",
+                                "GNSS_OUT",
+                                "WLBT_OUT",
+                                "MIF_OUT",
+                                "CHUB_OUT";
+                        sfr-offset =
+                                <0x3520>,
+                                <0x35a0>,
+                                <0x3620>,
+                                <0x3a20>,
+                                <0x2220>;
+                };
+        };
+
+        pmu_system_controller: system-controller@11860000 {
+                compatible = "samsung,exynos991-pmu", "syscon";
+                reg = <0x0 0x11860000 0x10000>;
+        };
+
+	exynos-s2i {
+		compatible = "samsung,exynos-s2idle";
+		reg = <0x0 0x11820000 0x1000>;
+		reg-names = "sysreg_alive";
+		notify-offset = <0x0414>;       /* SYSREG_ALIVE NOTIFY offset */
+		interrupts = <GIC_SPI INTREQ__NOTIFY IRQ_TYPE_LEVEL_HIGH>;      /* SYSREG_ALIVE NOTIFY */
+		sr-offset = <0xa7c>;            /* PMU_SPARE7 */
+		intgr-offset = <0x3c14>;        /* PMU_SPARE_CTRL */
+	};
+
+	timer {
+		compatible = "arm,armv8-timer";
+		interrupts = <GIC_PPI 13 IRQ_TYPE_LEVEL_LOW>,
+			     <GIC_PPI 14 IRQ_TYPE_LEVEL_LOW>,
+			     <GIC_PPI 11 IRQ_TYPE_LEVEL_LOW>,
+			     <GIC_PPI 10 IRQ_TYPE_LEVEL_LOW>;
+		clock-frequency = <26000000>;
+		use-clocksource-only;
+	};
+
+	mct_alive@11890000 {
+		compatible = "samsung,exynos-mct-v3";
+		reg = <0x0 0x11890000 0x800>;
+		interrupt-controller;
+		#interrupt-cells = <1>;
+		interrupt-parent = <&mct_alive_map>;
+		interrupts = <0>, <1>, <2>, <3>,
+				<4>, <5>, <6>, <7>,
+				<8>, <9>, <10>, <11>;
+		clocks = <&ext_133m>, <&ext_133m>;
+		clock-names = "fin_pll", "mct";
+		gic_base = <0x12b00000>;
+
+		mct_alive_map: mct-alive-map {
+			#interrupt-cells = <1>;
+			#address-cells = <0>;
+			#size-cells = <0>;
+			interrupt-map = <0 &gic 0 INTREQ__MCT_ALIVE_IRQ_0 IRQ_TYPE_LEVEL_HIGH>,
+				<1 &gic 0 INTREQ__MCT_ALIVE_IRQ_1 IRQ_TYPE_LEVEL_HIGH>,
+				<2 &gic 0 INTREQ__MCT_ALIVE_IRQ_2 IRQ_TYPE_LEVEL_HIGH>,
+				<3 &gic 0 INTREQ__MCT_ALIVE_IRQ_3 IRQ_TYPE_LEVEL_HIGH>,
+				<4 &gic 0 INTREQ__MCT_ALIVE_IRQ_4 IRQ_TYPE_LEVEL_HIGH>,
+				<5 &gic 0 INTREQ__MCT_ALIVE_IRQ_5 IRQ_TYPE_LEVEL_HIGH>,
+				<6 &gic 0 INTREQ__MCT_ALIVE_IRQ_6 IRQ_TYPE_LEVEL_HIGH>,
+				<7 &gic 0 INTREQ__MCT_ALIVE_IRQ_7 IRQ_TYPE_LEVEL_HIGH>,
+				<8 &gic 0 INTREQ__MCT_ALIVE_IRQ_8 IRQ_TYPE_LEVEL_HIGH>,
+				<9 &gic 0 INTREQ__MCT_ALIVE_IRQ_9 IRQ_TYPE_LEVEL_HIGH>,
+				<10 &gic 0 INTREQ__MCT_ALIVE_IRQ_10 IRQ_TYPE_LEVEL_HIGH>,
+				<11 &gic 0 INTREQ__MCT_ALIVE_IRQ_11 IRQ_TYPE_LEVEL_HIGH>;
+		};
+	};
+
+	sysreg_cmgp2pmu_ap: sysreg-controller@11470000 {
+		compatible = "samsung,exynos-sysreg", "syscon";
+		reg = <0x0 0x11470000 0x1000>;
+	};
+
+	/* ALIVE */
+	pinctrl_0: pinctrl@11850000 {
+		compatible = "samsung,s5e8535-pinctrl";
+		reg = <0x0 0x11850000 0x1000>;
+		interrupts = <GIC_SPI EXT_INTA0_OUT0 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI EXT_INTA0_OUT1 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI EXT_INTA0_OUT2 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI EXT_INTA0_OUT3 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI EXT_INTA0_OUT4 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI EXT_INTA0_OUT5 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI EXT_INTA0_OUT6 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI EXT_INTA0_OUT7 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI EXT_INTA1_OUT0 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI EXT_INTA1_OUT1 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI EXT_INTA1_OUT2 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI EXT_INTA1_OUT3 IRQ_TYPE_LEVEL_HIGH>,
+
+				/* From GPC0 to GPC14 */
+				<GIC_SPI EXT_INTC0_OUT0 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI EXT_INTC0_OUT1 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI EXT_INTC0_OUT2 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI EXT_INTC0_OUT3 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI EXT_INTC0_OUT4 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI EXT_INTC0_OUT5 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI EXT_INTC0_OUT6 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI EXT_INTC0_OUT7 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI EXT_INTC0_OUT8 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI EXT_INTC0_OUT9 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI EXT_INTC0_OUT10 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI EXT_INTC0_OUT11 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI EXT_INTC0_OUT12 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI EXT_INTC0_OUT13 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI EXT_INTC0_OUT14 IRQ_TYPE_LEVEL_HIGH>;
+
+		wakeup-interrupt-controller {
+			compatible = "samsung,exynos-wakeup-eint";
+		};
+	};
+		/* CMGP */
+	pinctrl_1: pinctrl@11430000{
+		compatible = "samsung,s5e8535-pinctrl";
+		reg = <0x0 0x11430000 0x1000>;
+		interrupts = <GIC_SPI INTREQ__EXT_INTM00 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI INTREQ__EXT_INTM01 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI INTREQ__EXT_INTM02 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI INTREQ__EXT_INTM03 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI INTREQ__EXT_INTM04 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI INTREQ__EXT_INTM05 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI INTREQ__EXT_INTM06 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI INTREQ__EXT_INTM07 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI INTREQ__EXT_INTM08 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI INTREQ__EXT_INTM09 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI INTREQ__EXT_INTM10 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI INTREQ__EXT_INTM11 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI INTREQ__EXT_INTM12 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI INTREQ__EXT_INTM13 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI INTREQ__EXT_INTM14 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI INTREQ__EXT_INTM15 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI INTREQ__EXT_INTM16 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI INTREQ__EXT_INTM17 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI INTREQ__EXT_INTM18 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI INTREQ__EXT_INTM19 IRQ_TYPE_LEVEL_HIGH>,
+				<GIC_SPI INTREQ__EXT_INTM20 IRQ_TYPE_LEVEL_HIGH>;
+
+		samsung,syscon-phandle = <&sysreg_cmgp2pmu_ap>;
+		wakeup-interrupt-controller {
+			compatible = "samsung,exynos-cmgp-wakeup-eint";
+		};
+	};
+
+	/* HSIUFS */
+	pinctrl_2: pinctrl@13440000 {
+		compatible = "samsung,s5e8535-pinctrl";
+		reg = <0x0 0x13440000 0x1000>;
+		interrupts = <GIC_SPI INTREQ__GPIO_HSI_UFS IRQ_TYPE_LEVEL_HIGH>;
+	};
+
+	/* PERI */
+	pinctrl_3: pinctrl@10040000 {
+		compatible = "samsung,s5e8535-pinctrl";
+		reg = <0x0 0x10040000 0x1000>;
+		interrupts = <GIC_SPI INTREQ__GPIO_PERI IRQ_TYPE_LEVEL_HIGH>;
+	};
+
+	/* PERIMMC */
+	pinctrl_4: pinctrl@100f0000 {
+		compatible = "samsung,s5e8535-pinctrl";
+		reg = <0x0 0x100f0000 0x1000>;
+		interrupts = <GIC_SPI INTREQ__GPIO_PERIMMC IRQ_TYPE_LEVEL_HIGH>;
+	};
+
+	gic_vh: gic_vh {
+		compatible = "arm,gic-vh";
+		multitarget-cpus = "0-3";
+	};
+
+	watchdog_cl0@10060000 {
+		compatible = "samsung,s5e8535-v1-wdt";
+		reg = <0x0 0x10060000 0x100>;
+		interrupts = <GIC_SPI INTREQ__WDT0 IRQ_TYPE_LEVEL_HIGH>;
+		clocks = <&clock OSCCLK2>, <&clock GATE_WDT0_QCH>;
+		clock-names = "rate_watchdog", "gate_watchdog";
+		timeout-sec = <80>;
+		shutdown_wdt_timeout = <30>;
+		samsung,syscon-phandle = <&pmu_system_controller>;
+		index = <0>; /* if little cluster then index is 0*/
+	};
+
+	watchdog_cl1@10070000 {
+		compatible = "samsung,s5e8535-v2-wdt";
+		reg = <0x0 0x10070000 0x100>;
+		interrupts = <GIC_SPI INTREQ__WDT1 IRQ_TYPE_LEVEL_HIGH>;
+		clocks = <&clock OSCCLK2>, <&clock GATE_WDT1_QCH>;
+		clock-names = "rate_watchdog", "gate_watchdog";
+		timeout-sec = <80>;
+		shutdown_wdt_timeout = <30>;
+		samsung,syscon-phandle = <&pmu_system_controller>;
+		index = <1>; /* if little cluster then index is 0*/
+		use_multistage_wdt; /* Use FIQ debug watchdog */
+		status = "disabled";
+	};
+
+	spmi_controller: system-controller@11960000 {
+		compatible = "samsung,spmi", "syscon";
+		reg = <0x0 0x11960000 0x1000>;
+	};
+
+	exynos-reboot {
+		compatible = "samsung,exynos-reboot";
+		samsung,syscon-phandle = <&pmu_system_controller>;
+		samsung,spmi-syscon-phandle = <&spmi_controller>;
+		shutdown-offset = <0x030C>;
+		shutdown-trigger = <0x100>;
+		reboot-offset = <0x3C00>;
+		reboot-trigger = <0x2>;
+		reboot-cmd-offset = <0x0810>;
+	};
+
+	sec_pwm: pwm@10090000 {
+		compatible = "samsung,s3c6400-pwm";
+		reg = <0x0 0x10090000 0x1000>;
+		samsung,pwm-outputs = <0>, <1>, <2>, <3>, <4>;
+		#pwm-cells = <3>;
+		clocks = <&clock GATE_PWM_QCH>, <&clock OSCCLK1>;
+		clock-names = "pwm_pclk", "pwm_sclk";
+	};
+};

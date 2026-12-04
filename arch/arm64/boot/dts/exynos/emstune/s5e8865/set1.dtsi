@@ -1,0 +1,44 @@
+/ {
+	/* power-scenario mode - default */
+	set1: set@100 {
+
+		ecs_dynamic {
+			dynamic-busy-ratio = <50 50 50>;
+			dynamic-nr-run-up-ratio = <500 500 500>;
+			min-cpus = "0-5";
+		};
+
+		fclamp {
+			monitor-group {
+				top-app         = <1>;
+			};
+		};
+
+		dslt {
+			running-sensitivity {
+				background = <90>;
+				system-background = <90>;
+			};
+		};
+
+		cpufreq_gov {
+			step-latency-enable = < 1 >;
+			step-margin-enable = < 1 >;
+
+				/* step1 step2 step3 step4 */
+			step-latency = < 4 7 11 15
+					 4 7 11 15
+					 4 7 11 15 >;
+			step-latency-freq = < 533000 1152000 1440000 1728000
+					      533000 1440000 1920000 2208000
+					      720000 1344000 1728000 2208000 >;
+				/* step1 step2 step3 step4 */ /* pelt 32ms */
+			step-pelt-margin = < 25 18 12 6
+					     25 18 12 6
+					     25 18 12 6 >;
+			step-margin-freq = < 533000 1152000 1440000 1728000
+					     533000 1440000 1920000 2208000
+					     720000 1344000 1728000 2208000 >;
+		};
+	};
+};

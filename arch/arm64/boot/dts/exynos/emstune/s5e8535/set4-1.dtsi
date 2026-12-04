@@ -1,0 +1,15 @@
+/ {
+	/* balance mode - touch boost */
+	set4_1: set@0401{
+
+		ecs_dynamic {
+			dynamic-busy-ratio = <50 50>;
+			dynamic-nr-run-up-ratio = <700 700>;
+			min-cpus = "0-6";
+		};
+
+		high_prio {
+			top-app = <119>;
+		};
+	};
+};
