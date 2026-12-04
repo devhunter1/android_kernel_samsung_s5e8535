@@ -1,0 +1,55 @@
+load("//build/kernel/kleaf:kernel.bzl", "ddk_module")
+
+filegroup(
+    name = "gic-vh.kconfig",
+    srcs = ["Kconfig"],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "gic-vh.v3",
+    srcs = [
+        "irq-gic-v3-vh.c",
+    ],
+    out = "irq-gic-v3-vh.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "exynos-gic-its.v3",
+    srcs = [
+        "exynos-irq-gic-v3-its.c",
+    ],
+    out = "exynos-irq-gic-v3-its.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/exynos-pm:exynos-s2i",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "gic-vh",
+    srcs = [
+        "irq-gic-vh.c",
+    ],
+    out = "irq-gic-vh.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)

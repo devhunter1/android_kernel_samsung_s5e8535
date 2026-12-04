@@ -1,0 +1,55 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+config CAL_IF
+       tristate "Exynos Chip Abstraction Layer Interface"
+       help
+       Support CMU CAL for Exynos SoC.
+
+config CMUCAL
+	tristate "Exynos CMU Chip Abstraction Layer"
+	default y
+	depends on CAL_IF
+	help
+	Support CMUCAL for Exynos SoC.
+
+config CMUCAL_V2
+	tristate "Exynos CMU Chip Abstraction Layer"
+	depends on CAL_IF
+	help
+	Support CMUCAL_V2 for Exynos SoC.
+
+config CMUCAL_DEBUG
+	tristate "CMUCAL Debug Interface"
+	default y
+	depends on CMUCAL
+
+config CMUCAL_QCH_IGNORE_SUPPORT
+	tristate "CMUCAL QCH IGNORE Support"
+	default y
+	depends on CMUCAL
+
+config CMU_EWF
+	tristate "exynos early wakeup force enable"
+	depends on CAL_IF
+	default n
+	help
+	Support CMUEWF for Exynos SoC.
+
+config ACPM_DVFS
+        tristate "Exynos ACPM DVFS manager"
+        depends on CAL_IF && CMUCAL
+        default n
+        help
+        Support ACPM DVFS for Exynos SoC.
+
+config EXYNOS_POWER_RAIL_DBG
+	tristate "Exynos POWER RAIL minlock debugging interface"
+	depends on ACPM_DVFS
+	default m
+	help
+	Support POWER RAIL STATUS for Exynos SoC.
+
+config POWER_EXYNOS_KUNIT_TEST
+	tristate "Test for POWER_EXYNOS" if !KUNIT_ALL_TESTS
+	depends on KUNIT
+	default KUNIT_ALL_TESTS

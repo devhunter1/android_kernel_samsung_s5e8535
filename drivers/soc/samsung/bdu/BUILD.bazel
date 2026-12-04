@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "exynos-bdu.kconfig",
+    srcs = ["Kconfig"],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "exynos-bdu_src",
+    hdrs = glob([
+        "exynos-bdu.h",
+    ]),
+    srcs = [
+        "exynos-bdu.c",
+    ],
+    conditional_srcs = {
+		"CONFIG_SOC_S5E8865":{
+			True:[
+                "exynos-bdu8865.c",
+                "exynos-bdu8865.h",
+			],
+		},
+	},
+    out = "exynosbdu.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss"
+    ],
+
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_exynos-bdu",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "exynos-bdu_enabled",
+	flag_values = {":enable_exynos-bdu": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos-bdu",
+	actual = select({
+			":exynos-bdu_enabled": ":exynos-bdu_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)

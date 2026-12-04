@@ -1,0 +1,598 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+load("@bazel_skylib//lib:selects.bzl", "selects")
+
+config_setting(
+	name = "ERD9955_BOARD",
+	flag_values = {
+		"//exynos/soc-series/common:exynos_kernel_build" : "//exynos/device/erd/erd9955:erd9955",
+	}
+)
+
+config_setting(
+	name = "ERD9965_BOARD",
+	flag_values = {
+		"//exynos/soc-series/common:exynos_kernel_build" : "//exynos/device/erd/erd9965:erd9965",
+	}
+)
+
+config_setting(
+	name = "ERD9965_16K_BOARD",
+	flag_values = {
+		"//exynos/soc-series/common:exynos_kernel_build" : "//exynos/device/erd/erd9965:erd9965_16k",
+	}
+)
+
+config_setting(
+	name = "ERD8865_BOARD",
+	flag_values = {
+		"//exynos/soc-series/common:exynos_kernel_build" : "//exynos/device/erd/erd8865:erd8865",
+	}
+)
+
+config_setting(
+	name = "ERD8865_16K_BOARD",
+	flag_values = {
+		"//exynos/soc-series/common:exynos_kernel_build" : "//exynos/device/erd/erd8865:erd8865_16k",
+	}
+)
+
+selects.config_setting_group(
+	name = "PCIE_SCSC_ENABLED",
+	match_any = [
+		":ERD9955_BOARD",
+		":ERD9965_BOARD",
+		":ERD9965_16K_BOARD",
+	],
+)
+
+selects.config_setting_group(
+	name = "SCSC_ENABLED",
+	match_any = [
+		":ERD8865_BOARD",
+		":ERD8865_16K_BOARD",
+	],
+)
+
+filegroup(
+	name = "pcie_scsc_wlan.kconfig",
+	srcs = ["pcie_scsc/Kconfig"],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+filegroup(
+	name = "scsc_wlan.kconfig",
+	srcs = ["scsc/Kconfig"],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+filegroup(
+	name = "hm_scsc_wlan.kconfig",
+	srcs = ["hm_scsc/Kconfig"],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_headers(
+	name = "hm_scsc_wlan.headers",
+	hdrs = glob(["hm_scsc/**/*.h"]),
+	includes = ["."],
+
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_headers(
+	name = "scsc_wlan.headers",
+	hdrs = select({
+		":PCIE_SCSC_ENABLED": glob(["pcie_scsc/**/*.h"]),
+		":SCSC_ENABLED": glob(["scsc/**/*.h"]),
+	}),
+	includes = ["."],
+
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "scsc_wifilogger",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"pcie_scsc/scsc_wifilogger_api.c",
+		"pcie_scsc/scsc_wifilogger_internal.c",
+		"pcie_scsc/scsc_wifilogger_core.c",
+		"pcie_scsc/scsc_wifilogger_module.c",
+		"pcie_scsc/scsc_wifilogger_ring_connectivity.c",
+		"pcie_scsc/scsc_wifilogger_ring_wakelock.c",
+		"pcie_scsc/scsc_wifilogger_ring_pktfate.c",
+	],
+	conditional_srcs = {
+		"CONFIG_SCSC_WIFILOGGER_DEBUGFS":{
+			True: ["pcie_scsc/scsc_wifilogger_debugfs.c"],
+		},
+		"CONFIG_SCSC_WIFILOGGER_TEST":{
+			True: ["pcie_scsc/scsc_wifilogger_ring_test.c"],
+		},
+	},
+	hdrs = [
+		":scsc_wlan.headers",
+	],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_logring",
+		"//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_mx",
+	],
+	out = "scsc_wifilogger.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+        name = "scsc_wifilogger_modap",
+        kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+        srcs = [
+		"scsc/scsc_wifilogger_api.c",
+		"scsc/scsc_wifilogger_internal.c",
+		"scsc/scsc_wifilogger_core.c",
+		"scsc/scsc_wifilogger_module.c",
+		"scsc/scsc_wifilogger_ring_connectivity.c",
+		"scsc/scsc_wifilogger_ring_wakelock.c",
+		"scsc/scsc_wifilogger_ring_pktfate.c",
+	],
+	conditional_srcs = {
+		"CONFIG_SCSC_WIFILOGGER_DEBUGFS":{
+			True: ["scsc/scsc_wifilogger_debugfs.c"],
+		},
+		"CONFIG_SCSC_WIFILOGGER_TEST":{
+			True: ["scsc/scsc_wifilogger_ring_test.c"],
+		},
+	},
+	hdrs = [
+                ":scsc_wlan.headers",
+        ],
+        deps = [
+                "//exynos/soc-series/common:exynos_soc_ddk_header",
+                "//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_logring_modap",
+                "//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_mx_modap",
+        ],
+        out = "scsc_wifilogger.ko",
+        visibility = [
+                "//exynos/device:__subpackages__",
+                "//exynos/soc-series:__subpackages__",
+        ],
+)
+
+ddk_module(
+	name = "scsc_wlan",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"pcie_scsc/mbulk.c",
+		"pcie_scsc/sap_mlme.c",
+		"pcie_scsc/sap_ma.c",
+		"pcie_scsc/sap_dbg.c",
+		"pcie_scsc/sap_test.c",
+		"pcie_scsc/dev.c",
+		"pcie_scsc/cfg80211_ops.c",
+		"pcie_scsc/netif.c",
+		"pcie_scsc/rx.c",
+		"pcie_scsc/tx.c",
+		"pcie_scsc/ba.c",
+		"pcie_scsc/ba_replay.c",
+		"pcie_scsc/mib.c",
+		"pcie_scsc/debug.c",
+		"pcie_scsc/debug_frame.c",
+		"pcie_scsc/procfs.c",
+		"pcie_scsc/mgt.c",
+		"pcie_scsc/if_vif.c",
+		"pcie_scsc/mlme.c",
+		"pcie_scsc/udi.c",
+		"pcie_scsc/log_clients.c",
+		"pcie_scsc/src_sink.c",
+		"pcie_scsc/fw_test.c",
+		"pcie_scsc/cac.c",
+		"pcie_scsc/ioctl.c",
+		"pcie_scsc/traffic_monitor.c",
+		"pcie_scsc/reg_info.c",
+		"pcie_scsc/log2us.c",
+		"pcie_scsc/ini_config.c",
+		"pcie_scsc/tdls_manager.c",
+		"pcie_scsc/scsc_wlan_mmap.c",
+		"pcie_scsc/qsfs.c",
+		"pcie_scsc/panel_notifier.c",
+		"pcie_scsc/hip.c",
+		"pcie_scsc/cm_if.c",
+		"pcie_scsc/utils.c",
+	],
+	conditional_srcs = {
+		"CONFIG_SCSC_WLAN_HIP5":{
+			True: ["pcie_scsc/hip5.c",],
+			False: ["pcie_scsc/hip4.c",],
+		},
+		"CONFIG_SCSC_WLAN_HIP4_PROFILING":{
+			True: ["pcie_scsc/hip4_sampler.c",],
+		},
+		"CONFIG_SCSC_WLAN_TX_API_V2":{
+			True: ["pcie_scsc/txbp_v2.c",],
+			False: ["pcie_scsc/txbp.c",],
+		},
+		"CONFIG_SCSC_WLAN_LOAD_BALANCE_MANAGER":{
+			True: ["pcie_scsc/load_manager.c",],
+		},
+		"CONFIG_SCSC_WLAN_HOST_DPD":{
+			True: ["pcie_scsc/dpd_mmap.c",],
+		},
+		"CONFIG_SLSI_WLAN_LPC":{
+			True: ["pcie_scsc/local_packet_capture.c",],
+		},
+		"CONFIG_SCSC_WLAN_TRACEPOINT_DEBUG":{
+			True: [
+				"pcie_scsc/slsi_tracepoint_debug.c",
+				"pcie_scsc/hip_tracepoint.c",
+			],
+		},
+		"CONFIG_SCSC_WLAN_CPUHP_MONITOR":{
+			True: [	"pcie_scsc/slsi_cpuhp_monitor.c",],
+		},
+		"CONFIG_SCSC_WLAN_KIC_OPS":{
+			True: ["pcie_scsc/kic.c",],
+		},
+		"CONFIG_SCSC_WLAN_GSCAN_ENABLE":{
+			True: [
+				"pcie_scsc/lls.c",
+				"pcie_scsc/nl80211_vendor.c",
+				"pcie_scsc/conc_modes.c",
+			],
+		},
+		"CONFIG_SCSC_WLAN_ACM_API":{
+			True: [
+				"pcie_scsc/acm_api.c",
+			],
+		},
+		"CONFIG_SCSC_WIFI_NAN_ENABLE":{
+			True: [
+				"pcie_scsc/nl80211_vendor_nan.c",
+				"pcie_scsc/mlme_nan.c",
+			],
+		},
+	},
+	hdrs = [
+		":scsc_wlan.headers",
+	],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_mx",
+		"//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_logring",
+		"//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_log_collection",
+		"//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_platform_mif",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/chip-id:chipid.v2",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/cpif:shm_ipc",
+		"//exynos/soc-series/common/drivers/cpufreq:freq-qos-tracer",
+		":scsc_wifilogger",
+	],
+	copts = [
+		"-Wframe-larger-than=4096",
+	],
+	out = "scsc_wlan.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "scsc_wlan_modap",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"scsc/mbulk.c",
+		"scsc/sap_mlme.c",
+		"scsc/sap_ma.c",
+		"scsc/sap_dbg.c",
+		"scsc/sap_test.c",
+		"scsc/dev.c",
+		"scsc/cfg80211_ops.c",
+		"scsc/netif.c",
+		"scsc/rx.c",
+		"scsc/tx.c",
+		"scsc/ba.c",
+		"scsc/ba_replay.c",
+		"scsc/mib.c",
+		"scsc/debug.c",
+		"scsc/debug_frame.c",
+		"scsc/procfs.c",
+		"scsc/mgt.c",
+		"scsc/if_vif.c",
+		"scsc/mlme.c",
+		"scsc/udi.c",
+		"scsc/log_clients.c",
+		"scsc/src_sink.c",
+		"scsc/fw_test.c",
+		"scsc/cac.c",
+		"scsc/ioctl.c",
+		"scsc/traffic_monitor.c",
+		"scsc/reg_info.c",
+		"scsc/log2us.c",
+		"scsc/ini_config.c",
+		"scsc/tdls_manager.c",
+		"scsc/scsc_wlan_mmap.c",
+		"scsc/qsfs.c",
+		"scsc/panel_notifier.c",
+		"scsc/hip.c",
+		"scsc/cm_if.c",
+	],
+	conditional_srcs = {
+		"CONFIG_SCSC_WLAN_HIP5":{
+			True: [
+				"scsc/hip5.c",
+			],
+			False: [
+				"scsc/hip4.c",
+			],
+		},
+		"CONFIG_SCSC_WLAN_TX_API_V2":{
+			True: ["scsc/txbp_v2.c",],
+			False: ["scsc/txbp.c",],
+		},
+		"CONFIG_SCSC_WLAN_HIP4_PROFILING":{
+			True: ["scsc/hip4_sampler.c",],
+		},
+		"CONFIG_SCSC_WLAN_LOAD_BALANCE_MANAGER":{
+			True: ["scsc/load_manager.c",],
+		},
+		"CONFIG_SCSC_WLAN_HOST_DPD":{
+			True: ["scsc/dpd_mmap.c",],
+		},
+		"CONFIG_SLSI_WLAN_LPC":{
+			True: ["scsc/local_packet_capture.c",],
+		},
+		"CONFIG_SCSC_WLAN_TRACEPOINT_DEBUG":{
+			True: [
+				"scsc/slsi_tracepoint_debug.c",
+				"scsc/hip_tracepoint.c",
+			],
+		},
+		"CONFIG_SCSC_WLAN_CPUHP_MONITOR":{
+			True: ["scsc/slsi_cpuhp_monitor.c",],
+		},
+		"CONFIG_SCSC_WLAN_KIC_OPS":{
+			True: ["scsc/kic.c",],
+		},
+		"CONFIG_SCSC_WLAN_GSCAN_ENABLE":{
+			True: [
+				"scsc/lls.c",
+				"scsc/nl80211_vendor.c",
+				"scsc/conc_modes.c",
+			],
+		},
+		"CONFIG_SCSC_WLAN_ACM_API":{
+			True: ["scsc/acm_api.c",],
+		},
+		"CONFIG_SCSC_WIFI_NAN_ENABLE":{
+			True: [
+				"scsc/nl80211_vendor_nan.c",
+				"scsc/mlme_nan.c",
+			],
+		},
+		"CONFIG_SLSI_WLAN_DCTAS":{
+                        True: [
+                                "scsc/dctas.c",
+                        ],
+                },
+	},
+	hdrs = [
+		":scsc_wlan.headers",
+	],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_mx_modap",
+		"//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_logring_modap",
+		"//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_log_collection_modap",
+		"//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_platform_mif_modap",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/chip-id:chipid.v2",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/cpif:shm_ipc",
+		"//exynos/soc-series/common/drivers/cpufreq:freq-qos-tracer",
+		":scsc_wifilogger_modap",
+	],
+	copts = [
+		"-Wframe-larger-than=4096",
+	],
+	out = "scsc_wlan.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+    name = "scsc_wlan.test",
+    hdrs = [":scsc_wlan.headers"],
+    srcs = select({
+		":PCIE_SCSC_ENABLED": [
+			"pcie_scsc/kunit/wifi_exynos_test.h",
+			"pcie_scsc/kunit/wifi_exynos_test.c",
+		],
+    }),
+    out = "wifi_exynos_test.ko",
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        ":scsc_wlan",
+    ],
+    visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "scsc_wlan.test_modap",
+    hdrs = [":scsc_wlan.headers"],
+    srcs = select({
+		"SCSC_ENABLED": [
+			"scsc/kunit/wifi_exynos_test.h",
+			"scsc/kunit/wifi_exynos_test.c",
+		],
+    }),
+    out = "wifi_exynos_test.ko",
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        ":scsc_wlan_modap",
+    ],
+    visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+	name = "scsc_wifilogger_hm",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"hm_scsc/scsc_wifilogger_api.c",
+		"hm_scsc/scsc_wifilogger_internal.c",
+		"hm_scsc/scsc_wifilogger_core.c",
+		"hm_scsc/scsc_wifilogger_module.c",
+		"hm_scsc/scsc_wifilogger_ring_connectivity.c",
+		"hm_scsc/scsc_wifilogger_ring_wakelock.c",
+		"hm_scsc/scsc_wifilogger_ring_pktfate.c",
+	],
+	conditional_srcs = {
+		"CONFIG_SCSC_WIFILOGGER_DEBUGFS":{
+			True: ["hm_scsc/scsc_wifilogger_debugfs.c"],
+		},
+		"CONFIG_SCSC_WIFILOGGER_TEST":{
+			True: ["hm_scsc/scsc_wifilogger_ring_test.c"],
+		},
+	},
+	hdrs = [
+		":hm_scsc_wlan.headers",
+	],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_mx_hm",
+		"//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_logring_hm",
+	],
+	out = "scsc_wifilogger.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "scsc_wlan_hm",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"hm_scsc/hip4.c",
+		"hm_scsc/mbulk.c",
+		"hm_scsc/sap_mlme.c",
+		"hm_scsc/sap_ma.c",
+		"hm_scsc/sap_dbg.c",
+		"hm_scsc/sap_test.c",
+		"hm_scsc/dev.c",
+		"hm_scsc/cfg80211_ops.c",
+		"hm_scsc/netif.c",
+		"hm_scsc/rx.c",
+		"hm_scsc/tx.c",
+		"hm_scsc/ba.c",
+		"hm_scsc/mib.c",
+		"hm_scsc/mib_text_convert.c",
+		"hm_scsc/debug.c",
+		"hm_scsc/debug_frame.c",
+		"hm_scsc/procfs.c",
+		"hm_scsc/mgt.c",
+		"hm_scsc/mlme.c",
+		"hm_scsc/udi.c",
+		"hm_scsc/log_clients.c",
+		"hm_scsc/src_sink.c",
+		"hm_scsc/fw_test.c",
+		"hm_scsc/cac.c",
+		"hm_scsc/scsc_wifi_fcq.c",
+		"hm_scsc/ioctl.c",
+		"hm_scsc/traffic_monitor.c",
+		"hm_scsc/reg_info.c",
+		"hm_scsc/scsc_wlan_mmap.c",
+		"hm_scsc/qsfs.c",
+		"hm_scsc/hip.c",
+		"hm_scsc/cm_if.c",
+	],
+	conditional_srcs = {
+		"CONFIG_SCSC_WLAN_HIP4_PROFILING":{
+			True: ["hm_scsc/hip4_sampler.c"],
+		},
+		"CONFIG_SCSC_WLAN_KIC_OPS":{
+			True: ["hm_scsc/kic.c"],
+		},
+		"CONFIG_SCSC_WLAN_GSCAN_ENABLE":{
+			True: ["hm_scsc/nl80211_vendor.c"],
+		},
+		"CONFIG_SCSC_WLAN_ACM_API":{
+			True: ["hm_scsc/acm_api.c"],
+		},
+		"CONFIG_SCSC_WIFI_NAN_ENABLE":{
+			True: [
+				"hm_scsc/nl80211_vendor_nan.c",
+				"hm_scsc/mlme_nan.c",
+			],
+		},
+	},
+	hdrs = [
+		":hm_scsc_wlan.headers",
+	],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/chip-id:chipid.v2",
+		"//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_mx_hm",
+		"//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_platform_mif_hm",
+		"//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_logring_hm",
+		"//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_log_collection_hm",
+		":scsc_wifilogger_hm",
+	],
+	copts = [
+		"-Wframe-larger-than=4096",
+	],
+	out = "scsc_wlan.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "scsc_wlan.test_hm",
+	hdrs = [":hm_scsc_wlan.headers"],
+	srcs = [
+		"hm_scsc/kunit/wifi_exynos_test.h",
+		"hm_scsc/kunit/wifi_exynos_test.c",
+	],
+	out = "wifi_exynos_test.ko",
+	kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		":scsc_wlan_hm",
+		"//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_mx_hm",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+

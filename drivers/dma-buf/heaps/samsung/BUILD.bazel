@@ -1,0 +1,175 @@
+load("//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "dma-buf.heaps.kconfig",
+    srcs = ["Kconfig"],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_headers(
+    name = "dma-buf.heaps.headers",
+    hdrs = glob([
+        "*.h",
+    ]),
+    includes = ["."],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "dma-buf.heaps",
+    hdrs = [":dma-buf.heaps.headers"],
+    srcs = [
+        "heap_dma_buf.c",
+        "samsung_heap.c",
+        "dma-buf-trace.c",
+        "secure_buffer.c",
+        "drm_sg.c",
+        "samsung_page_pool.c",
+        "deferred-free-helper.c",
+        "heap_debug.c",
+        "swap_dmabuf.c",
+    ],
+    conditional_srcs = {
+        "CONFIG_DMABUF_CONTAINER":{
+            True:[
+                "dma-buf-container.c",
+            ],
+        },
+        "CONFIG_DMABUF_HEAPS_SAMSUNG_CMA":{
+            True:[
+                "cma_heap.c",
+            ],
+        },
+        "CONFIG_DMABUF_HEAPS_SAMSUNG_CARVEOUT":{
+            True:[
+                "carveout_heap.c",
+            ],
+        },
+        "CONFIG_DMABUF_HEAPS_GOOLE_GCMA":{
+            True:[
+                "gcma_heap.c",
+                "gcma_heap_sysfs.c",
+            ],
+        },
+        "CONFIG_DMABUF_HEAPS_SAMSUNG_SYSTEM":{
+            True:[
+                "system_heap.c",
+            ],
+        },
+        "CONFIG_DMABUF_HEAPS_SAMSUNG_SECURE_SYSTEM":{
+            True:[
+                "secure_system_heap.c",
+            ],
+        },
+        "CONFIG_DMABUF_HEAPS_SAMSUNG_PREALLOCATED_CHUNK":{
+            True:[
+                "preallocated_chunk_heap.c",
+            ],
+        },
+        "CONFIG_RBIN":{
+            True:[
+                "rbin_heap.c",
+                "rbinregion.c",
+            ],
+        },
+        "CONFIG_DMABUF_HEAPS_CAMERAPOOL":{
+            True:[
+                "camerapool.c",
+            ],
+        },
+    },
+    out = "samsung_dma_heap.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+        "//exynos/soc-series/common/drivers/iommu/samsung:iommu.secure-iova",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "dma-buf.heaps.dev",
+    hdrs = [":dma-buf.heaps.headers"],
+    srcs = [
+        "heap_dma_buf.c",
+        "samsung_heap.c",
+        "dma-buf-trace.c",
+        "secure_buffer.c",
+        "drm_sg.c",
+        "samsung_page_pool.c",
+        "deferred-free-helper.c",
+        "heap_debug.c",
+        "swap_dmabuf.c",
+    ],
+    conditional_srcs = {
+        "CONFIG_DMABUF_CONTAINER":{
+            True:[
+                "dma-buf-container.c",
+            ],
+        },
+        "CONFIG_DMABUF_HEAPS_SAMSUNG_CMA":{
+            True:[
+                "cma_heap.c",
+            ],
+        },
+        "CONFIG_DMABUF_HEAPS_SAMSUNG_CARVEOUT":{
+            True:[
+                "carveout_heap.c",
+            ],
+        },
+        "CONFIG_DMABUF_HEAPS_GOOLE_GCMA":{
+            True:[
+                "gcma_heap.c",
+                "gcma_heap_sysfs.c",
+            ],
+        },
+        "CONFIG_DMABUF_HEAPS_SAMSUNG_SYSTEM":{
+            True:[
+                "system_heap.c",
+            ],
+        },
+        "CONFIG_DMABUF_HEAPS_SAMSUNG_SECURE_SYSTEM":{
+            True:[
+                "secure_system_heap.c",
+            ],
+        },
+        "CONFIG_DMABUF_HEAPS_SAMSUNG_PREALLOCATED_CHUNK":{
+            True:[
+                "preallocated_chunk_heap.c",
+            ],
+        },
+        "CONFIG_DMABUF_HEAPS_CAMERAPOOL":{
+            True:[
+                "camerapool.c",
+            ],
+        },
+    },
+    out = "samsung_dma_heap.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+        "//exynos/soc-series/common/drivers/iommu/samsung:iommu.secure-iova",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)

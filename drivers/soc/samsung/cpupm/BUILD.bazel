@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+	"ddk_headers",
+	"ddk_module",
+)
+
+filegroup(
+	name = "exynos-cpupm.kconfig",
+	srcs = glob([
+		"**/Kconfig"
+	]),
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "exynos-cpupm_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"exynos-cpupm.c",
+	],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/pmu-if:exynos-pmu-if",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/esca:exynos-esca",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/cal-if:cmupmucal",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/acpm:exynos-flexpmu-dbg",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/esca/plugins:exynos-flexpmu-dbg",
+		"//exynos/soc-series/common/drivers/pinctrl/samsung:pinctrl-samsung-ext",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+		"//exynos/soc-series/common/drivers/soc/samsung/cpu-phyid:exynos-cpu-phyid",
+		#"//exynos/soc-series/common/drivers/soc/samsung/exynos/exynos-pm:exynos-pm",
+	],
+	out = "exynos-cpupm.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+bool_flag(
+	name = "enable_cpupm",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "cpupm_enabled",
+	flag_values = {":enable_cpupm": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos-cpupm",
+	actual = select({
+			":cpupm_enabled": ":exynos-cpupm_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)

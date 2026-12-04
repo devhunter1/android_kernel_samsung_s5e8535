@@ -1,0 +1,5 @@
+config AUDIO_EXYNOS_KUNIT_TEST
+	tristate "KUnit test for audio" if !KUNIT_ALL_TESTS
+	depends on KUNIT
+	depends on SND_SOC_SAMSUNG_ABOX
+	default KUNIT_ALL_TESTS

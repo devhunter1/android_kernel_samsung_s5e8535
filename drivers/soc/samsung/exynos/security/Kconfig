@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# Samsung SoC drivers
+#
+
+config EXYNOS_PD_EL3
+	tristate "Exynos PD Save/Restore"
+	default m
+	help
+	Support Exynos Power Domain Save/Restore
+
+config EXYNOS_SEH
+	tristate "Exynos Smart Exception Handler"
+	default m
+	help
+	  Support Exynos Smart Exception Handler
+
+config EXYNOS_SECURE_LOG
+	tristate "Exynos Secure Log"
+	default m
+	help
+	Support Exynos Secure Log
+
+config EXYNOS_TZASC_FAIL_DETECTOR
+	tristate "Exynos TZASC Fail Detector"
+	default m
+	help
+	  Support Exynos TZASC Fail Detector
+
+config EXYNOS_TZASC_ILLEGAL_READ_LOGGING
+	bool "Logging TZASC Read Fail Information"
+	depends on EXYNOS_TZASC_FAIL_DETECTOR
+	default n
+	help
+	  TZASC fail information of illegal reads will be printed
+	  by the Kernel logging system.
+
+config EXYNOS_TZASC_ILLEGAL_ACCESS_PANIC
+	bool "Kernel Panic over TZASC Illegal Access"
+	depends on EXYNOS_TZASC_FAIL_DETECTOR
+	default y
+	help
+	  Kernel panic will occur in case that TZASC illegal
+	  access is detected.
+
+config EXYNOS_SMC_LOGGING
+	tristate "Exynos SMC logging Support"
+	default m
+	help
+	  support exynos SMC logging feature
+
+config EXYNOS_SDM
+	tristate "Exynos Security Dump Manager Support"
+	depends on DEBUG_SNAPSHOT
+	default m
+	help
+	  Exynos Security Dump Manager
+
+config HW_RANDOM_EXYNOS_SWD
+	tristate "EXYNOS SWD HW random number generator support"
+	depends on ARCH_EXYNOS
+	default m
+	help
+	  This driver provides kernel-side support for TRNG hardware
+	  found in secure world by using smc call
+
+	  To compile this driver as a module, choose M here: the
+	  module will be called exynos-rng.
+
+config EXYNOS_CONTENT_PATH_PROTECTION
+        tristate "Exynos Content Path Protection"
+        default m
+        help
+          Enable content path protection of EXYNOS.
+
+
+config EXYNOS_CRYPTOMANAGER
+	tristate "Exynos Samsung CryptoManager"
+	default m
+	help
+	  Support Exynos Samsung CryptoManager

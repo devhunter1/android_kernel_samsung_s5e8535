@@ -1,0 +1,56 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+	"ddk_module",
+)
+
+filegroup(
+	name = "ect_parser.kconfig",
+	srcs = ["Kconfig"],
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+	],
+ )
+
+ddk_module(
+	name = "ect_parser_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"ect_parser.c",
+	],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+	],
+	out = "ect_parser.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+bool_flag(
+	name = "enable_ect_parser",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "ect_parser_enabled",
+	flag_values = {":enable_ect_parser": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "ect_parser",
+	actual = select({
+			":ect_parser_enabled": ":ect_parser_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)

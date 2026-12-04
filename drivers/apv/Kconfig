@@ -1,0 +1,7 @@
+config VIDEO_EXYNOS_APV
+	tristate "Exynos APV Driver"
+	default n
+	select VIDEOBUF2_CORE
+	select VIDEOBUF2_DMA_SG
+	help
+	  APV driver for V4L2.

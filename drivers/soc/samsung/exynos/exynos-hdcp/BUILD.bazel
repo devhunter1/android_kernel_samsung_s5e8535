@@ -1,0 +1,84 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "hdcp2.kconfig",
+    srcs = glob([
+        "**/Kconfig"
+    ]),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_headers(
+    name = "hdcp2.ddk_header",
+    hdrs = glob(["*.h"]),
+    includes = ["."],
+    visibility = [
+       "//exynos/device:__subpackages__",
+       "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "hdcp2_src",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = glob(["*.c"]),
+    hdrs = [":hdcp2.ddk_header"],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+    ],
+    out = "hdcp2.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+bool_flag(
+       name = "enable_hdcp2",
+       build_setting_default = True,
+       visibility = ["//visibility:private"],
+)
+config_setting(
+       name = "hdcp2_enabled",
+       flag_values = {":enable_hdcp2": "1"},
+       visibility = ["//visibility:private"],
+)
+alias(
+       name = "hdcp2",
+       actual = select({
+                       ":hdcp2_enabled": ":hdcp2_src",
+                       "//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+       }),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "hdcp2_exynos.test",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = ["test/hdcp2_exynos_test.c"],
+    hdrs = [":hdcp2.ddk_header"],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+	":hdcp2",
+    ],
+    out = "hdcp2_exynos_test.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)

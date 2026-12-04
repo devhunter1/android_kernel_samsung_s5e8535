@@ -18,6 +18,7 @@
 #include <linux/pinctrl/pinconf.h>
 #include <linux/pinctrl/consumer.h>
 #include <linux/pinctrl/machine.h>
+#include <linux/regmap.h>
 
 #include <linux/gpio/driver.h>
 
@@ -60,25 +61,6 @@ enum pincfg_type {
  */
 #define PIN_CON_FUNC_INPUT		0x0
 #define PIN_CON_FUNC_OUTPUT		0x1
-
-/* Values for the pin PUD register */
-#define EXYNOS_PIN_PUD_PULL_DISABLE	0x0
-#define EXYNOS_PIN_PID_PULL_DOWN	0x1
-#define EXYNOS_PIN_PID_PULL_UP		0x3
-
-/*
- * enum pud_index - Possible index values to access the pud_val array.
- * @PUD_PULL_DISABLE: Index for the value of pud disable
- * @PUD_PULL_DOWN: Index for the value of pull down enable
- * @PUD_PULL_UP: Index for the value of pull up enable
- * @PUD_MAX: Maximum value of the index
- */
-enum pud_index {
-	PUD_PULL_DISABLE,
-	PUD_PULL_DOWN,
-	PUD_PULL_UP,
-	PUD_MAX,
-};
 
 /**
  * enum eint_type - possible external interrupt types.
@@ -141,10 +123,7 @@ struct samsung_pin_bank_type {
  * @eint_type: type of the external interrupt supported by the bank.
  * @eint_mask: bit mask of pins which support EINT function.
  * @eint_offset: SoC-specific EINT register or interrupt offset of bank.
- * @eint_con_offset: ExynosAuto SoC-specific EINT control register offset of bank.
- * @eint_mask_offset: ExynosAuto SoC-specific EINT mask register offset of bank.
- * @eint_pend_offset: ExynosAuto SoC-specific EINT pend register offset of bank.
- * @eint_fltcon_offset: GS101 SoC-specific EINT filter config register offset.
+ * @fltcon_offset: SoC-specific EINT filter control register offset of bank.
  * @name: name to be prefixed for each pin in this pin bank.
  */
 struct samsung_pin_bank_data {
@@ -156,11 +135,11 @@ struct samsung_pin_bank_data {
 	enum eint_type	eint_type;
 	u32		eint_mask;
 	u32		eint_offset;
-	u32		eint_con_offset;
-	u32		eint_mask_offset;
-	u32		eint_pend_offset;
-	u32		eint_fltcon_offset;
+	u32		eint_num;
+	u32		fltcon_offset;
 	const char	*name;
+	unsigned int    sysreg_cmgp_offs;
+	unsigned int    sysreg_cmgp_bit;
 };
 
 /**
@@ -174,12 +153,8 @@ struct samsung_pin_bank_data {
  * @eint_type: type of the external interrupt supported by the bank.
  * @eint_mask: bit mask of pins which support EINT function.
  * @eint_offset: SoC-specific EINT register or interrupt offset of bank.
- * @eint_con_offset: ExynosAuto SoC-specific EINT register or interrupt offset of bank.
- * @eint_mask_offset: ExynosAuto SoC-specific EINT mask register offset of bank.
- * @eint_pend_offset: ExynosAuto SoC-specific EINT pend register offset of bank.
- * @eint_fltcon_offset: GS101 SoC-specific EINT filter config register offset.
+ * @fltcon_offset: SoC-specific EINT filter control register offset of bank.
  * @name: name to be prefixed for each pin in this pin bank.
- * @id: id of the bank, propagated to the pin range.
  * @pin_base: starting pin number of the bank.
  * @soc_priv: per-bank private data for SoC-specific code.
  * @of_node: OF node of the bank.
@@ -201,12 +176,13 @@ struct samsung_pin_bank {
 	enum eint_type	eint_type;
 	u32		eint_mask;
 	u32		eint_offset;
-	u32		eint_con_offset;
-	u32		eint_mask_offset;
-	u32		eint_pend_offset;
-	u32		eint_fltcon_offset;
+	u32		eint_num;
+	u32		fltcon_offset;
+	u32		eint_keep_filter;
+
 	const char	*name;
-	u32		id;
+	unsigned int    sysreg_cmgp_offs;
+	unsigned int    sysreg_cmgp_bit;
 
 	u32		pin_base;
 	void		*soc_priv;
@@ -284,9 +260,8 @@ struct samsung_pin_ctrl {
 
 	int		(*eint_gpio_init)(struct samsung_pinctrl_drv_data *);
 	int		(*eint_wkup_init)(struct samsung_pinctrl_drv_data *);
-	void		(*pud_value_init)(struct samsung_pinctrl_drv_data *drvdata);
-	void		(*suspend)(struct samsung_pin_bank *bank);
-	void		(*resume)(struct samsung_pin_bank *bank);
+	void		(*suspend)(struct samsung_pinctrl_drv_data *);
+	void		(*resume)(struct samsung_pinctrl_drv_data *);
 };
 
 /**
@@ -298,7 +273,6 @@ struct samsung_pin_ctrl {
  *             through samsung_pinctrl_drv_data, not samsung_pin_bank).
  * @dev: device instance representing the controller.
  * @irq: interrpt number used by the controller to notify gpio interrupts.
- * @pclk: optional bus clock if required for accessing registers
  * @ctrl: pin controller instance managed by the driver.
  * @pctl: pin controller descriptor registered with the pinctrl subsystem.
  * @pctl_dev: cookie representing pinctrl device instance.
@@ -306,6 +280,7 @@ struct samsung_pin_ctrl {
  * @nr_groups: number of such pin groups.
  * @pmx_functions: list of pin functions available to the driver.
  * @nr_function: number of such pin functions.
+ * @pin_base: starting system wide pin number.
  * @nr_pins: number of pins supported by the controller.
  * @retention_ctrl: retention control runtime data.
  * @suspend: platform specific suspend callback, executed during pin controller
@@ -318,25 +293,25 @@ struct samsung_pinctrl_drv_data {
 	void __iomem			*virt_base;
 	struct device			*dev;
 	int				irq;
-	struct clk			*pclk;
 
 	struct pinctrl_desc		pctl;
 	struct pinctrl_dev		*pctl_dev;
 
-	const struct samsung_pin_group	*pin_groups;
+	struct samsung_pin_group	*pin_groups;
 	unsigned int			nr_groups;
 	const struct samsung_pmx_func	*pmx_functions;
 	unsigned int			nr_functions;
 
 	struct samsung_pin_bank		*pin_banks;
 	unsigned int			nr_banks;
+	unsigned int			pin_base;
 	unsigned int			nr_pins;
-	unsigned int			pud_val[PUD_MAX];
 
 	struct samsung_retention_ctrl	*retention_ctrl;
+	struct regmap			*sysreg_cmgp;
 
-	void (*suspend)(struct samsung_pin_bank *bank);
-	void (*resume)(struct samsung_pin_bank *bank);
+	void (*suspend)(struct samsung_pinctrl_drv_data *);
+	void (*resume)(struct samsung_pinctrl_drv_data *);
 };
 
 /**
@@ -355,12 +330,16 @@ struct samsung_pinctrl_of_match_data {
  * @pins: the pins included in this group.
  * @num_pins: number of pins included in this group.
  * @func: the function number to be programmed when selected.
+ * @state: current pin group state.
+ * @state_num: state number in pin group.
  */
 struct samsung_pin_group {
 	const char		*name;
 	const unsigned int	*pins;
 	u8			num_pins;
 	u8			func;
+	unsigned int		state[PINCFG_TYPE_NUM];
+	unsigned int		state_num;
 };
 
 /**
@@ -377,22 +356,18 @@ struct samsung_pmx_func {
 };
 
 /* list of all exported SoC specific data */
-extern const struct samsung_pinctrl_of_match_data exynos3250_of_data;
-extern const struct samsung_pinctrl_of_match_data exynos4210_of_data;
-extern const struct samsung_pinctrl_of_match_data exynos4x12_of_data;
-extern const struct samsung_pinctrl_of_match_data exynos5250_of_data;
-extern const struct samsung_pinctrl_of_match_data exynos5260_of_data;
-extern const struct samsung_pinctrl_of_match_data exynos5410_of_data;
-extern const struct samsung_pinctrl_of_match_data exynos5420_of_data;
-extern const struct samsung_pinctrl_of_match_data exynos5433_of_data;
-extern const struct samsung_pinctrl_of_match_data exynos7_of_data;
-extern const struct samsung_pinctrl_of_match_data exynos7885_of_data;
-extern const struct samsung_pinctrl_of_match_data exynos850_of_data;
-extern const struct samsung_pinctrl_of_match_data exynosautov9_of_data;
-extern const struct samsung_pinctrl_of_match_data exynosautov920_of_data;
-extern const struct samsung_pinctrl_of_match_data fsd_of_data;
-extern const struct samsung_pinctrl_of_match_data gs101_of_data;
-extern const struct samsung_pinctrl_of_match_data s3c64xx_of_data;
-extern const struct samsung_pinctrl_of_match_data s5pv210_of_data;
+extern const struct samsung_pinctrl_of_match_data s5e9945_of_data;
+extern const struct samsung_pinctrl_of_match_data s5e9955_of_data;
+extern const struct samsung_pinctrl_of_match_data s5e8855_of_data;
+extern const struct samsung_pinctrl_of_match_data s5e9965_of_data;
+extern const struct samsung_pinctrl_of_match_data s5e8865_of_data;
+extern const struct samsung_pinctrl_of_match_data s5e8535_of_data;
+extern const struct samsung_pinctrl_of_match_data s5e8365_of_data;
+
+/* APIs from common kernel */
+const char *pin_get_name(struct pinctrl_dev *pctldev, const unsigned int pin);
+int pinctrl_force_sleep(struct pinctrl_dev *pctrldev);
+int pinctrl_force_default(struct pinctrl_dev *pctldev);
+struct pinctrl_state *pinctrl_lookup_state(struct pinctrl *p, const char *name);
 
 #endif /* __PINCTRL_SAMSUNG_H */

@@ -1,0 +1,151 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "slsi-bt.kconfig",
+    srcs = glob([
+        "Kconfig"
+    ]),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_headers(
+    name = "slsi_bt.headers",
+    hdrs = glob([
+        "*.h",
+    ]),
+    includes = [
+        ".",
+    ],
+
+    visibility = [
+       "//exynos/device:__subpackages__",
+       "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "scsc_bt",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+        "slsi_bt_io.c",
+        "slsi_bt_err.c",
+        "slsi_bt_controller.c",
+        "hci_pkt.c",
+        "hci_trans.c",
+        "slsi_bt_property.c",
+        "slsi_bt_log.c",
+    ],
+    conditional_srcs = {
+        "CONFIG_SLSI_BT_H4":{
+            True:[ "hci_h4.c" ],
+        },
+        "CONFIG_SLSI_BT_BCSP":{
+            True:[ "hci_bcsp.c" ],
+        },
+        "CONFIG_SLSI_BT_USE_HCI_INTERFACE":{
+            True:[ "hci_slsi.c" ],
+        },
+        "CONFIG_SLSI_BT_LR_WPAN":{
+            True:[ "hci_lr_wpan.c" ],
+        },
+        "CONFIG_SCSC_QOS":{
+            True:[ "slsi_bt_qos.c" ],
+        },
+        "CONFIG_SLSI_BT_FASTPATH":{
+            True:[ "slsi_bt_fastpath.c" ],
+        },
+    },
+    hdrs = [
+        ":slsi_bt.headers",
+    ],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/chip-id:chipid.v2",
+        "//exynos/soc-series/common/drivers/soc/samsung/cpupm:exynos-cpupm",
+        "//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_log_collection",
+        "//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_logring",
+        "//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_mx",
+    ],
+    out = "scsc_bt.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "bt.test",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    hdrs = glob(["kunit/*.h"]) + [
+        ":slsi_bt.headers",
+        "//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_mx.headers",
+    ],
+    textual_hdrs = [
+        "slsi_bt_io.c",
+        "slsi_bt_err.c",
+        "slsi_bt_controller.c",
+        "hci_pkt.c",
+        "hci_trans.c",
+        "slsi_bt_property.c",
+        "slsi_bt_log.c",
+        "hci_h4.c",
+        "hci_bcsp.c",
+        "hci_slsi.c",
+        "hci_lr_wpan.c",
+        "slsi_bt_qos.c",
+        "slsi_bt_fastpath.c",
+    ],
+    srcs = [
+        "kunit/sample.c",
+        "kunit/fake.c",
+        "kunit/mock_scsc_service.c",
+        "kunit/slsi_bt_controller_unittest.c",
+        "kunit/slsi_bt_io_unittest.c",
+        "kunit/slsi_bt_qos_unittest.c",
+        "kunit/hci_trans_unittest.c",
+        "kunit/hci_pkt_unittest.c",
+        "kunit/slsi_bt_log_unittest.c",
+        "kunit/slsi_bt_err_unittest.c",
+        "kunit/slsi_bt_property_unittest.c",
+    ],
+    conditional_srcs = {
+        "CONFIG_SLSI_BT_H4":{
+            True:[ "kunit/hci_h4_unittest.c" ],
+        },
+        "CONFIG_SLSI_BT_BCSP":{
+            True:[ "kunit/hci_bcsp_unittest.c" ],
+        },
+        "CONFIG_SLSI_BT_USE_HCI_INTERFACE":{
+            True:[ "kunit/hci_slsi_unittest.c" ],
+        },
+        "CONFIG_SLSI_BT_LR_WPAN":{
+            True:[ "kunit/hci_lr_wpan_unittest.c" ],
+        },
+        "CONFIG_SCSC_QOS":{
+            True:[ "kunit/slsi_bt_qos_unittest.c" ],
+        },
+        "CONFIG_SLSI_BT_FASTPATH":{
+            True:[ "kunit/slsi_bt_fastpath_unittest.c" ],
+        },
+    },
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/chip-id:chipid.v2",
+        "//exynos/soc-series/common/drivers/soc/samsung/cpupm:exynos-cpupm",
+        "//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_mx",
+        ":scsc_bt",
+    ],
+    out = "bt_exynos_test.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)

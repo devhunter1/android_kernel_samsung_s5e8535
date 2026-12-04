@@ -1,0 +1,7 @@
+config EXYNOS_CPU_PHYID
+	tristate "Exynos CPU PHY ID driver"
+	depends on ARCH_EXYNOS && EXYNOS_CPUPM
+	default n
+	help
+	  Support Exynos CPU PHY ID for EXYNOS SoC.
+

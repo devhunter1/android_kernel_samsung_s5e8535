@@ -1,0 +1,63 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+	"ddk_headers",
+	"ddk_module",
+)
+
+filegroup(
+	name = "exynos-ufcc.kconfig",
+	srcs = glob([
+		"**/Kconfig"
+	]),
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "exynos-ufcc_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"exynos-ufcc.c",
+	],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/cpupm:exynos-cpupm",
+		"//exynos/soc-series/common/kernel/sched/ems:ems",
+		"//exynos/soc-series/common/drivers/cpufreq:freq-qos-tracer",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+	],
+	out = "exynos-ufcc.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+bool_flag(
+	name = "enable_exynos-ufcc",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "exynos-ufcc_enabled",
+	flag_values = {":enable_exynos-ufcc": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos-ufcc",
+	actual = select({
+			":exynos-ufcc_enabled": ":exynos-ufcc_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)

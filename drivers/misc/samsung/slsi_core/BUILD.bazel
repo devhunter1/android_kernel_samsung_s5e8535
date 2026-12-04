@@ -1,0 +1,745 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+load("@bazel_skylib//lib:selects.bzl", "selects")
+
+config_setting(
+	name = "ERD9955_BOARD",
+	flag_values = {
+		"//exynos/soc-series/common:exynos_kernel_build" : "//exynos/device/erd/erd9955:erd9955",
+	}
+)
+
+config_setting(
+	name = "ERD9965_BOARD",
+	flag_values = {
+		"//exynos/soc-series/common:exynos_kernel_build" : "//exynos/device/erd/erd9965:erd9965",
+	}
+)
+
+config_setting(
+	name = "ERD9965_16K_BOARD",
+	flag_values = {
+		"//exynos/soc-series/common:exynos_kernel_build" : "//exynos/device/erd/erd9965:erd9965_16k",
+	}
+)
+
+config_setting(
+	name = "ERD8865_BOARD",
+	flag_values = {
+		"//exynos/soc-series/common:exynos_kernel_build" : "//exynos/device/erd/erd8865:erd8865",
+	}
+)
+
+config_setting(
+	name = "ERD8865_16K_BOARD",
+	flag_values = {
+		"//exynos/soc-series/common:exynos_kernel_build" : "//exynos/device/erd/erd8865:erd8865_16k",
+	}
+)
+
+selects.config_setting_group(
+	name = "PCIE_SCSC_ENABLED",
+	match_any = [
+		":ERD9955_BOARD",
+		":ERD9965_BOARD",
+		":ERD9965_16K_BOARD",
+	],
+)
+
+selects.config_setting_group(
+	name = "SCSC_ENABLED",
+	match_any = [
+		":ERD8865_BOARD",
+        ":ERD8865_16K_BOARD",
+	],
+)
+
+filegroup(
+    name = "scsc-core.kconfig",
+    srcs = [
+#"Kconfig",
+	    "scsc/Kconfig",
+	    "pcie_scsc/Kconfig"],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+filegroup(
+    name = "hm-scsc-core.kconfig",
+    srcs = ["hm_scsc/Kconfig"],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_headers(
+    name = "hm_scsc_mx.headers",
+    hdrs = glob(["hm_scsc/*.h"]),
+    includes = ["."],
+
+    visibility = [
+       "//exynos/device:__subpackages__",
+       "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_headers(
+    name = "scsc_mx.headers",
+    hdrs = select({
+	    ":PCIE_SCSC_ENABLED": glob([
+		    "pcie_scsc/*.h",
+		    "pcie_scsc/scsc_mif_abs/*.h",
+		    "pcie_scsc/platform_mif/pcie/*.h",
+		    "pcie_scsc/common/*.h",
+		    "pcie_scsc/logs/*.h",
+		    "pcie_scsc/pcie/*.h",
+		    "pcie_scsc/pcie/s6165/*.h",
+	    ]),
+	    ":SCSC_ENABLED": glob([
+		    "scsc/*.h",
+		    "scsc/scsc_mif_abs/*.h",
+		    "scsc/platform_mif/modap/*.h",
+		    "scsc/common/*.h",
+		    "scsc/logs/*.h",
+		    "scsc/modap/*.h",
+		    "scsc/modap/s5e8865/*.h",
+		    "scsc/modap/common/*.h",
+	    ]),
+    }),
+    includes = ["."],
+
+    visibility = [
+       "//exynos/device:__subpackages__",
+       "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "scsc_log_collection",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+         "pcie_scsc/logs/scsc_log_collector.c",
+         "pcie_scsc/logs/scsc_log_collector_proc.c",
+         "pcie_scsc/logs/scsc_log_collector_mmap.c",
+    ],
+    hdrs = [":scsc_mx.headers"],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+    ],
+    out = "scsc_log_collection.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "scsc_log_collection_modap",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+        "scsc/logs/scsc_log_collector.c",
+        "scsc/logs/scsc_log_collector_proc.c",
+        "scsc/logs/scsc_log_collector_mmap.c",
+    ],
+    hdrs = [":scsc_mx.headers"],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+    ],
+    out = "scsc_log_collection.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "scsc_logring",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+         "pcie_scsc/logs/scsc_logring_main.c",
+         "pcie_scsc/logs/scsc_logring_ring.c",
+         "pcie_scsc/logs/scsc_logring_debugfs.c",
+    ],
+    hdrs = [":scsc_mx.headers"],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        ":scsc_log_collection",
+    ],
+    out = "scsc_logring.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "scsc_logring_modap",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+        "scsc/logs/scsc_logring_main.c",
+        "scsc/logs/scsc_logring_ring.c",
+	"scsc/logs/scsc_logring_debugfs.c",
+    ],
+    hdrs = [":scsc_mx.headers"],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+        ":scsc_log_collection_modap",
+    ],
+    out = "scsc_logring.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "scsc_platform_mif",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+         "pcie_scsc/platform_mif_module.c",
+         "pcie_scsc/platform_mif_s6165.c",
+         "pcie_scsc/pcie_s6165.c",
+         "pcie_scsc/pcie_proc.c",
+    ],
+    hdrs = [":scsc_mx.headers"],
+    deps = [
+	"//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/chip-id:chipid.v2",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/pm_qos:exynos-pm-qos",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/cal-if:cmupmucal",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+        "//exynos/soc-series/common/drivers/pci/controller/dwc:pcie_rc",
+        "//exynos/soc-series/common/drivers/cpufreq:freq-qos-tracer",
+        "//exynos/soc-series/common/drivers/iommu/samsung:iommu.hsi",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/esca:exynos-esca",
+        ":scsc_logring",
+    ],
+    out = "scsc_platform_mif.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "scsc_platform_mif_modap",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+        "scsc/platform_mif_module.c",
+    ],
+    conditional_srcs = {
+        "CONFIG_WLBT_REFACTORY":{
+            True:[
+                "scsc/modap/platform_mif_memlog_api.c",
+                "scsc/modap/platform_mif_regmap_api.c",
+                "scsc/modap/platform_mif_memory_api.c",
+                "scsc/modap/platform_mif.c",
+                "scsc/modap/platform_mif_irq_api.c",
+                "scsc/modap/platform_mif_pm_api.c",
+                "scsc/modap/platform_mif_intr_handler.c",
+                "scsc/modap/s5e8865/platform_mif_legacy.c",
+           ],
+        },
+        "CONFIG_WLBT_DCXO_TUNE":{
+            True:[
+                "scsc/modap/platform_mif_dcxo_tune.c",
+            ],
+        },
+        "CONFIG_WLBT_PROPERTY_READ":{
+            True:[
+                "scsc/common/platform_mif_property_api.c",
+	    ],
+        },
+        "CONFIG_WLBT_AUTOGEN_PMUCAL":{
+            True:[
+		"scsc/modap/pmu_cal.c",
+		"scsc/modap/s5e8865/pmu_cal_data.c",
+            ],
+	},
+        "CONFIG_WLBT_ITMON_NOTIFIER":{
+            True:[
+                "scsc/modap/s5e8865/platform_mif_itmon_api.c",
+            ],
+        },
+        "CONFIG_SCSC_QOS":{
+            True:[
+                "scsc/modap/s5e8865/platform_mif_qos_api.c"
+            ],
+        },
+    },
+    hdrs = [":scsc_mx.headers"],
+    deps = [
+	"//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/chip-id:chipid.v2",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/pm_qos:exynos-pm-qos",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/cal-if:cmupmucal",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+        "//exynos/soc-series/common/drivers/cpufreq:freq-qos-tracer",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/exynos-el2:exynos-s2mpu",
+        ":scsc_logring_modap",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:exynos-itmon",
+    ],
+    out = "scsc_platform_mif.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "scsc_mx",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+        "pcie_scsc/mxlog_transport.c",
+        "pcie_scsc/fw_panic_record.c",
+        "pcie_scsc/panicmon.c",
+        "pcie_scsc/suspendmon.c",
+        "pcie_scsc/mxlog.c",
+        "pcie_scsc/mxproc.c",
+        "pcie_scsc/scsc_service.c",
+        "pcie_scsc/scsc_mx_module.c",
+        "pcie_scsc/scsc_mx_impl.c",
+        "pcie_scsc/miframman.c",
+        "pcie_scsc/mifmboxman.c",
+        "pcie_scsc/mifproc.c",
+        "pcie_scsc/mifintrbit.c",
+        "pcie_scsc/fwimage.c",
+        "pcie_scsc/cpacket_buffer.c",
+        "pcie_scsc/mifstream.c",
+        "pcie_scsc/mxmgmt_transport.c",
+        "pcie_scsc/gdb_transport.c",
+        "pcie_scsc/scsc_lerna.c",
+        "pcie_scsc/mxsyserr.c",
+        "pcie_scsc/mxfwconfig.c",
+        "pcie_scsc/mx140_file.c",
+        "pcie_scsc/wlbt_ramsd.c",
+	"pcie_scsc/wlbtd_kernellog.c",
+    ],
+    conditional_srcs = {
+        "CONFIG_SCSC_WLBTD":{
+            True: [
+                    "pcie_scsc/scsc_wlbtd.c",
+            ],
+	},
+	"CONFIG_SCSC_QOS":{
+            True: [
+                     "pcie_scsc/mifqos.c",
+            ],
+	},
+        "CONFIG_SCSC_LAST_PANIC_IN_DRAM":{
+            True: [
+                "pcie_scsc/scsc_log_in_dram.c",
+            ],
+	},
+        "CONFIG_SCSC_INDEPENDENT_SUBSYSTEM":{
+            True: [
+                "pcie_scsc/mxman_split.c",
+                "pcie_scsc/mxman_res.c",
+                "pcie_scsc/mxman_if.c",
+                "pcie_scsc/whdr.c",
+                "pcie_scsc/fhdr.c",
+                "pcie_scsc/bhdr.c",
+                "pcie_scsc/mifpmuman.c",
+                "pcie_scsc/fw_obj_index.c",
+            ],
+        },
+	"CONFIG_SCSC_MXLOGGER":{
+            True: [
+                "pcie_scsc/mxlogger_split.c",
+            ],
+	},
+        "CONFIG_WLBT_MX_CMD":{
+            True: [
+                 "pcie_scsc/mx_cmd.c",
+            ],
+	},
+    },
+    hdrs = [":scsc_mx.headers"],
+    deps = [
+	"//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/chip-id:chipid.v2",
+        "//exynos/soc-series/common/drivers/iommu/samsung:iommu.hsi",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+        ":scsc_platform_mif",
+        ":scsc_log_collection",
+        ":scsc_logring",
+    ],
+    out = "scsc_mx.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "scsc_mx_modap",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+	    "scsc/mxlog_transport.c",
+	    "scsc/fw_panic_record.c",
+	    "scsc/panicmon.c",
+	    "scsc/suspendmon.c",
+	    "scsc/mxlog.c",
+	    "scsc/mxproc.c",
+	    "scsc/scsc_service.c",
+	    "scsc/scsc_mx_module.c",
+	    "scsc/scsc_mx_impl.c",
+	    "scsc/miframman.c",
+	    "scsc/mifmboxman.c",
+	    "scsc/mifproc.c",
+	    "scsc/mifintrbit.c",
+	    "scsc/fwimage.c",
+	    "scsc/cpacket_buffer.c",
+	    "scsc/mifstream.c",
+	    "scsc/mxmgmt_transport.c",
+	    "scsc/gdb_transport.c",
+	    "scsc/scsc_lerna.c",
+	    "scsc/mxsyserr.c",
+	    "scsc/mxfwconfig.c",
+	    "scsc/mx140_file.c",
+	    "scsc/wlbt_ramsd.c",
+	    "scsc/wlbtd_kernellog.c",
+    ],
+    conditional_srcs = {
+	    "CONFIG_SCSC_WLBTD":{
+		    True: [
+			    "scsc/scsc_wlbtd.c",
+		    ],
+	    },
+	    "CONFIG_SCSC_QOS":{
+		    True: [
+			"scsc/mifqos.c",
+		    ],
+	    },
+	    "CONFIG_SCSC_LAST_PANIC_IN_DRAM":{
+		    True: [
+			    "scsc/scsc_log_in_dram.c",
+		    ],
+	    },
+	    "CONFIG_SCSC_INDEPENDENT_SUBSYSTEM":{
+		    True: [
+			    "scsc/mxman_split.c",
+			    "scsc/mxman_res.c",
+			    "scsc/mxman_if.c",
+			    "scsc/whdr.c",
+			    "scsc/fhdr.c",
+			    "scsc/bhdr.c",
+			    "scsc/mifpmuman.c",
+			    "scsc/fw_obj_index.c",
+		    ],
+	    },
+	    "CONFIG_SCSC_MXLOGGER":{
+		    True: [
+			    "scsc/mxlogger_split.c",
+		    ],
+	    },
+	    "CONFIG_WLBT_MX_CMD":{
+		    True: [
+			    "scsc/mx_cmd.c",
+		    ],
+	    },
+    },
+    hdrs = [":scsc_mx.headers"],
+    deps = [
+	"//exynos/soc-series/common:exynos_soc_ddk_header",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/chip-id:chipid.v2",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+        ":scsc_platform_mif_modap",
+        ":scsc_log_collection_modap",
+        ":scsc_logring_modap",
+    ],
+    out = "scsc_mx.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "mx_client_test",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+	    "pcie_scsc/client_test.c",
+    ],
+    hdrs = [":scsc_mx.headers"],
+    deps = [
+	"//exynos/soc-series/common:exynos_soc_ddk_header",
+	":scsc_mx",
+        ":scsc_logring",
+    ],
+    out = "mx_client_test.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "mx_client_test_modap",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+	    "scsc/client_test.c",
+    ],
+    hdrs = [":scsc_mx.headers"],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        ":scsc_mx_modap",
+        ":scsc_logring_modap",
+    ],
+    out = "mx_client_test.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "scsc_mmap",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+	    "pcie_scsc/mx_mmap.c",
+    ],
+    hdrs = [":scsc_mx.headers"],
+    deps = [
+	"//exynos/soc-series/common:exynos_soc_ddk_header",
+	":scsc_mx",
+        ":scsc_platform_mif",
+        ":scsc_logring",
+    ],
+    out = "scsc_mmap.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "scsc_mmap_modap",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+	    "scsc/mx_mmap.c",
+    ],
+    hdrs = [":scsc_mx.headers"],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        ":scsc_mx_modap",
+        ":scsc_platform_mif_modap",
+        ":scsc_logring_modap",
+    ],
+    out = "scsc_mmap.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "scsc_boot_service",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+	"pcie_scsc/boot_service.c",
+    ],
+    hdrs = [":scsc_mx.headers"],
+    deps = [
+	"//exynos/soc-series/common:exynos_soc_ddk_header",
+	":scsc_mx",
+        ":scsc_logring",
+    ],
+    out = "scsc_boot_service.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "scsc_log_collection_hm",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+         "hm_scsc/scsc_log_collector.c",
+         "hm_scsc/scsc_log_collector_proc.c",
+         "hm_scsc/scsc_log_collector_mmap.c",
+    ],
+    hdrs = [":hm_scsc_mx.headers"],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+    ],
+    out = "scsc_log_collection.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "scsc_logring_hm",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+         "hm_scsc/scsc_logring_main.c",
+         "hm_scsc/scsc_logring_ring.c",
+         "hm_scsc/scsc_logring_debugfs.c",
+    ],
+    hdrs = [":hm_scsc_mx.headers"],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        ":scsc_log_collection_hm",
+    ],
+    out = "scsc_logring.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "scsc_platform_mif_hm",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+	"hm_scsc/platform_mif_module.c",
+	"hm_scsc/platform_mif_8365.c",
+    ],
+    hdrs = [":hm_scsc_mx.headers"],
+    deps = [
+	"//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/chip-id:chipid.v2",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/pm_qos:exynos-pm-qos",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/cal-if:cmupmucal",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+        "//exynos/soc-series/common/drivers/cpufreq:freq-qos-tracer",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/pmu-if:exynos-pmu-if",
+	":scsc_logring_hm",
+    ],
+    out = "scsc_platform_mif.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "scsc_mx_hm",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+        "hm_scsc/mxlog_transport.c",
+        "hm_scsc/fw_panic_record.c",
+        "hm_scsc/panicmon.c",
+        "hm_scsc/suspendmon.c",
+        "hm_scsc/mxlog.c",
+        "hm_scsc/mxproc.c",
+        "hm_scsc/scsc_service.c",
+        "hm_scsc/scsc_mx_module.c",
+        "hm_scsc/scsc_mx_impl.c",
+	"hm_scsc/mxman.c",
+	"hm_scsc/miframman.c",
+        "hm_scsc/mifmboxman.c",
+        "hm_scsc/mifproc.c",
+        "hm_scsc/mifintrbit.c",
+	"hm_scsc/fwhdr.c",
+        "hm_scsc/fwimage.c",
+        "hm_scsc/cpacket_buffer.c",
+        "hm_scsc/mifstream.c",
+        "hm_scsc/mxmgmt_transport.c",
+        "hm_scsc/gdb_transport.c",
+        "hm_scsc/scsc_lerna.c",
+        "hm_scsc/mxsyserr.c",
+	"hm_scsc/fw_platform_name.c",
+        "hm_scsc/mxfwconfig.c",
+        "hm_scsc/mx140_file.c",
+    ],
+    conditional_srcs = {
+        "CONFIG_SCSC_MXLOGGER":{
+            True: [
+                    "hm_scsc/mxlogger.c",
+            ],
+	},
+	"CONFIG_SCSC_SMAPPER":{
+            True: [
+                     "hm_scsc/mifsmapper.c",
+            ],
+	},
+    "CONFIG_SCSC_WLBTD":{
+            True: [
+                "hm_scsc/scsc_wlbtd.c",
+            ],
+	},
+	"CONFIG_SCSC_QOS":{
+            True: [
+                "hm_scsc/mifqos.c",
+            ],
+	},
+	"CONFIG_SCSC_LAST_PANIC_IN_DRAM":{
+            True: [
+                "hm_scsc/scsc_log_in_dram.c",
+            ],
+	},
+	"CONFIG_EXYNOS_SYSTEM_EVENT":{
+            True: [
+                "hm_scsc/mxman_sysevent.c",
+            ],
+	},
+    },
+    hdrs = [":hm_scsc_mx.headers"],
+    deps = [
+	"//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/chip-id:chipid.v2",
+#        "//exynos/soc-series/common/drivers/iommu/samsung:iommu.hsi",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+        ":scsc_platform_mif_hm",
+        ":scsc_log_collection_hm",
+        ":scsc_logring_hm",
+    ],
+    out = "scsc_mx.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "mx_client_test_hm",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+	    "hm_scsc/client_test.c",
+    ],
+    hdrs = [":hm_scsc_mx.headers"],
+    deps = [
+	"//exynos/soc-series/common:exynos_soc_ddk_header",
+	":scsc_mx_hm",
+	":scsc_logring_hm",
+    ],
+    out = "mx_client_test.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "scsc_mmap_hm",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+	    "hm_scsc/mx_mmap.c",
+    ],
+    hdrs = [":hm_scsc_mx.headers"],
+    deps = [
+	"//exynos/soc-series/common:exynos_soc_ddk_header",
+	":scsc_mx_hm",
+	":scsc_platform_mif_hm",
+	":scsc_logring_hm",
+    ],
+    out = "scsc_mmap.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)

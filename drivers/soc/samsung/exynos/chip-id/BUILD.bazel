@@ -1,0 +1,30 @@
+load("//build/kernel/kleaf:kernel.bzl",
+    "ddk_module",
+)
+
+filegroup(
+    name = "chipid.v2.kconfig",
+    srcs = ["Kconfig"],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "chipid.v2",
+    srcs = [
+        "exynos-chipid_v2.c",
+    ],
+    out = "exynos-chipid_v2.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+

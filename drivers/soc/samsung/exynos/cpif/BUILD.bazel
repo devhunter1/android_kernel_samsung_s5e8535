@@ -1,0 +1,483 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+	"ddk_headers",
+	"ddk_module",
+	"kernel_module_group",
+)
+
+filegroup(
+	name = "cpif.kconfig",
+	srcs = ["Kconfig"],
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+	],
+)
+
+ddk_headers(
+	name = "cpif.ddk_header",
+    hdrs = glob([
+        "*.h",
+        "include/*.h",
+    ]),
+    includes = ["."],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "cpif",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	hdrs = [":cpif.ddk_header"],
+	srcs = [
+		"modem_main.c",
+		"modem_variation.c",
+		"modem_io_device.c",
+		"net_io_device.c",
+		"io_device.c",
+		"bootdump_io_device.c",
+		"modem_utils.c",
+		"link_device.c",
+		"link_device_memory_flow_control.c",
+		"link_device_memory_debug.c",
+		"modem_notifier.c",
+		"link_device_memory_snapshot.c",
+		"link_device_memory_legacy.c"
+	],
+	conditional_srcs={
+		"CONFIG_LINK_DEVICE_WITH_SBD_ARCH":{
+			True:[
+			"link_device_memory_sbd.c",
+			],
+		},
+		"CONFIG_EXYNOS_CPIF_IOMMU":{
+			True:[
+			"cpif_netrx_mng.c",
+			"cpif_vmapper.c"
+			],
+		},
+		"CONFIG_EXYNOS_CPIF_IOMMU_V9":{
+			True:[
+			"cpif_netrx_mng.c",
+			"cpif_vmapper.c"
+			],
+		},
+		"CONFIG_LINK_DEVICE_PCIE":{
+			True:[
+			"s51xx_pcie.c"
+			],
+		},
+		"CONFIG_LINK_DEVICE_PCIE_IOMMU":{
+			True:[
+			"link_device_pcie_iommu.c",
+			],
+		},
+		"CONFIG_SEC_MODEM_S5000AP":{
+			True:[
+			"modem_ctrl_s5000ap.c",
+			"modem_ctrl.c"
+			],
+		},
+		"CONFIG_SEC_MODEM_S5400":{
+			True:[
+			"modem_ctrl_s5100.c",
+			"modem_ctrl.c"
+			],
+		},
+		"CONFIG_SEC_MODEM_S5410":{
+			True:[
+			"modem_ctrl_s5100.c",
+			"modem_ctrl.c"
+			],
+		},
+		"CONFIG_CP_PKTPROC":{
+			True:[
+			"cpif_netrx_mng.c",
+			"cpif_vmapper.c",
+			"link_rx_pktproc.c",
+			"link_rx_pktproc_perftest.c"
+			],
+		},
+		"CONFIG_CP_PKTPROC_DL_PDSC":{
+			True:[
+			"cpif_pdsc_mng.c"
+			],
+		},
+		"CONFIG_CP_PKTPROC_UL":{
+			True:[
+			"link_tx_pktproc.c"
+			],
+		},
+		"CONFIG_CP_BTL":{
+			True:[
+			"cp_btl.c"
+			],
+		},
+		"CONFIG_CPIF_TP_MONITOR":{
+			True:[
+			"cpif_tp_monitor.c"
+			],
+		},
+		"CONFIG_MODEM_IF_LEGACY_QOS":{
+			True:[
+			"cpif_qos_info.c"
+			],
+		},
+	},
+	out = "cpif.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/esca:exynos-esca",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/acpm:exynos-acpm",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/pmu-if:exynos-pmu-if",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/cal-if:cmupmucal",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/ect_parser:ect_parser",
+		"//exynos/soc-series/common/drivers/bts:exynos-bts",
+		"//exynos/soc-series/common/drivers/soc/samsung/bcmdbg:exynos-bcm",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/exynos-pm:exynos-pm",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/pm_qos:exynos-pm-qos",
+		"//exynos/soc-series/common/drivers/cpufreq:freq-qos-tracer",
+		"//exynos/soc-series/common/drivers/cpufreq:exynos-dsufreq",
+		"//exynos/soc-series/common/drivers/iommu/samsung:iommu.cpif.v9",
+                "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:exynos-itmon",
+                "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+		"//exynos/soc-series/common/sound/soc/samsung/exynos/abox:abox",
+		"//exynos/soc-series/common/drivers/iommu/samsung:iommu.hsi",
+		"//exynos/soc-series/common/drivers/pci/controller/dwc:pcie_rc",
+		"//exynos/soc-series/common/drivers/regulator:sub_pmic_regulator",
+		"//exynos/soc-series/common/drivers/regulator:extra_pmic_regulator",
+		"//exynos/soc-series/common/drivers/regulator:main_pmic_regulator",
+		"//exynos/soc-series/common/drivers/regulator:rf_pmic_regulator",
+		"//exynos/soc-series/common/kernel/sched/ems:ems",
+		":mcu_ipc",
+		":shm_ipc",
+		":cpif_cma_mem",
+		":cpif_page",
+		":direct_dm",
+		":hook",
+		":cpif_dinet",
+		":cpif_memlogger",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "mcu_ipc",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	hdrs = [":cpif.ddk_header"],
+	srcs = [
+		"mcu_ipc.c",
+	],
+	out = "mcu_ipc.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+                "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+		":cpif_memlogger",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "shm_ipc",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	hdrs = [":cpif.ddk_header"],
+	srcs = [
+		"shm_ipc.c",
+	],
+	out = "shm_ipc.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+		":cpif_memlogger",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "cpif_cma_mem_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	hdrs = [":cpif.ddk_header"],
+	srcs = [
+		"cpif_cma_mem.c",
+	],
+	out = "cpif_cma_mem.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+                "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+		":cpif_memlogger",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+bool_flag(
+	name = "enable_cpif_cma_mem",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "cpif_cma_mem_enabled",
+	flag_values = {":enable_cpif_cma_mem": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "cpif_cma_mem",
+	actual = select({
+			":cpif_cma_mem_enabled": ":cpif_cma_mem_src",
+			"//conditions:default" : "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+	"//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+	name = "boot_device_spi",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	hdrs = [":cpif.ddk_header"],
+	srcs = [
+		"boot_device_spi.c",
+	],
+	out = "boot_device_spi.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "cpif_memlogger",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	hdrs = [":cpif.ddk_header"],
+	srcs = [
+		"cpif_memlogger.c",
+	],
+	out = "cpif_memlogger.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "cpif_page_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	hdrs = [":cpif.ddk_header"],
+	srcs = [
+		"cpif_page.c",
+	],
+	out = "cpif_page.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+		":cpif_memlogger",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+bool_flag(
+        name = "enable_cpif_page",
+        build_setting_default = True,
+        visibility = ["//visibility:private"],
+)
+
+config_setting(
+        name = "cpif_page_enabled",
+        flag_values = {":enable_cpif_page": "1"},
+        visibility = ["//visibility:private"],
+)
+
+alias(
+        name = "cpif_page",
+        actual = select({
+                        ":cpif_page_enabled": ":cpif_page_src",
+                        "//conditions:default" : "//exynos/soc-series/common:exynos_soc_ddk_header",
+        }),
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+	name = "direct_dm_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	hdrs = [":cpif.ddk_header"],
+	srcs = [
+		"direct_dm.c",
+	],
+	out = "direct_dm.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/usb/gadget/function:usb_f_dm",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/cpif:mcu_ipc",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/cpif:shm_ipc",
+                "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+		":cpif_memlogger",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+bool_flag(
+	name = "enable_direct_dm",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "direct_dm_enabled",
+	flag_values = {":enable_direct_dm": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "direct_dm",
+	actual = select({
+			":direct_dm_enabled": ":direct_dm_src",
+			"//conditions:default" : "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+	"//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+	name = "hook",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	hdrs = [":cpif.ddk_header"],
+	srcs = [
+		"hook.c",
+	],
+	out = "hook.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "cpif_dinet_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	hdrs = [":cpif.ddk_header"],
+	srcs = [
+		"cpif_dinet.c",
+	],
+	out = "cpif_dinet.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+                "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+		":cpif_memlogger",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+bool_flag(
+	name = "enable_cpif_dinet",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "cpif_dinet_enabled",
+	flag_values = {":enable_cpif_dinet": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "cpif_dinet",
+	actual = select({
+			":cpif_dinet_enabled": ":cpif_dinet_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+	name = "cpif_exynos.test",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"test/cpif_exynos_test.c",
+	],
+	out = "cpif_exynos_test.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		":cpif",
+		":mcu_ipc",
+		":shm_ipc",
+		":cpif_cma_mem",
+		":cpif_page",
+		":direct_dm",
+		":hook",
+		":cpif_dinet",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/external-modules:__subpackages__",
+	],
+)
+
+kernel_module_group(
+	name = "cpif-mods",
+	srcs = [
+		":cpif",
+		":shm_ipc",
+		":mcu_ipc",
+		":cpif_page",
+		":hook",
+		":cpif_dinet",
+		":cpif_cma_mem",
+		":direct_dm",
+		":cpif_memlogger",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/external-modules:__subpackages__",
+	],
+)

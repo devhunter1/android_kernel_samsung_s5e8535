@@ -1,0 +1,95 @@
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# Samsung SoC drivers
+#
+
+config EXYNOS_DEBUG_INFO
+	bool "Exynos Debug infromation"
+	default y
+	help
+	Support printing Exynos Debug information.
+
+config CP_PMUCAL
+	tristate "Exynos PMU(for CP) Chip Abstraction Layer"
+	default n
+	depends on CAL_IF
+	help
+	Support CP_PMUCAL for Exynos SoC.
+
+config GNSS_PMUCAL
+	tristate "Exynos PMU(for GNSS) Chip Abstraction Layer"
+	depends on CAL_IF
+	help
+	Support GNSS_PMUCAL for Exynos SoC.
+
+config CHUB_PMUCAL
+	tristate "Exynos PMU(for CHUB) Chip Abstraction Layer"
+	depends on CAL_IF
+	help
+	Support CHUB_PMUCAL for Exynos SoC.
+
+config PMUCAL
+        bool "Exynos PMU Chip Abstraction Layer"
+        depends on CAL_IF
+        default y
+        help
+        Support PMUCAL for Exynos SoC.
+
+config PMUCAL_DBG
+        tristate "Exynos PMUCAL debugging interface"
+        depends on PMUCAL
+        help
+        Support PMUCAL debugging for Exynos SoC.
+
+config EXYNOS_FLEXPMU_DBG
+        tristate "Exynos FLEXPMU debugging interface"
+	depends on SOC_S5E9925
+	help
+	Support FLEXPMU for Exynos SoC.
+
+config PMUCAL_CMU_INIT
+		tristate "CMU_INIT in kernel"
+	default n
+	help
+	Support PMUCAL_CMU_INIT for Exynos SoC.
+
+config PMUCAL_PD_ACTIVE_WAKEUP
+        bool "PD active wakeup support on PMUCAL"
+        depends on PMUCAL
+	default n
+	help
+	Support PD active wakeup on PMUCAL.
+
+config EXYNOS_ACPM
+	tristate "ACPM driver support"
+	depends on ARCH_EXYNOS
+	default n
+	help
+	Support ACPM for Exynos SoC.
+
+config PRECISE_DVFS_LOGGING
+        tristate "For more precise logging method"
+        depends on ACPM_DVFS
+        default n
+        help
+        Support precise dvfs logging for Exynos SoC.
+
+config SHOW_ASV
+	tristate "Support ASV Sysfs Node"
+	depends on CAL_IF && SEC_FACTORY
+	default y
+	help
+	Support ASV Sysfs Node
+
+config EXYNOS_ICM
+	tristate "Exynos Isolated CryptoManager driver"
+	default n
+	help
+	  Support Exynos Isolated CryptoManager driver
+
+source "$(KCONFIG_EXT_COMMON_PREFIX)drivers/soc/samsung/exynos/exynos-hdcp/Kconfig"
+source "$(KCONFIG_EXT_COMMON_PREFIX)drivers/soc/samsung/exynos/esca/Kconfig"
+source "$(KCONFIG_EXT_COMMON_PREFIX)drivers/soc/samsung/exynos/acpm/Kconfig"
+source "$(KCONFIG_EXT_COMMON_PREFIX)drivers/soc/samsung/exynos/psp/Kconfig"
+source "$(KCONFIG_EXT_COMMON_PREFIX)drivers/soc/samsung/exynos/custos/Kconfig"
+source "$(KCONFIG_EXT_COMMON_PREFIX)drivers/soc/samsung/exynos/profiler/Kconfig"

@@ -1,0 +1,201 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "exynos-cpufreq.kconfig",
+    srcs = glob([
+        "**/Kconfig"
+    ]),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "exynos-cpufreq_src",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+        "exynos-cpufreq.c",
+    ],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/ect_parser:ect_parser",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/cal-if:cmupmucal",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/dm:exynos-esca-dm",
+        "//exynos/soc-series/common/drivers/cpufreq:freq-qos-tracer",
+        "//exynos/soc-series/common/kernel/sched/ems:ems",
+        "//exynos/soc-series/common/drivers/thermal:exynos_thermal_v2",
+        "//exynos/soc-series/common/drivers/thermal:exynos_thermal_v2_acpm",
+    ],
+    out = "exynos-cpufreq.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "exynos-dsufreq_src",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+        "exynos-dsufreq.c",
+    ],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/ect_parser:ect_parser",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/cal-if:cmupmucal",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/dm:exynos-esca-dm",
+        "//exynos/soc-series/common/drivers/cpufreq:freq-qos-tracer",
+    ],
+    out = "exynos-dsufreq.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "freq-qos-tracer_src",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+        "freq-qos-tracer.c",
+    ],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+    ],
+    out = "freq-qos-tracer.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "cpu_exynos.test_src",
+    srcs = [
+        "test/cpu_exynos_test.c",
+    ],
+    out = "cpu_exynos_test.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/cpufreq:exynos-cpufreq",
+        "//exynos/soc-series/common/drivers/cpufreq:exynos-dsufreq",
+    ],
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+    hdrs = ["test/cpu_exynos_test.h"],
+    includes = ["test"],
+)
+
+bool_flag(
+	name = "enable_freq-qos-tracer",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "freq-qos-tracer_enabled",
+	flag_values = {":enable_freq-qos-tracer": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "freq-qos-tracer",
+	actual = select({
+			":freq-qos-tracer_enabled": ":freq-qos-tracer_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_exynos-dsufreq",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "exynos-dsufreq_enabled",
+	flag_values = {":enable_exynos-dsufreq": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos-dsufreq",
+	actual = select({
+			":exynos-dsufreq_enabled": ":exynos-dsufreq_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_exynos-cpufreq",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "exynos-cpufreq_enabled",
+	flag_values = {":enable_exynos-cpufreq": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos-cpufreq",
+	actual = select({
+			":exynos-cpufreq_enabled": ":exynos-cpufreq_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_cpu_exynos.test",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "cpu_exynos.test_enabled",
+	flag_values = {":enable_cpu_exynos.test": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "cpu_exynos.test",
+	actual = select({
+			":cpu_exynos.test_enabled": ":cpu_exynos.test_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)

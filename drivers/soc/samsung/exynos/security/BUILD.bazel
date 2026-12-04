@@ -1,0 +1,414 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+	"ddk_headers",
+	"ddk_module",
+)
+filegroup(
+	name = "security.kconfig",
+	srcs = ["Kconfig"],
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+	],
+ )
+ddk_headers(
+	name = "security.ddk_header",
+	hdrs = [
+		"//exynos/soc-series/common:exynos.soc_headers",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+ddk_module(
+	name = "exynos-pd_el3_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"exynos-pd_el3.c",
+	],
+	hdrs = [":security.ddk_header"],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/exynos-el2:exynos-s2mpu",
+	],
+	out = "exynos-pd_el3.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+
+bool_flag(
+	name = "enable_exynos-pd_el3",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "exynos-pd_el3_enabled",
+	flag_values = {":enable_exynos-pd_el3": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos-pd_el3",
+	actual = select({
+			":exynos-pd_el3_enabled": ":exynos-pd_el3_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+	name = "exynos-seh_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"exynos-seh.c",
+	],
+	hdrs = [":security.ddk_header"],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+	],
+	out = "exynos-seh.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+
+bool_flag(
+	name = "enable_exynos-seh",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "exynos-seh_enabled",
+	flag_values = {":enable_exynos-seh": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos-seh",
+	actual = select({
+			":exynos-seh_enabled": ":exynos-seh_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+	name = "exynos-seclog_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"exynos-seclog.c",
+	],
+	hdrs = [":security.ddk_header"],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+	],
+	out = "exynos-seclog.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+bool_flag(
+	name = "enable_exynos-seclog",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "exynos-seclog_enabled",
+	flag_values = {":enable_exynos-seclog": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos-seclog",
+	actual = select({
+			":exynos-seclog_enabled": ":exynos-seclog_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+	name = "exynos-tzasc_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"exynos-tzasc.c",
+	],
+	hdrs = [":security.ddk_header"],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+	],
+	out = "exynos-tzasc.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+bool_flag(
+	name = "enable_exynos-tzasc",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "exynos-tzasc_enabled",
+	flag_values = {":enable_exynos-tzasc": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos-tzasc",
+	actual = select({
+			":exynos-tzasc_enabled": ":exynos-tzasc_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+	name = "exynos-sdm_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"exynos-sdm.c",
+	],
+	hdrs = [":security.ddk_header"],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+	],
+	out = "exynos-sdm.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+bool_flag(
+	name = "enable_exynos-sdm",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "exynos-sdm_enabled",
+	flag_values = {":enable_exynos-sdm": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos-sdm",
+	actual = select({
+			":exynos-sdm_enabled": ":exynos-sdm_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+	name = "exynos-smc_logging_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"exynos-smc_logging.c",
+	],
+	hdrs = [":security.ddk_header"],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+	],
+	out = "exynos-smc_logging.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+bool_flag(
+	name = "enable_exynos-smc_logging",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "exynos-smc_logging_enabled",
+	flag_values = {":enable_exynos-smc_logging": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos-smc_logging",
+	actual = select({
+			":exynos-smc_logging_enabled": ":exynos-smc_logging_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+	name = "exyswd-rng_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"exyswd-rng.c",
+	],
+	hdrs = [":security.ddk_header"],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+	],
+	out = "exyswd-rng.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+bool_flag(
+	name = "enable_exyswd-rng",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "exyswd-rng_enabled",
+	flag_values = {":enable_exyswd-rng": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exyswd-rng",
+	actual = select({
+			":exyswd-rng_enabled": ":exyswd-rng_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+	name = "secmem_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"secmem.c",
+	],
+	hdrs = [":security.ddk_header"],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+	],
+	out = "secmem.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+bool_flag(
+	name = "enable_secmem",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "secmem_enabled",
+	flag_values = {":enable_secmem": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "secmem",
+	actual = select({
+			":secmem_enabled": ":secmem_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+	name = "exynos-cm_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"exynos-cm.c",
+	],
+	hdrs = [":security.ddk_header"],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/security:exynos-seh",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:exynos-itmon",
+	],
+	out = "exynos-cm.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+bool_flag(
+	name = "enable_exynos-cm",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "exynos-cm_enabled",
+	flag_values = {":enable_exynos-cm": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos-cm",
+	actual = select({
+			":exynos-cm_enabled": ":exynos-cm_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)

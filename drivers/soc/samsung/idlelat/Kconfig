@@ -1,0 +1,6 @@
+config EXYNOS_IDLE_LAT
+	tristate "Exynos CPUIDLE latency test support"
+	depends on ARCH_EXYNOS && EXYNOS_CPUPM
+	default n
+	help
+	  Support Exynos CPUIDLE latency test.

@@ -1,0 +1,4 @@
+config EXYNOS_PM_QOS
+	tristate "Exynos PM QOS"
+	help
+	  Support Exynos PM QOS

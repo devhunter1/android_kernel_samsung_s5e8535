@@ -1,0 +1,180 @@
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "vts.kconfig",
+    srcs = ["Kconfig"],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_headers(
+    name = "vts.headers",
+    hdrs = glob([
+        "*.h",
+    ]),
+    includes = ["."],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "vts_src",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+            "vts.c",
+    ],
+    conditional_srcs = {
+        "CONFIG_SND_SOC_SAMSUNG_VTS":{
+            True:[
+                "vts_qos.c",
+                "vts_log.c",
+                "vts_dma.c",
+                "vts_util.c",
+                "vts_res.c",
+                "vts_pcm_dump.c",
+                "vts_misc.c",
+                "vts_ipc.c",
+                "vts_ctrl.c",
+                "vts_proc.c",
+            ],
+        },
+        "CONFIG_SND_SOC_SAMSUNG_VTS_V3":{
+            True:[
+                "vts_soc_v3.c",
+            ],
+        },
+        "CONFIG_SND_SOC_SAMSUNG_VTS_V3_1":{
+            True:[
+                "vts_soc_v3_1.c",
+            ],
+        },
+        "CONFIG_SND_SOC_SAMSUNG_VTS_V4":{
+            True:[
+                "vts_soc_v4.c",
+            ],
+        },
+        "CONFIG_SND_SOC_SAMSUNG_VTS_V4_1":{
+            True:[
+                "vts_soc_v4_1.c",
+            ],
+        },
+        "CONFIG_SND_SOC_SAMSUNG_VTS_V5":{
+            True:[
+                "vts_soc_v5.c",
+            ],
+        },
+        "CONFIG_SND_SOC_SAMSUNG_VTS_V5_1":{
+            True:[
+                "vts_soc_v5_1.c",
+            ],
+        },
+        "CONFIG_SND_SOC_SAMSUNG_VTS_V6":{
+            True:[
+                "vts_soc_v6.c",
+            ],
+        },
+        "CONFIG_SND_SOC_SAMSUNG_VTS_V6_1":{
+            True:[
+                "vts_soc_v6_1.c",
+            ],
+        },
+    },
+    hdrs = [":vts.headers"],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/sound/soc/samsung/exynos/vts:vts_mailbox",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:exynos-itmon",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/pmu-if:exynos-pmu-if",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/pm_qos:exynos-pm-qos",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/exynos-el2:exynos-s2mpu",
+    ],
+    out = "snd-soc-samsung-vts.ko",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_vts",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "vts_enabled",
+	flag_values = {":enable_vts": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "vts",
+	actual = select({
+			":vts_enabled": ":vts_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "vts_mailbox_src",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+        "mailbox.c",
+    ],
+    conditional_srcs = {
+        "CONFIG_SND_SOC_SAMSUNG_MAILBOX":{
+            True:[
+                "vts_irq.c",
+            ],
+        },
+    },
+    hdrs = [":vts.headers"],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+    ],
+    out = "snd-soc-samsung-vts-mailbox.ko",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_vts_mailbox",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "vts_mailbox_enabled",
+	flag_values = {":enable_vts_mailbox": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "vts_mailbox",
+	actual = select({
+			":vts_mailbox_enabled": ":vts_mailbox_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)

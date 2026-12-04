@@ -1,0 +1,23 @@
+config CUSTOS
+	tristate "Cust OS REE driver"
+	help
+	  Support Cust OS REE driver
+
+config CUSTOS_LOG_DMESG
+	tristate "Custos log dmesg printing"
+	default n
+	help
+	  This enables printing custos kernel console message and
+	  secure app log messages(included console message) on dmesg.
+
+config SACPM_DUMP
+	tristate "Dump secure ACPM debug to memory"
+	default n
+	help
+	  This enables making log_sacpm file to dump SACPM debug table.
+
+config CUSTOS_EXYNOS_KUNIT_TEST
+	tristate "Test for CUSTOS_EXYNOS" if !KUNIT_ALL_TESTS
+	depends on KUNIT
+	depends on CUSTOS
+	default KUNIT_ALL_TESTS

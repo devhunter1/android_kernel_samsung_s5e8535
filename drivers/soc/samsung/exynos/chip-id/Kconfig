@@ -1,0 +1,7 @@
+config EXYNOS_CHIPID_V2
+	tristate "Exynos Chipid controller driver v2"
+	depends on ARCH_EXYNOS
+	help
+	  Exynos chipid V2 driver.
+	  Support newly added soc chipid.
+

@@ -4,6 +4,7 @@
 #define _ZCOMP_H_
 
 #include <linux/local_lock.h>
+#include <linux/bio.h>
 
 #define ZCOMP_PARAM_NO_LEVEL	INT_MIN
 
@@ -19,6 +20,8 @@ struct zcomp_params {
 	s32 level;
 
 	void *drv_data;
+	void (*cb_fn)(struct page *page, u32 index,
+			void *priv, void *src, unsigned int size);
 };
 
 /*
@@ -46,6 +49,7 @@ struct zcomp_req {
 };
 
 struct zcomp_ops {
+	int (*compress_async)(struct page *page, u32 index, void *priv);
 	int (*compress)(struct zcomp_params *params, struct zcomp_ctx *ctx,
 			struct zcomp_req *req);
 	int (*decompress)(struct zcomp_params *params, struct zcomp_ctx *ctx,
@@ -79,6 +83,8 @@ void zcomp_destroy(struct zcomp *comp);
 struct zcomp_strm *zcomp_stream_get(struct zcomp *comp);
 void zcomp_stream_put(struct zcomp *comp);
 
+int zcomp_compress_async(struct zcomp *comp, struct page *page,
+		u32 index, void *priv);
 int zcomp_compress(struct zcomp *comp, struct zcomp_strm *zstrm,
 		   const void *src, unsigned int *dst_len);
 int zcomp_decompress(struct zcomp *comp, struct zcomp_strm *zstrm,

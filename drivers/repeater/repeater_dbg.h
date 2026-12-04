@@ -1,0 +1,43 @@
+/*
+ * Copyright (c) 2017 Samsung Electronics Co., Ltd.
+ *             http://www.samsung.com
+ *
+ * Header file for Exynos REPEATER driver
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 as
+ * published by the Free Software Foundation.
+ */
+
+#ifndef _REPEATER_DBG_H_
+#define _REPEATER_DBG_H_
+
+extern int g_repeater_debug_level;
+extern int g_repeater_log_level;
+
+#define RPT_DBG_SHR_BUF			3
+#define RPT_DBG					2
+#define RPT_INFO				1
+#define RPT_ERROR				0
+
+#define print_repeater(level, fmt, args...)		\
+	do {                                                    \
+		if (g_repeater_debug_level >= level || g_repeater_log_level >= level) \
+		{									\
+			pr_info("%s:%d: " fmt,			\
+				__func__, __LINE__, ##args);	\
+		}									\
+	} while (0)
+
+#define print_repeater_wfdlogger(level, fmt, args...)		\
+	do {                                                    \
+		if (g_repeater_debug_level >= level || g_repeater_log_level >= level) \
+		{									\
+			pr_info("%s:%d: " fmt,			\
+				__func__, __LINE__, ##args);	\
+			wfd_logger_write(g_repeater_logger, "%s:%d " fmt,	\
+				__func__, __LINE__, ##args);	\
+		}									\
+	} while (0)
+
+#endif

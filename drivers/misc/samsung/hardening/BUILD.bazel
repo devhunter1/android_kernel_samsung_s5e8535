@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "exynos-kcfi.kconfig",
+    srcs = ["Kconfig"],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_headers(
+    name = "kcfi.ddk_header",
+    hdrs = [
+        "kcfi_helper.h"
+    ],
+    visibility = [
+    ],
+)
+
+ddk_module(
+    name = "exynos-kcfi",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+                "kcfi_helper.c",
+                "kcfi_test.c",
+    ],
+    hdrs = [":kcfi.ddk_header"],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+    ],
+    out = "exynos-kcfi.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)

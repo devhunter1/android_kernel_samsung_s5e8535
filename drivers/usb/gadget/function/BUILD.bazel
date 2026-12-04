@@ -1,0 +1,114 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "usb_gadget_fuction.kconfig",
+    srcs = glob(["**/Kconfig"]),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_headers(
+	name = "usb_gadget_fuction.ddk_header",
+	hdrs = glob([
+		"*.h",
+	]),
+	includes = [
+		".",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+    name = "usb_f_dm_src",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+	"f_dm.c",
+    ],
+    out = "usb_f_dm.ko",
+    hdrs = [":usb_gadget_fuction.ddk_header"],
+    deps = [
+	"//exynos/soc-series/common:exynos_soc_ddk_header",
+    ],
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_usb_f_dm",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "usb_f_dm_enabled",
+	flag_values = {":enable_usb_f_dm": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "usb_f_dm",
+	actual = select({
+			":usb_f_dm_enabled": ":usb_f_dm_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "usb_f_rndis_mp_src",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+	"f_rndis_mp.c",
+	"u_ether_mp.c",
+	"rndis_mp.c",
+    ],
+    out = "usb_f_rndis_mp.ko",
+    hdrs = [":usb_gadget_fuction.ddk_header"],
+    deps = [
+	"//exynos/soc-series/common:exynos_soc_ddk_header",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/cpif:cpif_dinet",
+    ],
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_usb_f_rndis_mp",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "usb_f_rndis_mp_enabled",
+	flag_values = {":enable_usb_f_rndis_mp": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "usb_f_rndis_mp",
+	actual = select({
+			":usb_f_rndis_mp_enabled": ":usb_f_rndis_mp_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)

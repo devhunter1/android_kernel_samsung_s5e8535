@@ -1,0 +1,34 @@
+load("//build/kernel/kleaf:kernel.bzl",
+    "ddk_module",
+)
+
+filegroup(
+    name = "vts_exynos_test.kconfig",
+    srcs = ["Kconfig"],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "vts_exynos_test",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    conditional_srcs = {
+        "VTS_EXYNOS_KUNIT_TEST":{
+            True:[
+                "vts_exynos_test.c",
+            ],
+        },
+    },
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/sound/soc/samsung/exynos/vts:vts",
+        "//exynos/soc-series/common/sound/soc/samsung/exynos/vts:vts_mailbox",
+    ],
+    out = "vts_exynos_test.ko",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)

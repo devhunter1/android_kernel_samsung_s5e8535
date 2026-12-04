@@ -1,0 +1,5 @@
+config EXYNOS_BOOTTIME
+	tristate "Exynos Boot time driver"
+	default n
+	help
+	  This driver measures booting time.

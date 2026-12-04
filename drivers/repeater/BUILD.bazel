@@ -1,0 +1,80 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "repeater.kconfig",
+    srcs = glob([
+        "**/Kconfig"
+    ]),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_headers(
+    name = "repeater.ddk_header",
+    hdrs = [
+        "repeater.h",
+        "repeater_dbg.h",
+        "repeater_dev.h",
+        "repeater_buf.h",
+    ],
+    visibility = [
+       "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_headers(
+    name = "repeater.stub",
+    hdrs = [":repeater.ddk_header"],
+    visibility = ["//visibility:public"]
+)
+
+ddk_module(
+    name = "repeater_src",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+        "repeater_dev.c",
+        "repeater_buf.c",
+    ],
+    hdrs = [":repeater.ddk_header"],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/pm_qos:exynos-pm-qos",
+        "//exynos/soc-series/common/drivers/cpufreq:freq-qos-tracer",
+    ],
+    out = "repeater.ko",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+bool_flag(
+    name = "enable_repeater",
+    build_setting_default = True,
+    visibility = ["//visibility:private"],
+)
+
+config_setting(
+    name = "repeater_enabled",
+    flag_values = {":enable_repeater": "1"},
+    visibility = ["//visibility:private"],
+)
+
+alias(
+    name = "repeater",
+    actual = select({
+                ":repeater_enabled": ":repeater_src",
+                "//conditions:default": "repeater.stub",
+    }),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)

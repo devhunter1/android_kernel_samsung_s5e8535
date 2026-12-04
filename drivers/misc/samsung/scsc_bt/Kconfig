@@ -1,0 +1,72 @@
+config SCSC_BT
+	tristate "SCSC MX BT support"
+	depends on (SCSC_CORE || SCSC_BT_KUNIT_TEST)
+
+config SCSC_BT_BLUEZ
+	default N
+	tristate "SCSC MX BlueZ support"
+	depends on SCSC_CORE
+
+config SCSC_ANT
+	default N
+	tristate "SCSC MX ANT support"
+	depends on SCSC_CORE
+	depends on !CONFIG_SCSC_INDEPENDENT_SUBSYSTEM
+	help
+	  This module adds support for using a ANT character device.
+
+config SCSC_BT_ADDRESS_IN_FILE
+	default N
+	tristate "SCSC MX BT support"
+	depends on SCSC_CORE
+	help
+	  Allow BT address to be read from a file
+
+config SCSC_BT_ADDRESS_FILENAME
+	string "BT address filename"
+	depends on SCSC_CORE
+	default "/mnt/vendor/efs/bluetooth/bt_addr"
+	help
+	  Select the named BT address override file.
+
+config SCSC_BT_USE_HCI_UART
+	bool "Enable SCSC BT HCI UART with the bt virtual uart"
+	depends on SCSC_BT && BT_HCIUART && BT_HCIUART_SERDEV && SERIAL_CORE
+	default n
+	help
+	  Select to use bt driver as hci uart driver.
+
+config SCSC_BT_USE_HCI_DEV
+	bool "Enable SCSC BT HCI DEV with the bt virtual"
+	depends on SCSC_BT
+	default n
+	help
+	  Select to use bt driver as hci dev driver.
+
+config SCSC_LR_WPAN
+	default n
+	tristate "Enable LR-WPAN driver"
+	depends on SCSC_BT
+	help
+	  Select the SCSC LR_WPAN driver.
+
+config SCSC_WPAN_DCTAS
+	bool "Enable SCSC BT DCTAS"
+	depends on SCSC_BT
+	default n
+	help
+	  Allow DCTAS to BT driver
+
+config SLSI_BT_USE_SLSI_CORE_MODULE
+    bool "Refer slsi_core/ to use find a interface of scsc mx"
+    default n
+    depends on SCSC_BT
+    help
+    The directory of the SCSC MX Core driver that the bt driver refers to.
+
+config SCSC_BT_KUNIT_TEST
+	bool "Enable SCSC BT kunit test"
+	depends on KUNIT
+	default n
+	help
+	  Select to unittest on KUnit framework

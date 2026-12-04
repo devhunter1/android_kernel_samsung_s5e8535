@@ -1,29 +1,39 @@
 # SPDX-License-Identifier: GPL-2.0
 #
-# Samsung Pin control drivers
+# Samsung Pin control external drivers
 #
-config PINCTRL_SAMSUNG
-	bool
+config PINCTRL_SAMSUNG_EXT
+	tristate "External Pinctrl driver data for Samsung SoCs"
 	select GPIOLIB
 	select PINMUX
 	select PINCONF
+	select PINCTRL_S2I_ENABLE if EXYNOS_S2I
 
-config PINCTRL_EXYNOS
-	bool "Pinctrl common driver part for Samsung Exynos SoCs"
-	depends on ARCH_EXYNOS || ARCH_S5PV210 || (COMPILE_TEST && OF)
-	select PINCTRL_SAMSUNG
-	select PINCTRL_EXYNOS_ARM if ARM && (ARCH_EXYNOS || ARCH_S5PV210)
-	select PINCTRL_EXYNOS_ARM64 if ARM64 && ARCH_EXYNOS
+config PINCTRL_EXYNOS_EXT
+	bool "External Pinctrl common driver part for Samsung Exynos SoCs"
+	depends on ARCH_EXYNOS || ARCH_EXYNOS_RISCV || PINCTRL_SAMSUNG_EXT || (COMPILE_TEST && OF)
+	select PINCTRL_EXYNOS_EXT_ARM64 if ARCH_EXYNOS && ARM64
+	select PINCTRL_EXYNOS_EXT_RISCV if ARCH_EXYNOS_RISCV
 
-config PINCTRL_EXYNOS_ARM
-	bool "ARMv7-specific pinctrl driver for Samsung Exynos SoCs" if COMPILE_TEST
-	depends on PINCTRL_EXYNOS
+config PINCTRL_EXYNOS_EXT_ARM64
+	bool "External ARM64 specific pinctrl driver for Samsung Exynos SoCs"
+	depends on ARCH_EXYNOS || PINCTRL_SAMSUNG_EXT || (COMPILE_TEST && OF)
 
-config PINCTRL_EXYNOS_ARM64
-	bool "ARMv8-specific pinctrl driver for Samsung Exynos SoCs" if COMPILE_TEST
-	depends on PINCTRL_EXYNOS
+config PINCTRL_EXYNOS_EXT_RISCV
+	bool "External RISCV specific pinctrl driver for Samsung Exynos SoCs"
+	depends on ARCH_EXYNOS_RISCV || PINCTRL_SAMSUNG_EXT || (COMPILE_TEST && OF)
 
-config PINCTRL_S3C64XX
-	bool "Samsung S3C64XX SoC pinctrl driver"
-	depends on ARCH_S3C64XX || (COMPILE_TEST && OF)
-	select PINCTRL_SAMSUNG
+config PINCTRL_S2I_ENABLE
+	bool "External Pinctrl driver supports Suspend-to-Idle"
+	default n
+
+config GPIO_EXYNOS_KUNIT_TEST
+	tristate "KUnit tests for GPIO" if !KUNIT_ALL_TESTS
+	depends on KUNIT
+	depends on PINCTRL_SAMSUNG_EXT
+	default KUNIT_ALL_TESTS
+
+config PINCTRL_SEC_GPIO_DVS
+	tristate "Samsung GPIO debugging and verification system"
+	depends on SEC_PM && PINCTRL_EXYNOS_ARM64
+	default n

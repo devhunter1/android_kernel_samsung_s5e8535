@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "sec_nfc.kconfig",
+    srcs = glob([
+        "Kconfig"
+    ]),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_headers(
+    name = "sec_nfc.headers",
+    hdrs = glob([
+        "*.h",
+    ]),
+    includes = [
+        ".",
+    ],
+
+    visibility = [
+       "//exynos/device:__subpackages__",
+       "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "sec_nfc",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+        "sec_nfc.c",
+    ],
+    hdrs = [
+        ":sec_nfc.headers",
+    ],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+    ],
+    out = "sec_nfc.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+	name = "sec_nfc_exynos.test",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	textual_hdrs = [
+        "nfc_wakelock.h",
+		"sec_nfc.c",
+	],
+	srcs = [
+		"test/sec_nfc_kunit_test.c",
+	],
+	out = "nfc_exynos_test.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		":sec_nfc",
+	],
+	visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+	],
+)

@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: GPL-2.0
+#
+# Samsung SoC drivers
+#
+config EXYNOS_MIFGOV
+	tristate "Exynos MIF GOVERNOR"
+	default n
+	help
+	  Exynos MIF GOVERNOR (MIFGOV) driver support
+

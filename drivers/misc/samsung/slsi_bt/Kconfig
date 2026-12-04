@@ -1,0 +1,102 @@
+config SLSI_BT
+	tristate "SLSI MX BT support"
+	depends on (SCSC_CORE || SLSI_BT_KUNIT_TEST)
+	depends on (BT || SLSI_BT_KUNIT_TEST)
+
+config SLSI_BT_USE_UART_INTERFACE
+	bool "UART interface"
+	depends on SLSI_BT
+	default n
+	help
+	  Choose here to select to use uart interface with tty
+
+config SLSI_BT_USE_HCI_INTERFACE
+	bool "HCI interface"
+	depends on SLSI_BT
+	default n
+	help
+	  Choose here to select to use the serdev interface
+
+config SLSI_BT_USE_MIF_INTERFACE
+	bool "MIF interface"
+	depends on SLSI_BT
+	default n
+	help
+	  Choose here to select to use the MIF interface
+
+config SLSI_BT_USE_TTY_INTERFACE
+	bool "TTY UART interface"
+	default n
+	depends on SLSI_BT_USE_UART_INTERFACE
+	help
+	  Select the tty device file.
+
+config SLSI_BT_TTY_DEVICE_NAME
+	string "TTY device filename"
+	default "ttySAC1"
+	depends on SLSI_BT_USE_TTY_INTERFACE
+	help
+	  Select the tty device file.
+
+config SLSI_BT_TTY_BAUD
+	int "Baud rate"
+	default 4800000
+	depends on SLSI_BT_USE_TTY_INTERFACE
+	help
+	  Select baud rate for serial interface.
+
+config SLSI_BT_H4
+	default N
+	tristate "Enable Part D. Uart Transport Layer Protocol(H4) driver"
+	depends on SLSI_BT
+	help
+	  Select the SLSI BT UTLP (H4) driver.
+
+config SLSI_BT_BCSP
+	default N
+	tristate "Enable BCSP driver"
+	depends on SLSI_BT
+	help
+	  Select the SLSI BT BCSP driver.
+
+config SLSI_BT_LR_WPAN
+	default N
+	tristate "Enable LR-WPAN driver"
+	depends on SLSI_BT
+	help
+	  Select the SLSI BT LR_WPAN driver.
+
+config SLSI_BT_ADDRESS_IN_FILE
+	default N
+	tristate "SCSC MX BT support"
+	depends on SCSC_CORE
+	help
+	  Allow BT address to be read from a file
+
+config SLSI_BT_ADDRESS_FILENAME
+	string "BT address filename"
+	depends on SCSC_CORE
+	default "/mnt/vendor/efs/bluetooth/bt_addr"
+	help
+	  Select the named BT address override file.
+
+config SLSI_BT_FWLOG_SNOOP
+	default y
+	tristate "Enable FWLOG BT Snoop"
+	depends on SLSI_BT
+	help
+	  Select if you want fwlog to bt snoop.
+
+config SLSI_BT_FASTPATH
+	default y
+	tristate "Enable Fastpath support"
+	depends on SLSI_BT
+	depends on SLSI_BT_BCSP
+	help
+	  Select if you want to enable Fastpath support.
+
+config BT_EXYNOS_KUNIT_TEST
+	tristate "KUnit tests for BT" if !KUNIT_ALL_TESTS
+	depends on KUNIT
+	depends on SLSI_BT
+	default KUNIT_ALL_TESTS

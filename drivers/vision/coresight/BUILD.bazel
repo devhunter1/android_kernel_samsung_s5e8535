@@ -1,0 +1,73 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+	"ddk_headers",
+	"ddk_module",
+)
+
+filegroup(
+	name = "coresight.kconfig",
+	srcs = glob([
+		"**/Kconfig"
+	]),
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+	],
+)
+
+ddk_headers(
+	name = "coresight.ddk_header",
+	hdrs = [
+		"coresight-etm.h",
+		"coresight-trace-id.h",
+		"coresight-catu.h",
+		"coresight-syscfg-configfs.h",
+		"coresight-config.h",
+		"coresight-syscfg.h",
+		"coresight-tmc.h",
+		"coresight-priv.h",
+		"coresight-etm-perf.h",
+		"coresight-cfg-preload.h",
+	],
+	visibility = [
+	    	"//exynos/device:__subpackages__",
+	    	"//exynos/soc-series:__subpackages__",
+	],
+	includes = ["."],
+)
+
+ddk_module(
+	name = "coresight",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"coresight-catu.c",
+		"coresight-cfg-afdo.c",
+		"coresight-cfg-preload.c",
+		"coresight-config.c",
+		"coresight-core.c",
+		"coresight-etm-perf.c",
+		"coresight-funnel.c",
+		"coresight-platform.c",
+		"coresight-replicator.c",
+		"coresight-stm.c",
+		"coresight-syscfg.c",
+		"coresight-syscfg-configfs.c",
+		"coresight-sysfs.c",
+		"coresight-tmc-core.c",
+		"coresight-tmc-etf.c",
+		"coresight-tmc-etr.c",
+		"coresight-tpiu.c",
+		"coresight-trace-id.c",
+	],
+	hdrs = [":coresight.ddk_header"],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/vision/stm:stm"
+	],
+	out = "coresight.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)

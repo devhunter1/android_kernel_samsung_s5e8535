@@ -1,0 +1,203 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "exynos_thermal_v2.kconfig",
+    srcs = ["Kconfig"],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "exynos_thermal_v2_src",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+	"exynos_tmu_v2.c",
+	"exynos_acpm_tmu.c",
+    ],
+    conditional_srcs = {
+    	"CONFIG_EXYNOS_CPU_THERMAL": {
+		True:[
+			"cpu_cooling.c",
+		],
+	},
+    	"CONFIG_ISP_THERMAL": {
+		True:[
+			"isp_cooling.c",
+		],
+	},
+    	"CONFIG_DEV_THERMAL": {
+		True:[
+			"dev_cooling.c",
+		],
+	},
+    	"CONFIG_GPU_THERMAL": {
+		True:[
+			"gpu_cooling.c",
+		],
+	},
+    },
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/esca:exynos-esca",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/cal-if:cmupmucal",
+	"//exynos/soc-series/common/drivers/soc/samsung/cpupm:exynos-cpupm",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+	"//exynos/soc-series/common/kernel/sched/ems:ems",
+	"//exynos/soc-series/common/drivers/soc/samsung/cpuhp:exynos-cpuhp",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/mcinfo:exynos-mcinfo",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/ect_parser:ect_parser",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/pm_qos:exynos-pm-qos",
+        "//exynos/soc-series/common/drivers/cpufreq:freq-qos-tracer",
+        "//exynos/soc-series/common/drivers/cpufreq:exynos-dsufreq",
+	"//exynos/soc-series/common/sound/soc/samsung/exynos/abox:abox",
+    ],
+    out = "exynos_thermal_v2.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_exynos_thermal_v2",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "exynos_thermal_v2_enabled",
+	flag_values = {":enable_exynos_thermal_v2": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos_thermal_v2",
+	actual = select({
+			":exynos_thermal_v2_enabled": ":exynos_thermal_v2_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "exynos_thermal_v2_acpm_src",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+    "acpm/exynos_tmu_v2.c",
+    "acpm/exynos_acpm_tmu.c",
+    ],
+    conditional_srcs = {
+        "CONFIG_EXYNOS_CPU_THERMAL": {
+        True:[
+            "acpm/cpu_cooling.c",
+        ],
+    },
+        "CONFIG_ISP_THERMAL": {
+        True:[
+            "acpm/isp_cooling.c",
+        ],
+    },
+        "CONFIG_GPU_THERMAL": {
+        True:[
+            "acpm/gpu_cooling.c",
+        ],
+    },
+    },
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/acpm:exynos-acpm",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/cal-if:cmupmucal",
+	"//exynos/soc-series/common/drivers/soc/samsung/cpupm:exynos-cpupm",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+	"//exynos/soc-series/common/kernel/sched/ems:ems",
+	"//exynos/soc-series/common/drivers/soc/samsung/cpuhp:exynos-cpuhp",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/ect_parser:ect_parser",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/pm_qos:exynos-pm-qos",
+        "//exynos/soc-series/common/drivers/cpufreq:freq-qos-tracer",
+        "//exynos/soc-series/common/drivers/cpufreq:exynos-dsufreq",
+	"//exynos/soc-series/common/sound/soc/samsung/exynos/abox:abox",
+    ],
+    out = "exynos_thermal_v2.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+bool_flag(
+    name = "enable_exynos_thermal_v2_acpm",
+    build_setting_default = False,
+    visibility = ["//visibility:private"],
+)
+
+config_setting(
+    name = "exynos_thermal_v2_acpm_enabled",
+    flag_values = {":enable_exynos_thermal_v2_acpm": "1"},
+    visibility = ["//visibility:private"],
+)
+
+alias(
+    name = "exynos_thermal_v2_acpm",
+    actual = select({
+            ":exynos_thermal_v2_acpm_enabled": ":exynos_thermal_v2_acpm_src",
+            "//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+    }),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "dtm_exynos.test",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+	"test/exynos-thermal-test.c",
+    ],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+	":exynos_thermal_v2",
+	":exynos_thermal_v2_acpm",
+    ],
+    out = "dtm_exynos_test.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "exynos_amb_control",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+	"exynos_amb_control.c",
+    ],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/pm_qos:exynos-pm-qos",
+	"//exynos/soc-series/common/kernel/sched/ems:ems",
+	"//exynos/soc-series/common/drivers/soc/samsung/cpuhp:exynos-cpuhp",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/mcinfo:exynos-mcinfo",
+	"//exynos/soc-series/common/drivers/soc/samsung/sci:exynos-sci",
+    ],
+    out = "exynos_amb_control.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)

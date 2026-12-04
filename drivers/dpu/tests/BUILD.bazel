@@ -1,0 +1,59 @@
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "dpu_test.kconfig",
+    srcs = [
+        "Kconfig",
+        ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "dpu.test",
+    hdrs = ["//exynos/soc-series/common/drivers/dpu:dpu.ddk_header"],
+    srcs = [
+        "dpu_kunit_helper.h",
+        "exynos_drm_fb_test.h",
+        "exynos_drm_partial_test.h",
+
+        "dpu_kunit_helper.c",
+        "exynos_drm_fb_test.c",
+        "exynos_drm_partial_test.c",
+    ],
+    conditional_srcs = {
+        "CONFIG_DPU_DSIM_BIST_KUNIT_TEST": {
+            True:[
+		    "dpu_kunit_dsim_bist.c",
+	    ],
+	},
+        "CONFIG_DPU_DECON_COLORMAP_KUNIT_TEST": {
+            True:[
+		    "dpu_kunit_decon_colormap.c",
+	    ],
+	},
+        "CONFIG_DPU_DMA_KUNIT_TEST": {
+            True:[
+		    "dpu_kunit_dma_buf.c",
+	    ],
+	},
+    },
+    out = "dpu_exynos_test.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/dpu:dpu",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+

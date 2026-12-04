@@ -1,0 +1,103 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+	"ddk_headers",
+	"ddk_module",
+	"kernel_module_group",
+)
+
+filegroup(
+	name = "gnssif.kconfig",
+	srcs = ["Kconfig"],
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+	],
+)
+
+ddk_headers(
+	name = "gnssif.ddk_header",
+    hdrs = glob([
+        "*.h",
+    ]),
+    includes = ["."],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "gnssif",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	hdrs = [":gnssif.ddk_header"],
+	srcs = [
+		"gnss_main.c",
+		"gnss_io_device.c",
+		"gnss_keplerctl_device.c",
+		"gnss_link_device_shmem.c",
+		"gnss_link_device_memory.c",
+		"pmu-gnss.c",
+		"gnss_utils.c"
+	],
+	out = "gnssif.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/pmu-if:exynos-pmu-if",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/cal-if:cmupmucal",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/gnssif:gnss_mbox",
+                "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:exynos-itmon",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/exynos-el2:exynos-s2mpu",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "gnss_mbox",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	hdrs = [":gnssif.ddk_header"],
+	srcs = [
+		"gnss_mbox.c",
+	],
+	out = "gnss_mbox.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+kernel_module_group(
+	name = "gnssif-mods",
+	srcs = [":gnssif",
+			":gnss_mbox",
+	],
+	visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+	name = "gnssif_exynos.test",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"test/gnssif_exynos_test.c",
+	],
+	out = "gnssif_exynos_test.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		":gnssif"
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/external-modules:__subpackages__",
+	],
+)

@@ -1,0 +1,7 @@
+config EXYNOS_CPUHP
+	tristate "CPU Hotplug driver support"
+	default n
+	help
+	  Support CPU Hotplug interface for Exynos SoC.
+
+

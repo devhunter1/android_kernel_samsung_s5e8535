@@ -1,0 +1,179 @@
+menuconfig DEBUG_SNAPSHOT
+	tristate "Debug SnapShot Support"
+	default n
+	help
+	  Debug snapshot supports SoC debugging easily. This feature supports
+	  to trace kernel events and other module events such frequceny change
+	  and IPC. This supports to save GPR and PC when panic or exception and
+	  to enter ramdump mode when panic is occurred and other exception.
+	  This supports to reserve memory for h/w debug feature such as
+	  scan2dram, arraydump.
+
+config DEBUG_SNAPSHOT_API
+	bool "Support Debug Snapshot API"
+	depends on DEBUG_SNAPSHOT
+	default n
+	help
+	  Debug Snapshot API supports access of dss log and dss log item.
+	  If you use this API, you can get last or first index, paddr of item.
+
+config DEBUG_SNAPSHOT_FREQ_DOMAIN_NUM
+	int "Number of freq logging domain type"
+	depends on DEBUG_SNAPSHOT
+	range 4 32
+	default 32
+	help
+	  This option decides number of frequency logging domain type.
+
+config DEBUG_SNAPSHOT_LOG_ITEM_SIZE
+	int "Number of logging item base size"
+	depends on DEBUG_SNAPSHOT
+	range 256 1024
+	default 1024
+	help
+	  This option decides size of logging item.
+
+config DEBUG_SNAPSHOT_NR_CPUS
+	int "NR CPUS for kevent"
+	range 1 16
+	default 8
+	depends on DEBUG_SNAPSHOT
+	help
+	  This sets the number of cores for the kevents logging data structure declaration.
+
+config DEBUG_SNAPSHOT_DEBUG_KINFO
+	tristate "Debug Kernel Information Support"
+	depends on DEBUG_SNAPSHOT
+        default n
+	help
+	  This prepares memory for the debug-kinfo driver
+
+config DEBUG_SNAPSHOT_EXYNOS_KUNIT_TEST
+	tristate "KUnit tests for debug_snapshot driver" if !KUNIT_ALL_TESTS
+	depends on KUNIT
+	depends on DEBUG_SNAPSHOT
+	default KUNIT_ALL_TESTS
+
+config EXYNOS_DEBUG_TEST
+        tristate "Exynos debug feature test"
+        depends on DEBUG_SNAPSHOT
+        default n
+	help
+	  This can be tested for various errors. If you say y you can confirm
+	  that the debug feature works properly for the error.
+
+config EXYNOS_ITMON
+        tristate "Exynos IPs Traffic Monitor(V2)"
+        default n
+
+config ITMON_EXYNOS_KUNIT_TEST
+	tristate "KUnit tests for itmon driver" if !KUNIT_ALL_TESTS
+	depends on KUNIT
+	depends on EXYNOS_ITMON
+	default KUNIT_ALL_TESTS
+
+config EXYNOS_CORESIGHT
+        tristate "Enable Coresight of exynos"
+	depends on DEBUG_SNAPSHOT
+        default n
+	help
+	  This is support to show PC values of each cpus when kernel panic
+	  caused by hard lockup.
+
+config EXYNOS_ECC_HANDLER
+	tristate "Exynos support ECC handler"
+	depends on DEBUG_SNAPSHOT
+	default n
+	help
+	  If ECC happened in cache of CPU, interrupt occurs to cpu.
+
+config EXYNOS_LINKECC_HANDLER
+	tristate "Exynos support LINKECC handler"
+	depends on DEBUG_SNAPSHOT
+	default n
+	help
+	  If LINKECC happens at DRAM link, interrupt occurs.
+
+config EXYNOS_DDRPHYLOCKDELTA_HANDLER
+	tristate "Exynos support DDRPHYLOCK handler"
+	depends on DEBUG_SNAPSHOT
+	default n
+	help
+	  If DDRPHY LOCKVALUE overs at DDRPHY, interrupt occurs.	  
+
+config EXYNOS_HARDLOCKUP_WATCHDOG
+	tristate "Exynos Hardlockup Watchdog"
+	depends on DEBUG_SNAPSHOT
+	default n
+
+config EXYNOS_ADV_TRACER
+        tristate "Exynos Advanced Tracer"
+        depends on ARM || ARM64
+        default n
+	help
+	  This driver communicates with debugcore via mailbox. This supports
+	  ipc API with debugcore. If you make a driver to communicates with
+	  debugcore, you should use this API.
+
+config EXYNOS_ADV_TRACER_S2D
+        tristate "Exynos Advanced Tracer: Plug-in - S2D"
+        depends on EXYNOS_ADV_TRACER
+        default n
+	help
+	  This driver communicates with scan2dram plugin in debugcore.
+
+config EXYNOS_EHLD
+        tristate "Exynos support Early Hardlockup Detector"
+        default n
+
+config EXYNOS_SSLD
+        tristate "Exynos support S2R Scenario Lockup Detector"
+        default n
+
+config EXYNOS_GETCPUSTATE
+        tristate "Exynos interface to get the cpu power state"
+        default n
+
+config EXYNOS_PED
+	tristate "Exynos Parity Error Detector V2"
+	default n
+	help
+	  This driver detects parity errors of LH and TREX.
+
+config EXYNOS_CORESIGHT_ETM
+	tristate "Enable ETM driver"
+	depends on ARM || ARM64
+	default n
+
+config EXYNOS_CORESIGHT_ETF
+	tristate "Enable ETF (FIFO or Buffer)"
+	depends on EXYNOS_CORESIGHT_ETM
+	default n
+
+config EXYNOS_CORESIGHT_ETR
+	tristate "Enable ETR (Route DRAM)"
+	depends on EXYNOS_CORESIGHT_ETF
+	default n
+
+config EXYNOS_MEMORY_LOGGER
+	tristate "Exynos Memory Logger"
+	default n
+	help
+	  Exynos Memory Logger API is provided by memlog driver.
+
+	  Memlog means exynos memory Logger driver. The memlog provides
+	  the logging method desired by each driver in memory for debugging,
+	  memlog provides APIs for memory logging.
+
+config EXYNOS_OEM_MEMLOG
+	tristate "Exynos OEM Memory Logger"
+	default n
+	help
+	  Provide logging functionality from the OEM user process using
+	  the vendor memlog device driver.
+
+config MEMLOGGER_EXYNOS_KUNIT_TEST
+	tristate "KUnit tests for memlogger driver" if !KUNIT_ALL_TESTS
+	depends on KUNIT
+	depends on EXYNOS_MEMORY_LOGGER
+	default KUNIT_ALL_TESTS

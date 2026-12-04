@@ -1,0 +1,141 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+	"ddk_headers",
+	"ddk_module",
+)
+
+filegroup(
+	name = "adc.kconfig",
+	srcs =  ["Kconfig"],
+	visibility = [
+        	"//exynos/soc-series:__subpackages__",
+        	"//exynos/device:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "s2p_adc",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"s2p_adc.c",
+	],
+	out = "s2p_adc.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/mfd:s2p_mfd",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "main_pmic_adc",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+	],
+	conditional_srcs = {
+                "CONFIG_SOC_S5E9955":{
+                        True:[
+				"s2se910_adc.c",
+                        ],
+                },
+                "CONFIG_SOC_S5E9965":{
+                        True:[
+				"s2se912_adc.c",
+                        ],
+                },
+                "CONFIG_SOC_S5E8865":{
+                        True:[
+				"s2mpu15_adc.c",
+                        ],
+                },
+        },
+	out = "main_pmic_adc.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/esca:exynos-esca",
+		":s2p_adc",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "main_pmic_adc.acpm",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+	],
+	conditional_srcs = {
+                "CONFIG_SOC_S5E8535":{
+                        True:[
+				"s2mpu15_adc.c",
+                        ],
+                },
+		"CONFIG_SOC_S5E8365":{
+                        True:[
+				"s2mpu15_adc.c",
+                        ],
+                },
+        },
+	out = "main_pmic_adc.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/acpm:exynos-acpm",
+		":s2p_adc",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "rf_pmic_adc",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+	],
+	conditional_srcs = {
+                "CONFIG_SOC_S5E9955":{
+                        True:[
+				"s2rp910_adc.c",
+                        ],
+                },
+                "CONFIG_SOC_S5E9965":{
+                        True:[
+				"s2rp910_adc.c",
+                        ],
+                },
+        },
+	out = "rf_pmic_adc.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/esca:exynos-esca",
+		":s2p_adc",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+        name = "exynos_adc_ext",
+        kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+        srcs = [
+                "exynos_adc.c",
+        ],
+        out = "exynos_adc_ext.ko",
+        deps = [
+                "//exynos/soc-series/common:exynos_soc_ddk_header",
+        ],
+        visibility = [
+                "//exynos/device:__subpackages__",
+                "//exynos/soc-series:__subpackages__",
+        ],
+)
+

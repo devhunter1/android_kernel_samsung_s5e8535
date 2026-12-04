@@ -1,0 +1,48 @@
+load("//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "s5m3500x.kconfig",
+    srcs = ["Kconfig"],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_headers(
+    name = "s5m3500x.headers",
+    hdrs = glob([
+        "*.h",
+    ]),
+    includes = ["."],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "s5m3500x",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+        "s5m3500x-jack-common.c",
+        "s5m3500x-jack.c",
+        "s5m3500x.c",
+    ],
+    hdrs = [
+        ":s5m3500x.headers",
+    ],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/sound/soc/samsung/exynos/abox:abox",
+    ],
+    out = "snd-soc-s5m3500x.ko",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+

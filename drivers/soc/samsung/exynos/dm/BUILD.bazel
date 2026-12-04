@@ -1,0 +1,89 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "exynos-esca-dm.kconfig",
+    srcs = ["Kconfig"],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "exynos-esca-dm_src",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+    ],
+    conditional_srcs={
+	"CONFIG_SOC_S5E9955":{
+		True:[
+		"exynos-esca_dm.c",
+		],
+	},
+	"CONFIG_SOC_S5E9965":{
+		True:[
+		"exynos-esca_dm.c",
+		],
+	},
+	"CONFIG_SOC_S5E8865":{
+		True:[
+		"exynos-esca_dm.c",
+		],
+	},
+	"CONFIG_SOC_S5E8535":{
+		True:[
+		"exynos-dm.c",
+		],
+	},
+	"CONFIG_SOC_S5E8365":{
+                True:[
+                "exynos-dm.c",
+                ],
+        },
+    },
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/esca:exynos-esca",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/acpm:exynos-acpm",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/cal-if:cmupmucal",
+	"//exynos/soc-series/common/drivers/soc/samsung/cpupm:exynos-cpupm",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+    ],
+    out = "exynos-esca-dm.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_exynos-esca-dm",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "exynos-esca-dm_enabled",
+	flag_values = {":enable_exynos-esca-dm": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos-esca-dm",
+	actual = select({
+			":exynos-esca-dm_enabled": ":exynos-esca-dm_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)

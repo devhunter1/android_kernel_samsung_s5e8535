@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+subdir-ccflags-y += -I$(srctree)
+
+#CPUIDLE
+obj-$(CONFIG_EXYNOS_IDLE_LAT)	+= exynos-idle-lat.o
+
+# HW Decomp
+obj-$(CONFIG_VENDOR_ZRAM_LZO_HW_DECOMP)	+= hwdecomp/
+
+obj-y				+= test/

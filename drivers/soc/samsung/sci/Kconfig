@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: GPL-2.0
+#
+# Samsung SoC drivers
+#
+
+config EXYNOS_SCI
+	tristate "EXYNOS SCI interface driver support"
+	help
+	Enable exynos sci interface driver support
+
+config BUS_EXYNOS_KUNIT_TEST
+	tristate "Kunit test for EXYNOS SCI interface driver" if !KUNIT_ALL_TESTS
+	depends on KUNIT
+	default KUNIT_ALL_TESTS
+	help
+	Test for exynos sci interface driver
+
+config EXYNOS_LLCGOV
+	tristate "EXYNOS SCI governor support"
+	depends on EXYNOS_SCI
+	help
+	Enable exynos sci governor support
+

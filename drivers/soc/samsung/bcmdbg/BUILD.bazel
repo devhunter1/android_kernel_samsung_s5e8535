@@ -1,0 +1,85 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+	"ddk_headers",
+	"ddk_module",
+)
+
+filegroup(
+	name = "exynos-bcm.kconfig",
+	srcs = ["Kconfig"],
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+	],
+)
+
+ddk_headers(
+	name = "exynos-bcm.ddk_header",
+	hdrs = [
+		"exynos-bcm_dbg.h"
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "exynos-bcm_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"exynos-bcm_dbg.c",
+		"exynos-bcm_dbg-dt.c",
+	],
+	conditional_srcs = {
+		"CONFIG_EXYNOS_BCM_DBG_DUMP":{
+			True:[
+				"exynos-bcm_dbg-dump.c",
+			],
+		},
+	},
+	hdrs = [":exynos-bcm.ddk_header"],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/esca:exynos-esca",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/cal-if:cmupmucal",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+                "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:exynos-itmon",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/exynos-pd:exynos-pd",
+                "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:exynos-adv-tracer",
+		"//exynos/soc-series/common/drivers/soc/samsung/cpupm:exynos-cpupm",
+	],
+	out = "exynos-bcm.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/external-modules:__subpackages__",
+	],
+)
+
+bool_flag(
+	name = "enable_exynos-bcm",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "exynos-bcm_enabled",
+	flag_values = {":enable_exynos-bcm": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos-bcm",
+	actual = select({
+			":exynos-bcm_enabled": ":exynos-bcm_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)

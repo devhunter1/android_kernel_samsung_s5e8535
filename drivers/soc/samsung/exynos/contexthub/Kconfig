@@ -1,0 +1,28 @@
+config CONTEXTHUB
+	tristate "contexthub"
+	default N
+	help
+	  Enable support for the nanohub sensorhub driver.
+
+	  This driver supports the android nanohub sensorhub.
+
+	  If in doubt, say N here.
+
+if CONTEXTHUB
+
+config NANOHUB_IPC
+	bool "Nanohub IPC"
+	default Y
+	help
+	  Enable nanohub IPC support.
+
+	  If in doubt, say Y here.
+
+config SENSOR_DRV
+	bool "Sensor driver to support exynos sensor Hal"
+	default N
+	help
+	  Enable sensorhub hal support.
+
+
+endif # CONTEXTHUB

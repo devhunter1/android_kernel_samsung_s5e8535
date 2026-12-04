@@ -1,0 +1,88 @@
+load("//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "cs35l43.kconfig",
+    srcs = ["Kconfig"],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_headers(
+    name = "cs35l43.headers",
+    hdrs = glob([
+        "*.h",
+	"include/**/*.h",
+    ]),
+    includes = ["."],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "cs35l43_i2c",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+        "cs35l43-i2c.c",
+        "cs35l43.c",
+        "cs35l43-tables.c",
+    ],
+    hdrs = [
+        ":cs35l43.headers",
+    ],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+	"//exynos/soc-series/common/sound/soc/codecs/cs35l43:wm_adsp",
+    ],
+    out = "snd-soc-cs35l43-i2c.ko",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "cs35l43_spi",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+        "cs35l43-spi.c",
+        "cs35l43.c",
+        "cs35l43-tables.c",
+    ],
+    hdrs = [
+        ":cs35l43.headers",
+    ],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/sound/soc/codecs/cs35l43:wm_adsp",
+    ],
+    out = "snd-soc-cs35l43-spi.ko",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+
+ddk_module(
+    name = "wm_adsp",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+        "wm_adsp.c",
+    ],
+    hdrs = [":cs35l43.headers"],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+    ],
+    out = "snd-soc-wm-adsp.ko",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)

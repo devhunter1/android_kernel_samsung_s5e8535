@@ -1,0 +1,246 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "exynos-devfreq.kconfig",
+    srcs = ["Kconfig"],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "exynos-devfreq_src",
+    srcs = [
+        "exynos-devfreq.c",
+        "governor_nop.c",
+    ],
+    out = "exynos_devfreq.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/cpupm:exynos-cpupm",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/pm_qos:exynos-pm-qos",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/cal-if:cmupmucal",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/ect_parser:ect_parser",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/esca:exynos-esca",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/dm:exynos-esca-dm",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/exynos-pd:exynos-pd",
+		"//exynos/soc-series/common/drivers/thermal:exynos_thermal_v2",
+		"//exynos/soc-series/common/sound/soc/samsung/exynos/abox:abox",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_exynos-devfreq",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "exynos-devfreq_enabled",
+	flag_values = {":enable_exynos-devfreq": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos-devfreq",
+	actual = select({
+			":exynos-devfreq_enabled": ":exynos-devfreq_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "exynos-acpm-devfreq_src",
+    srcs = [
+        "acpm/exynos-devfreq.c",
+        "acpm/governor_simpleinteractive.c",
+    ],
+
+    out = "exynos_devfreq.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/cpupm:exynos-cpupm",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/pm_qos:exynos-pm-qos",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/cal-if:cmupmucal",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/ect_parser:ect_parser",
+                "//exynos/soc-series/common/drivers/soc/samsung/exynos/acpm:exynos-acpm",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/dm:exynos-esca-dm",
+                "//exynos/soc-series/common/drivers/soc/samsung/exynos/exynos-wow:exynos-wow",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/exynos-pd:exynos-pd",
+		"//exynos/soc-series/common/sound/soc/samsung/exynos/abox:abox",
+		"//exynos/soc-series/common/kernel/sched/ems:ems",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_exynos-acpm-devfreq",
+	build_setting_default = False,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "exynos-acpm-devfreq_enabled",
+	flag_values = {":enable_exynos-acpm-devfreq": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos-acpm-devfreq",
+	actual = select({
+			":exynos-acpm-devfreq_enabled": ":exynos-acpm-devfreq_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_headers(
+	name = "lealt.ddk_header",
+	hdrs = glob([
+		"lealt.h",
+	]),
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+	],
+)
+
+ddk_module(
+    name = "exynos-devfreq.test",
+    srcs = [
+        "test/exynos-devfreq-test.c",
+    ],
+    out = "dvfs_exynos_test.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        ":exynos-devfreq",
+	":exynos-acpm-devfreq",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "lealt-mon_src",
+    srcs = [
+        "lealt-mon.c",
+    ],
+	hdrs = [":lealt.ddk_header"],
+    out = "lealt-mon.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/kernel/sched/ems:ems",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_lealt-mon",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "lealt-mon_enabled",
+	flag_values = {":enable_lealt-mon": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "lealt-mon",
+	actual = select({
+			":lealt-mon_enabled": ":lealt-mon_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "lealt-gov_src",
+    srcs = [
+        "lealt-gov.c",
+    ],
+	hdrs = [":lealt.ddk_header"],
+    out = "lealt-gov.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/mifgov:exynos-mifgov",
+        "//exynos/soc-series/common/drivers/soc/samsung/sci:exynos-sci",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/exynos-wow:exynos-wow",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/pm_qos:exynos-pm-qos",
+		"//exynos/soc-series/common/drivers/soc/samsung/cpupm:exynos-cpupm",
+		"//exynos/soc-series/common/drivers/cpufreq:exynos-cpufreq",
+		"//exynos/soc-series/common/kernel/sched/ems:ems",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/profiler:exynos-main-profiler",
+		":exynos-devfreq",
+		":lealt-mon",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_lealt-gov",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "lealt-gov_enabled",
+	flag_values = {":enable_lealt-gov": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "lealt-gov",
+	actual = select({
+			":lealt-gov_enabled": ":lealt-gov_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)

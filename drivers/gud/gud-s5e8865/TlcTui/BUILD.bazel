@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+ddk_headers(
+    name = "t-base-tui.ddk_header",
+    hdrs = glob([
+        "*.h",
+        "inc/*.h",
+        "public/*.h",
+    ]),
+    includes = [".", "inc", "public",],
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "t-base-tui",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = glob(["*.c",]),
+    hdrs = [":t-base-tui.ddk_header",],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/gud:mcDrvModule",
+	"//exynos/soc-series/common/drivers/dpu:dpu",
+    ],
+    copts = [
+        "-DUSE_DMA_HEAP_ALLOC",
+    ],
+    out = "t-base-tui.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)

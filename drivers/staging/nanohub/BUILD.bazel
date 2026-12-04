@@ -1,0 +1,150 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+    "ddk_module",
+)
+
+filegroup(
+    name = "nanohub.kconfig",
+    srcs = ["Kconfig"],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "nanohub_src",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+        "chub_bootup.c",
+        "chub.c",
+        "chub_dbg.c",
+        "chub_exynos.c",
+        "chub_ipc_if.c",
+        "chub_log.c",
+        "comms.c",
+        "ipc_chub_ap.c",
+        "ipc_chub.c",
+        "ipc_common.c",
+        "ipc_hw.c",
+        "main.c",
+    ],
+    hdrs = [
+        "ipc_chub.h",
+        "ipc_hw.h",
+        "ipc_common.h",
+        "ipc_type.h",
+        "chub.h",
+        "comms.h",
+        "main.h",
+        "chub_log.h",
+        "ipc_chub_ap.h",
+        "chub_exynos.h",
+        "chub_dbg.h",
+    ],
+    conditional_srcs = {
+        "CONFIG_SOC_S5E9955":{
+            True:[
+                "s5e9955.h",
+            ],
+        },
+        "CONFIG_SOC_S5E9965":{
+            True:[
+                "s5e9965.h",
+            ],
+        },
+        "CONFIG_SOC_S5E8365":{
+            True:[
+                "s5e8365.h",
+            ],
+        },
+    },
+    out = "nanohub.ko",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/pm_qos:exynos-pm-qos",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/cal-if:cmupmucal",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/chip-id:chipid.v2",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:exynos-itmon",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/exynos-el2:exynos-s2mpu",
+    ],
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+        name = "chub_exynos.test_src",
+        kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+        srcs = [
+            "test/user_to_reg_test.c",
+        ],
+        hdrs = ["test/user_to_reg_test.h"],
+        out = "chub_exynos_test.ko",
+        deps = [
+                "//exynos/soc-series/common:exynos_soc_ddk_header",
+                "//exynos/soc-series/common/drivers/staging/nanohub:nanohub",
+        ],
+        visibility = [
+                "//exynos/device:__subpackages__",
+                "//exynos/soc-series:__subpackages__",
+                "//exynos/external-modules:__subpackages__",
+        ],
+
+        includes = ["test"],
+)
+
+bool_flag(
+        name = "enable_nanohub",
+        build_setting_default = True,
+        visibility = ["//visibility:private"],
+)
+
+config_setting(
+        name = "nanohub_enabled",
+        flag_values = {":enable_nanohub": "1"},
+        visibility = ["//visibility:private"],
+)
+
+alias(
+        name = "nanohub",
+        actual = select({
+                        ":nanohub_enabled": ":nanohub_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+        }),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+bool_flag(
+        name = "enable_chub_exynos.test",
+        build_setting_default = True,
+        visibility = ["//visibility:private"],
+)
+
+config_setting(
+        name = "chub_exynos.test_enabled",
+        flag_values = {":enable_chub_exynos.test": "1"},
+        visibility = ["//visibility:private"],
+)
+
+alias(
+        name = "chub_exynos.test",
+        actual = select({
+                        ":chub_exynos.test_enabled": ":chub_exynos.test_src",
+                        "//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+        }),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)

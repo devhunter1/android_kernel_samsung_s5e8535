@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+	# include "kleaf:kernel.bzl" to use ddk header and ddk_module
+	"ddk_headers",
+	"ddk_module",
+)
+
+# Set Kconfig as filegroup to register it on "exynos.soc_kconfig"
+# name: filegroup name. Other Bazel modules can find this filegroup by this name.
+# srcs: files to include.
+# visibility: Filegroup public attribute setting. Add soc-series and device.
+filegroup(
+    name = "stm.kconfig",
+    srcs = glob([
+        "**/Kconfig",
+    ]),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_headers(
+    name = "stm.ddk_header",
+    hdrs = [
+        "stm.h"
+    ],
+    visibility = [
+       "//exynos/device:__subpackages__",
+       "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+	name = "stm",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"core.c",
+		"ftrace.c",
+		"p_basic.c",
+		"policy.c",
+	],
+	hdrs = [":stm.ddk_header"],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+    ],
+    out = "stm.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)

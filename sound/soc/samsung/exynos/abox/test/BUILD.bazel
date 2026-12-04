@@ -1,0 +1,60 @@
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("//build/kernel/kleaf:kernel.bzl",
+    "ddk_module",
+)
+
+filegroup(
+    name = "audio_exynos_test.kconfig",
+    srcs = ["Kconfig"],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "audio_exynos_test_src",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    conditional_srcs = {
+        "CONFIG_AUDIO_EXYNOS_KUNIT_TEST":{
+            True:[
+                "audio_exynos_test.c",
+                "audio_exynos_test.h",
+            ],
+        },
+    },
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/sound/soc/samsung/exynos/abox:abox",
+    ],
+    out = "audio_exynos_test.ko",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_audio_exynos_test",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "audio_exynos_test_enabled",
+	flag_values = {":enable_audio_exynos_test": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "audio_exynos_test",
+	actual = select({
+			":audio_exynos_test_enabled": ":audio_exynos_test_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)

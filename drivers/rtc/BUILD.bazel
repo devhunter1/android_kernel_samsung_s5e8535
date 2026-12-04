@@ -1,0 +1,77 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+	"ddk_module",
+)
+
+filegroup(
+	name = "rtc.kconfig",
+	srcs =  ["Kconfig"],
+	visibility = [
+        	"//exynos/soc-series:__subpackages__",
+        	"//exynos/device:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "s2p_rtc",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"s2p_rtc.c",
+	],
+	out = "s2p_rtc.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/mfd:s2p_mfd",
+		"//exynos/soc-series/common/drivers/regulator:pmic_class",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "main_pmic_rtc",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+	],
+	conditional_srcs = {
+                "CONFIG_SOC_S5E9955":{
+                        True:[
+				"s2se910_rtc.c",
+                        ],
+                },
+                "CONFIG_SOC_S5E9965":{
+                        True:[
+				"s2se912_rtc.c",
+                        ],
+                },
+                "CONFIG_SOC_S5E8865":{
+                        True:[
+				"s2mpu15_rtc.c",
+                        ],
+                },
+		"CONFIG_SOC_S5E8535":{
+                        True:[
+				"s2mpu15_rtc.c",
+                        ],
+                },
+		"CONFIG_SOC_S5E8365":{
+                        True:[
+				"s2mpu15_rtc.c",
+                        ],
+                },
+        },
+	out = "main_pmic_rtc.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		":s2p_rtc",
+		"//exynos/soc-series/common/drivers/mfd:s2p_mfd",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)

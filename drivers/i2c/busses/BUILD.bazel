@@ -1,0 +1,108 @@
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("//build/kernel/kleaf:kernel.bzl", "ddk_module")
+
+filegroup(
+    name = "i2c.kconfig",
+    srcs = ["Kconfig"],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "i2c-exynos5.ext_src",
+    srcs = [
+        "i2c-exynos5-ext.c",
+    ],
+    out = "i2c-exynos5-ext.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+	"//exynos/soc-series/common/drivers/soc/samsung/cpupm:exynos-cpupm",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+bool_flag(
+        name = "enable_i2c-exynos5.ext",
+        build_setting_default = True,
+        visibility = ["//visibility:private"],
+)
+
+config_setting(
+        name = "i2c-exynos5.ext_enabled",
+        flag_values = {":enable_i2c-exynos5.ext": "1"},
+        visibility = ["//visibility:private"],
+)
+
+alias(
+        name = "i2c-exynos5.ext",
+        actual = select({
+                        ":i2c-exynos5.ext_enabled": ":i2c-exynos5.ext_src",
+                        "//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+        }),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "i2c-exynos5.ext-test",
+    srcs = [
+        "test/i2c-exynos5-ext_test.c",
+    ],
+    out = "hsi2c_exynos_test.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        ":i2c-exynos5.ext",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "esca_mfd_bus_src",
+    srcs = [
+        "esca-mfd-bus.c",
+    ],
+    out = "esca-mfd-bus.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_esca_mfd_bus",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "esca_mfd_bus_enabled",
+	flag_values = {":enable_esca_mfd_bus": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "esca_mfd_bus",
+	actual = select({
+			":esca_mfd_bus_enabled": ":esca_mfd_bus_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)

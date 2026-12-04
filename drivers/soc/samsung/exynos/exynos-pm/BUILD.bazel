@@ -1,0 +1,114 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+	"ddk_headers",
+	"ddk_module",
+)
+
+filegroup(
+	name = "exynos-pm.kconfig",
+	srcs = ["Kconfig"],
+	visibility = [
+	"//exynos/soc-series:__subpackages__",
+	"//exynos/device:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "exynos-pm_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"exynos-pm.c",
+	],
+	out = "exynos-pm.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+        	"//exynos/soc-series/common/drivers/soc/samsung/exynos/esca:exynos-esca",
+	        "//exynos/soc-series/common/drivers/soc/samsung/exynos/esca/plugins:exynos-flexpmu-dbg",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/acpm:exynos-acpm",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/acpm:exynos-flexpmu-dbg",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/pmu-if:exynos-pmu-if",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/exynos-pm:exynos-s2i",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/cal-if:cmupmucal",
+        	"//exynos/soc-series/common/drivers/pinctrl/samsung:pinctrl-samsung-ext",
+		"//exynos/soc-series/common/drivers/phy/samsung/usb:phy-exynos-usbdrd-super",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+bool_flag(
+	name = "enable_exynos-pm",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "exynos-pm_enabled",
+	flag_values = {":enable_exynos-pm": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos-pm",
+	actual = select({
+			":exynos-pm_enabled": ":exynos-pm_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+	name = "exynos-s2i_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"exynos-s2i.c",
+	],
+	out = "exynos-s2i.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/cal-if:cmupmucal",
+        	"//exynos/soc-series/common/drivers/soc/samsung/exynos/esca:exynos-esca",
+	        "//exynos/soc-series/common/drivers/soc/samsung/exynos/esca/plugins:exynos-flexpmu-dbg",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/acpm:exynos-acpm",
+                "//exynos/soc-series/common/drivers/soc/samsung/exynos/acpm:exynos-flexpmu-dbg",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/pmu-if:exynos-pmu-if",
+		"//exynos/soc-series/common/drivers/soc/samsung/cpu-phyid:exynos-cpu-phyid",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+bool_flag(
+	name = "enable_exynos-s2i",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "exynos-s2i_enabled",
+	flag_values = {":enable_exynos-s2i": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos-s2i",
+	actual = select({
+			":exynos-s2i_enabled": ":exynos-s2i_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)

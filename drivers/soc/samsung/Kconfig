@@ -5,74 +5,48 @@
 menuconfig SOC_SAMSUNG
 	bool "Samsung SoC driver support" if COMPILE_TEST
 
-if SOC_SAMSUNG
-
-# There is no need to enable these drivers for ARMv8
-config EXYNOS_ASV_ARM
-	bool "Exynos ASV ARMv7-specific driver extensions" if COMPILE_TEST
-	depends on EXYNOS_CHIPID
-
-config EXYNOS_CHIPID
-	tristate "Exynos ChipID controller and ASV driver"
-	depends on ARCH_EXYNOS || COMPILE_TEST
-	default ARCH_EXYNOS
-	select EXYNOS_ASV_ARM if ARM && ARCH_EXYNOS
-	select MFD_SYSCON
-	select SOC_BUS
+config SOC_S5E9945
+	bool "Samsung S5E9945"
+	select ARCH_EXYNOS
 	help
-	  Support for Samsung Exynos SoC ChipID and Adaptive Supply Voltage.
-	  This driver can also be built as module (exynos_chipid).
+	Support Samsung SOC S5E9945.
 
-config EXYNOS_USI
-	tristate "Exynos USI (Universal Serial Interface) driver"
-	default ARCH_EXYNOS && ARM64
-	depends on ARCH_EXYNOS || COMPILE_TEST
-	select MFD_SYSCON
+config EXYNOS_BCM_DBG
+	tristate "EXYNOS_BCM_DBG driver support"
 	help
-	  Enable support for USI block. USI (Universal Serial Interface) is an
-	  IP-core found in modern Samsung Exynos SoCs, like Exynos850 and
-	  ExynosAutoV9. USI block can be configured to provide one of the
-	  following serial protocols: UART, SPI or High Speed I2C.
+	  Enable exynos-bcm_dbg driver support
 
-	  This driver allows one to configure USI for desired protocol, which
-	  is usually done in USI node in Device Tree.
-
-config EXYNOS_PMU
-	bool "Exynos PMU controller driver" if COMPILE_TEST
-	depends on ARCH_EXYNOS || ((ARM || ARM64) && COMPILE_TEST)
-	select EXYNOS_PMU_ARM_DRIVERS if ARM && ARCH_EXYNOS
-	select MFD_CORE
-	select REGMAP_MMIO
-
-# There is no need to enable these drivers for ARMv8
-config EXYNOS_PMU_ARM_DRIVERS
-	bool "Exynos PMU ARMv7-specific driver extensions" if COMPILE_TEST
-	depends on EXYNOS_PMU
-
-config SAMSUNG_PM_CHECK
-	bool "S3C2410 PM Suspend Memory CRC"
-	depends on PM && (ARCH_S3C64XX || ARCH_S5PV210)
-	select CRC32
+config EXYNOS_BCM_DBG_GNR
+	tristate "EXYNOS_BCM_DBG_GNR driver support"
 	help
-	  Enable the PM code's memory area checksum over sleep. This option
-	  will generate CRCs of all blocks of memory, and store them before
-	  going to sleep. The blocks are then checked on resume for any
-	  errors.
+	  Enable exynos-bcm_dbg driver support
 
-	  Note, this can take several seconds depending on memory size
-	  and CPU speed.
-
-config SAMSUNG_PM_CHECK_CHUNKSIZE
-	int "S3C2410 PM Suspend CRC Chunksize (KiB)"
-	depends on PM && SAMSUNG_PM_CHECK
-	default 64
+config EXYNOS_BCM_TIME_SYNC
+	depends on EXYNOS_BCM_DBG
+	default n
+	bool "EXYNOS_BCM_TIME_SYNC support"
 	help
-	  Set the chunksize in Kilobytes of the CRC for checking memory
-	  corruption over suspend and resume. A smaller value will mean that
-	  the CRC data block will take more memory, but will identify any
-	  faults with better precision.
+	  Enable exynos-bcm_dbg time sync support
 
-config EXYNOS_REGULATOR_COUPLER
-	bool "Exynos SoC Regulator Coupler" if COMPILE_TEST
-	depends on ARCH_EXYNOS || COMPILE_TEST
-endif
+config EXYNOS_BCM_DBG_AUTO
+	tristate "EXYNOS_BCM_DBG_AUTO support"
+	default n
+	depends on EXYNOS_BCM_DBG
+	depends on !(USE_SIGNED_BINARY)
+	help
+	  Enable exynos-bcm_dbg_auto support
+
+config EXYNOS_BCM_DBG_DUMP
+	tristate "EXYNOS_BCM_DBG dump support"
+	depends on EXYNOS_BCM_DBG
+	help
+	  Enable exynos-bcm_dbg dump support
+
+config EXYNOS_IDLE_LAT
+	tristate "Exynos CPUIDLE latency test support"
+	depends on ARCH_EXYNOS && EXYNOS_CPUPM
+	default n
+	help
+	  Support Exynos CPUIDLE latency test.
+
+source "$(KCONFIG_EXT_COMMON_PREFIX)drivers/soc/samsung/hwdecomp/Kconfig"

@@ -1,0 +1,66 @@
+load("//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "serial.kconfig",
+    srcs = ["Kconfig"],
+     visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_headers(
+    name = "exynos_serial.header",
+    hdrs = [
+        "exynos_tty.h",
+    ],
+    includes = ["."],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "exynos_serial",
+    srcs = [
+        "exynos_tty.c",
+    ],
+    hdrs = [":exynos_serial.header"],
+    out = "exynos_tty.ko",
+    kconfig = "Kconfig",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+	"//exynos/soc-series/common/drivers/soc/samsung/cpupm:exynos-cpupm",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "exynos_serial.test",
+    includes = ["test","."],
+    srcs = [
+        "test/exynos-tty_test.h",
+        "test/exynos-tty_test.c",
+    ],
+    hdrs = [":exynos_serial.header"],
+    out = "uart_exynos_test.ko",
+    kconfig = ":Kconfig",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        ":exynos_serial",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+

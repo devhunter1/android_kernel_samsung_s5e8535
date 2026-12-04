@@ -1,0 +1,181 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+	"ddk_headers",
+	"ddk_module",
+)
+
+filegroup(
+	name = "ems.kconfig",
+	srcs = glob([
+		"**/Kconfig"
+	]),
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+	],
+)
+
+ddk_headers(
+	name = "ems.ddk_header",
+	hdrs = [
+		"dslt.h",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "ems_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"perf_events.c",
+		"dslt.c",
+		"hook.c",
+		"main.c",
+		"multi_load.c",
+		"profile.c",
+		"game/main.c",
+		"game/fps_profiler.c",
+		"game/task_profiler.c",
+		"game/cpu_profiler.c",
+		"game/profiler.c",
+		"game/cleave.c",
+		"game/dct.c",
+	],
+	hdrs = [":ems.ddk_header"],
+	conditional_srcs = {
+		"CONFIG_SCHED_EMS_CORE_SELECT" : {
+			True:[
+				"core-select-main.c",
+				"core.c",
+				"sysbusy.c",
+				"frt.c",
+				"balance.c",
+				"gsc.c",
+				"tune.c",
+			],
+		},
+		"CONFIG_SCHED_EMS_FREQ_SELECT" : {
+			True:[
+				"freq-select-main.c",
+				"cpufreq.c",
+				"freqboost.c",
+				"ego.c",
+				"energy_table.c",
+			],
+		},
+		"CONFIG_SCHED_EMS_IDLE_SELECT" : {
+			True:[
+				"idle-select-main.c",
+				"ecs.c",
+				"ecs_dynamic.c",
+				"halo.c",
+				"freq_variant.c",
+			],
+		},
+		"CONFIG_SCHED_EMS_PAGO" : {
+			True:[
+				"pago.c",
+			],
+		},
+		"CONFIG_SCHED_EMS_TASK_GROUP" : {
+			True:[
+				"taskgroup.c",
+			],
+		},
+		"CONFIG_SCHED_EMS_DSU_SLICE_DOWN" : {
+			True:[
+				"dsu_slice_down.c",
+			],
+		},
+	},
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/ect_parser:ect_parser",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/pmu-if:exynos-pmu-if",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/pm_qos:exynos-pm-qos",
+		"//exynos/soc-series/common/drivers/cpufreq:exynos-dsufreq",
+		"//exynos/soc-series/common/drivers/soc/samsung/cpu-phyid:exynos-cpu-phyid",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/cal-if:cmupmucal",
+		"//exynos/soc-series/common/drivers/soc/samsung/sci:exynos-sci",
+	],
+	out = "ems.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/external-modules:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "ems_exynos.test_src",
+	hdrs = [":ems.ddk_header"],
+	srcs = [
+		"test/freqboost_test.h",
+		"test/freqboost_test.c",
+	],
+	out = "ems_exynos_test.ko",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"ems",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+bool_flag(
+	name = "enable_ems_exynos.test",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "ems_exynos.test_enabled",
+	flag_values = {":enable_ems_exynos.test": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "ems_exynos.test",
+	actual = select({
+			":ems_exynos.test_enabled": ":ems_exynos.test_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_ems",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "ems_enabled",
+	flag_values = {":enable_ems": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "ems",
+	actual = select({
+			":ems_enabled": ":ems_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)

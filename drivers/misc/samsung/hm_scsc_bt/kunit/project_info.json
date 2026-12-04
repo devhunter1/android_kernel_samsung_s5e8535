@@ -1,0 +1,18 @@
+{
+    "PROJECT_NAME": "BT_DD",
+    "SRC_PATH": "kernel/exynos/soc-series/common/drivers/misc/samsung/hm_scsc_bt",
+    "SRC_LANG": "c",
+    "BUILD_PATH": "kernel/kernel-6.12",
+    "SCM_TYPE": "git",
+    "SCM_REPO": "ssh://yunfei.ma@10.227.36.179:29418/product/exynos/soc-series/common",
+    "SCM_BRANCH": "master",
+    "SCM_KEY": "I3e119560308292990b35e38b4511151b7508696e",
+    "EXECUTE_TIME": "2026-02-02 14:34:46",
+    "TESTED_LINE_CNT": 2009,
+    "TOTAL_LINE_CNT": 2217,
+    "TESTED_FUNCTION_CNT": 110,
+    "TOTAL_FUNCTION_CNT": 110,
+    "PASSED_TEST_CASE_CNT": 79,
+    "TOTAL_TEST_CASE_CNT": 79,
+    "TEST_TOOL_NAME": "lcov"
+}

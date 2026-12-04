@@ -1,0 +1,10 @@
+#
+# SPDX-License-Identifier: GPL-2.0
+#
+
+config EXYNOS_MPAM_POLICY
+	tristate "MPAM policy module"
+	depends on EXYNOS_MPAM_ARCH
+	help
+	  This option supports Exynos mpam.
+

@@ -1,0 +1,72 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+	"ddk_headers",
+	"ddk_module",
+)
+
+filegroup(
+	name = "xperf.kconfig",
+	srcs = glob([
+		"**/Kconfig"
+	]),
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "xperf_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"prof.c",
+		"core.c",
+		"main.c",
+		"memcpy.c",
+		"core.h",
+	],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/kernel/sched/ems:ems",
+		"//exynos/soc-series/common/drivers/soc/samsung/ufcc:exynos-ufcc",
+		"//exynos/soc-series/common/drivers/cpufreq:exynos-dsufreq",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/cal-if:cmupmucal",
+		"//exynos/soc-series/common/drivers/soc/samsung/afm:exynos-afm",
+		"//exynos/soc-series/common/drivers/devfreq:exynos-devfreq",
+		"//exynos/soc-series/common/drivers/devfreq:exynos-acpm-devfreq",
+		"//exynos/soc-series/common/drivers/soc/samsung/sci:exynos-sci",
+	],
+	out = "xperf.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/external-modules:__subpackages__",
+	],
+)
+
+bool_flag(
+	name = "enable_xperf",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "xperf_enabled",
+	flag_values = {":enable_xperf": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "xperf",
+	actual = select({
+			":xperf_enabled": ":xperf_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)

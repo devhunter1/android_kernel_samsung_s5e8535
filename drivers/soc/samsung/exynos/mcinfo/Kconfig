@@ -1,0 +1,8 @@
+config EXYNOS_MCINFO
+        tristate "Exynos memory controller information"
+
+config MCINFO_SYSFS
+        bool "Exynos memory controller information sysfs"
+        depends on EXYNOS_MCINFO
+        default y if SYSFS
+

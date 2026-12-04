@@ -1,0 +1,256 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "dpu.kconfig",
+    srcs = [
+        "Kconfig",
+        ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_headers(
+    name = "dpu.ddk_header",
+    hdrs = glob(["**/*.h"], exclude = ["panel/*.h"]),
+    includes = [
+        ".",
+        "cal_common",
+        "mcd_cal",
+        "displayport",
+        "include",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_headers(
+        name = "dpu.stub",
+        hdrs = [
+        ":dpu.ddk_header",
+        "//exynos/soc-series/common/drivers/dpu/panel:dpu_panel.ddk_header",
+        ],
+        visibility = ["//visibility:public"]
+)
+
+ddk_module(
+    name = "dpu_src",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+        "exynos_drm_drv.c",
+        "exynos_drm_fb.c",
+        "exynos_drm_format.c",
+        "exynos_drm_crtc.c",
+        "exynos_drm_plane.c",
+        "exynos_drm_encoder.c",
+        "exynos_drm_connector.c",
+        "exynos_drm_debug.c",
+        "exynos_drm_gem.c",
+        "exynos_drm_tui.c",
+        "exynos_drm_partial.c",
+        "exynos_drm_recovery.c",
+        "exynos_drm_freq_hop.c",
+        "exynos_drm_dsc.c",
+        "exynos_drm_hibernation.c",
+        "exynos_drm_sfr_dma.c",
+        "exynos_drm_hwapg.c",
+        "exynos_drm_bridge.c",
+        "exynos_drm_self_refresh.c",
+        "exynos_drm_fence.c",
+    ],
+    conditional_srcs = {
+        "CONFIG_SOC_S5E9965": {
+            True: glob([
+                "cal_ts/*.c"
+            ],
+            exclude = [
+                "cal_ts/dp_reg.c",
+                ]),
+        },
+        "CONFIG_SOC_S5E9955": {
+            True: glob([
+                "cal_sl/*.c"
+            ],
+            exclude = [
+                "cal_sl/dp_reg.c",
+                ]),
+        },
+        "CONFIG_SOC_S5E8865": {
+            True: glob([
+            "cal_tr/*.c"
+            ],
+            exclude = [
+            "cal_tr/dp_reg.c",
+            ]),
+        },
+        "CONFIG_SOC_S5E8535": {
+            True: glob([
+            "cal_rc/*.c"
+            ],
+            exclude = [
+            "cal_rc/dp_reg.c",
+            ]),
+        },
+        "CONFIG_SOC_S5E8365": {
+            True: glob([
+                "cal_tl/*.c"
+            ],
+            exclude = [
+                "cal_tl/dp_reg.c",
+            ]),
+        },
+        "CONFIG_DRM_SAMSUNG_DECON":{
+            True: [
+                "exynos_drm_decon.c",
+            ],
+        },
+        "CONFIG_DRM_SAMSUNG_DPP":{
+            True: [
+                "exynos_drm_dpp.c",
+                "exynos_drm_dpuf.c",
+            ],
+        },
+        "CONFIG_DRM_SAMSUNG_DSI":{
+            True: [
+                "exynos_drm_dsim.c",
+            ],
+        },
+        "CONFIG_DRM_SAMSUNG_WB":{
+            True: [
+                "exynos_drm_writeback.c",
+            ],
+        },
+        "CONFIG_DRM_SAMSUNG_DP":{
+            True: [
+                "displayport/exynos_drm_dp.c",
+                "displayport/exynos_drm_dp_edid.c",
+                "displayport/exynos_drm_dp_hdcp13.c",
+                "displayport/exynos_drm_dp_hdcp22_if.c",
+                ],
+        },
+        "CONFIG_DRM_SAMSUNG_DP_S5E9965":{
+            True: [
+                "cal_ts/dp_reg.c",
+            ],
+        },
+        "CONFIG_DRM_SAMSUNG_DQE":{
+            True: [
+                "exynos_drm_dqe.c",
+            ],
+        },
+        "CONFIG_DRM_SAMSUNG_HDR":{
+            True: [
+                "exynos_drm_hdr.c",
+            ],
+        },
+        "CONFIG_EXYNOS_DMA_DSIMFC":{
+            True: [
+                "exynos_drm_dsimfc.c",
+            ],
+        },
+        "CONFIG_EXYNOS_DSIM_SYNC_CMD":{
+            True: [
+                "exynos_drm_dsim_sync_cmd.c",
+            ],
+        },
+        "CONFIG_EXYNOS_VMC":{
+            True:[
+                "exynos_drm_vmc.c",
+            ],
+        },
+        "CONFIG_EXYNOS_BTS":{
+            True: [
+                "exynos_drm_bts.c",
+                "exynos_drm_bts_hint.c",
+            ],
+        },
+        "CONFIG_EXYNOS_PROFILER_GPU":{
+            True: [
+                "exynos_drm_profiler.c",
+            ],
+        },
+        "CONFIG_DRM_MCD_COMMON":{
+            True: glob([
+                "mcd_cal/*.c"
+            ],
+            exclude = [
+                "mcd_cal/exynos_drm_hdr.c",
+            ]),
+        },
+    },
+    hdrs = [
+        ":dpu.ddk_header",
+        "//exynos/soc-series/common/drivers/dpu/panel:dpu_panel.ddk_header",
+    ],
+    includes = [
+        ".",
+    ],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/pm_qos:exynos-pm-qos",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/chip-id:chipid.v2",
+        "//exynos/soc-series/common/drivers/devfreq:exynos-devfreq",
+	"//exynos/soc-series/common/drivers/devfreq:exynos-acpm-devfreq",
+        "//exynos/soc-series/common/drivers/bts:exynos-bts",
+	    "//exynos/soc-series/common/drivers/soc/samsung/exynos/exynos-pd:exynos-pd",
+        "//exynos/soc-series/common/drivers/tsmux:tsmux",
+        "//exynos/soc-series/common/drivers/repeater:repeater",
+        "//exynos/soc-series/common/drivers/soc/samsung/cpupm:exynos-cpupm",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:exynos-itmon",
+        "//exynos/soc-series/common/drivers/iommu/samsung:iommu.v9",
+        "//exynos/soc-series/common/drivers/iommu/samsung:iommu.v8",
+        "//exynos/soc-series/common/drivers/usb/dwc3:dwc3-exynos-usb",
+#        "//exynos/soc-series/common/drivers/misc/samsung/ifconn:notifier_ifconn",
+#        "//exynos/soc-series/common/drivers/usb/typec/samsung:s2mf301_usbpd",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/exynos-hdcp:hdcp2",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/pmu-if:exynos-pmu-if",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/profiler:sgpu-profiler",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/profiler:exynos-main-profiler",
+        "//exynos/soc-series/common/drivers/soc/samsung/xperf:xperf",
+        "//exynos/soc-series/common/kernel/sched/ems:ems",
+        "//exynos/soc-series/common/sound/usb:exynos-usb-audio-offloading",
+    ],
+    out = "exynos_drmdpu.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_dpu",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "dpu_enabled",
+	flag_values = {":enable_dpu": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "dpu",
+	actual = select({
+			":dpu_enabled": ":dpu_src",
+			"//conditions:default": "dpu.stub",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+

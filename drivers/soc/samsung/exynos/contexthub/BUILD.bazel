@@ -1,0 +1,165 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+    "ddk_module",
+)
+
+filegroup(
+    name = "contexthub.kconfig",
+    srcs = ["Kconfig"],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "contexthub_src",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+        "chub_boot.c",
+        "chub.c",
+        "debug.c",
+        "comms.c",
+        "mailbox_chub.c",
+        "mailbox.c",
+        "log.c",
+        "ipc_ap.c",
+        "ipc.c",
+        "main.c",
+        "chre.c",
+    ],
+    hdrs = [
+        "ipc_pal.h",
+        "ipc.h",
+        "debug.h",
+        "mailbox.h",
+        "mailbox_chub.h",
+        "comms.h",
+        "main.h",
+        "log.h",
+        "wakelock.h",
+        "chub.h",
+        "nanohub.h",
+        "soc.h",
+        "baaw.h",
+        "barac.h",
+        "barac_v2.h",
+        "utc.h",
+        "chre.h",
+    ],
+    conditional_srcs = {
+        "CONFIG_SOC_S5E8865":{
+            True:[
+                "s5e8865.h",
+            ],
+        },
+        "CONFIG_SOC_S5E9965":{
+            True:[
+                "s5e9965.h",
+            ],
+        },
+        "CONFIG_SOC_S5E8535":{
+            True:[
+                "s5e8535.h",
+            ],
+        },
+        "CONFIG_SOC_S5E8365":{
+            True:[
+                "s5e8365.h",
+            ],
+        },
+        "CONFIG_SHUB":{
+            True:[
+                "chub_shub.c",
+                "chub_shub.h",
+            ],
+        },
+    },
+    out = "contexthub.ko",
+    deps = [
+          "//exynos/soc-series/common:exynos_soc_ddk_header",
+          "//exynos/soc-series/common/drivers/soc/samsung/exynos/cal-if:cmupmucal",
+          "//exynos/soc-series/common/drivers/soc/samsung/exynos/chip-id:chipid.v2",
+          "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+          "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:exynos-itmon",
+          "//exynos/soc-series/common/drivers/soc/samsung/exynos/exynos-el2:exynos-s2mpu",
+          "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+    ],
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+        name = "chub_exynos.test_src",
+        kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+        srcs = [
+            "test/mailbox_get_stat_test.c",
+        ],
+        hdrs = ["test/mailbox_get_stat_test.h"],
+        out = "chub_exynos_test.ko",
+        deps = [
+                "//exynos/soc-series/common:exynos_soc_ddk_header",
+                "//exynos/soc-series/common/drivers/soc/samsung/exynos/contexthub:contexthub",
+        ],
+        visibility = [
+                "//exynos/device:__subpackages__",
+                "//exynos/soc-series:__subpackages__",
+                "//exynos/external-modules:__subpackages__",
+        ],
+
+        includes = ["test"],
+)
+
+bool_flag(
+        name = "enable_contexthub",
+        build_setting_default = True,
+        visibility = ["//visibility:private"],
+)
+
+config_setting(
+        name = "contexthub_enabled",
+        flag_values = {":enable_contexthub": "1"},
+        visibility = ["//visibility:private"],
+)
+
+alias(
+        name = "contexthub",
+        actual = select({
+                        ":contexthub_enabled": ":contexthub_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+        }),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+bool_flag(
+        name = "enable_chub_exynos.test",
+        build_setting_default = True,
+        visibility = ["//visibility:private"],
+)
+
+config_setting(
+        name = "chub_exynos.test_enabled",
+        flag_values = {":enable_chub_exynos.test": "1"},
+        visibility = ["//visibility:private"],
+)
+
+alias(
+        name = "chub_exynos.test",
+        actual = select({
+                        ":chub_exynos.test_enabled": ":chub_exynos.test_src",
+                        "//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+        }),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)

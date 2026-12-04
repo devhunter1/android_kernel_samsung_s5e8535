@@ -1,0 +1,223 @@
+load("//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+
+bool_flag(
+	name = "enable_ufs-exynos",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "ufs-exynos_enabled",
+	flag_values = {":enable_ufs-exynos": "1"},
+	visibility = ["//visibility:private"],
+)
+
+bool_flag(
+	name = "enable_ufs-exynos.test",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "ufs-exynos.test_enabled",
+	flag_values = {":enable_ufs-exynos.test": "1"},
+	visibility = ["//visibility:private"],
+)
+
+bool_flag(
+	name = "enable_fmp_exynos.test",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "fmp_exynos.test_enabled",
+	flag_values = {":enable_fmp_exynos.test": "1"},
+	visibility = ["//visibility:private"],
+)
+
+filegroup(
+    name = "ufs-exynos.kconfig",
+    srcs = ["Kconfig"],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_headers(
+    name = "ufs-exynos.headers",
+    hdrs = glob([
+        "*.h",
+        "s5e9955/*.h",
+        "s5e9965/*.h",
+        "s5e8865/*.h",
+        "s5e8535/*.h",
+        "s5e8365/*.h",
+    ]),
+    includes = [".",
+        "s5e9955",
+        "s5e9965",
+        "s5e8865",
+        "s5e8535",
+        "s5e8365",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "ufs-exynos_src",
+    hdrs = [":ufs-exynos.headers"],
+    srcs = [
+        "ufs-exynos.c",
+	"ufs-exynos-dbg.c",
+	"ufs-exynos-perf.c",
+	"ufs-exynos-perf-devfreq.c",
+	"ufs-exynos-perf-gear.c",
+    ],
+    conditional_srcs = {
+        "CONFIG_SOC_S5E9955":{
+            True:[
+		"s5e9955/ufs-cal-if.c",
+		"s5e9955/ufs-cal-snr-if.c",
+            ],
+        },
+        "CONFIG_SOC_S5E9965":{
+            True:[
+		"s5e9965/ufs-cal-if.c",
+		"s5e9965/ufs-cal-snr-if.c",
+            ],
+        },
+        "CONFIG_SOC_S5E8865":{
+            True:[
+		"s5e8865/ufs-cal-if.c",
+		"s5e8865/ufs-cal-snr-if.c",
+            ],
+        },
+        "CONFIG_SOC_S5E8535":{
+            True:[
+		"s5e8535/ufs-cal-if.c",
+		"s5e8535/ufs-cal-snr-if.c",
+            ],
+        },
+	"CONFIG_SOC_S5E8365":{
+            True:[
+		"s5e8365/ufs-cal-if.c",
+		"s5e8365/ufs-cal-snr-if.c",
+            ],
+        },
+	"CONFIG_SCSI_UFS_EXYNOS_SRPMB":{
+	    True:[
+	        "ufs-exynos-srpmb.c",
+	    ],
+	},
+        "CONFIG_SCSI_UFS_EXYNOS_FMP":{
+            True:[
+                "ufs-exynos-fmp.c",
+            ],
+         },
+    },
+    out = "ufs-exynos-core.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/pmu-if:exynos-pmu-if",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/chip-id:chipid.v2",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/pm_qos:exynos-pm-qos",
+        "//exynos/soc-series/common/drivers/devfreq:exynos-devfreq",
+	"//exynos/soc-series/common/drivers/devfreq:exynos-acpm-devfreq",
+	"//exynos/soc-series/common/drivers/cpufreq:freq-qos-tracer",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:exynos-itmon",
+	"//exynos/soc-series/common/drivers/soc/samsung/cpupm:exynos-cpupm",
+	"//exynos/soc-series/common/kernel/sched/ems:ems",
+	"//exynos/soc-series/common/drivers/soc/samsung/cpuhp:exynos-cpuhp",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+	"//exynos/device/erd/erd8365/drivers/ufs/host:ufs_sec",
+        "//exynos/soc-series/common/drivers/bts:exynos-bts",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+alias(
+	name = "ufs-exynos",
+	actual = select({
+			":ufs-exynos_enabled": ":ufs-exynos_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+	],
+)
+
+ddk_module(
+    name = "ufs-exynos.test_src",
+    srcs = [
+        "test/ufs_exynos_test.c",
+    ],
+    out = "ufs_exynos_test.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+	":ufs-exynos",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+alias(
+	name = "ufs-exynos.test",
+	actual = select({
+			":ufs-exynos.test_enabled": ":ufs-exynos.test_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+	],
+)
+
+ddk_module(
+    name = "fmp_exynos.test_src",
+    hdrs = glob([
+        "test/fmp_exynos_test.h",
+    ]),
+    srcs = [
+        "test/fmp_exynos_test.c",
+    ],
+    out = "fmp_exynos_test.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        ":ufs-exynos",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+alias(
+	name = "fmp_exynos.test",
+	actual = select({
+			":fmp_exynos.test_enabled": ":fmp_exynos.test_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+	],
+)

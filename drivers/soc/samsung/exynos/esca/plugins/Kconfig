@@ -1,0 +1,23 @@
+config ESCA_FLEXPMU_DBG
+        tristate "Exynos FLEXPMU debugging interface"
+	depends on SOC_S5E9955 || SOC_S5E8855
+	help
+	Support FLEXPMU for Exynos SoC.
+
+config EXYNOS_ESCA_PLGDBG
+	tristate "EXYNOS ESCA plugin debugfs support"
+	help
+	  Enable PLUGIN_DBG support
+
+config ESCA_SLEEP_PROFILER
+	bool "EXYNOS ESCA sleep latency calculation support"
+	default n
+	help
+		Enable ESCA_SLEEP_PROFILER
+
+config ESCA_SLEEP_TEST
+	bool "EXYNOS ESCA sleep test support"
+	default n
+	help
+		Enable ESCA_SLEEP_TEST
+

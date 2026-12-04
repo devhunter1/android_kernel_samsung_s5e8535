@@ -1,0 +1,3 @@
+obj-$(CONFIG_VTS_EXYNOS_KUNIT_TEST) += vts_exynos_test.o
+
+ccflags-y += -I $(src)/../

@@ -1,0 +1,41 @@
+load("//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "i3c.kconfig",
+    srcs = ["Kconfig"],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_headers(
+    name = "i3c-hci.headers",
+    hdrs = [
+        "i3c-hci-exynos.h",
+    ],
+    includes = ["."],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "i3c-hci",
+    hdrs = [":i3c-hci.headers"],
+    srcs = [
+        "i3c-hci-exynos.c",
+    ],
+    out = "i3c-hci-exynos.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)

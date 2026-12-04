@@ -1,0 +1,23 @@
+#
+# Hedgin Tactics System
+#
+
+menuconfig HTS
+	tristate "HTS driver support"
+	depends on ARCH_EXYNOS
+	default n
+	help
+	 Enable HTS driver support
+
+config HTS_EXT
+	bool "HTS Links with External Devices"
+	depends on HTS
+	default n
+	help
+	 Enable HTS Links with External Devices
+
+config HTS_EXYNOS_KUNIT_TEST
+	tristate "KUnit tests for HTS" if !KUNIT_ALL_TESTS
+	depends on KUNIT
+	depends on HTS
+	default KUNIT_ALL_TESTS

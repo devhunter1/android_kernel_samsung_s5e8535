@@ -1,0 +1,70 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+	"ddk_headers",
+	"ddk_module",
+)
+
+filegroup(
+	name = "samsung-pdma.kconfig",
+	srcs = ["Kconfig"],
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+	],
+)
+
+ddk_headers(
+	name = "samsung-pdma.ddk_header",
+	hdrs = [
+		"samsung-dmaengine.h"
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "samsung-pdma_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"samsung-pl330.c",
+		"samsung-pdma-interface.c",
+	],
+	hdrs = [":samsung-pdma.ddk_header"],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+	],
+		out = "samsung-pdma.ko",
+		visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+bool_flag(
+	name = "enable_samsung-pdma",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "samsung-pdma_enabled",
+	flag_values = {":enable_samsung-pdma": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "samsung-pdma",
+	actual = select({
+			":samsung-pdma_enabled": ":samsung-pdma_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)

@@ -1,0 +1,243 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("//build/kernel/kleaf:kernel.bzl",
+    "ddk_module",
+)
+
+load("@bazel_skylib//lib:selects.bzl", "selects")
+
+config_setting(
+    name = "ERD9955_BOARD",
+    flag_values = {
+        "//exynos/soc-series/common:exynos_kernel_build" : "//exynos/device/erd/erd9955:erd9955",
+    }
+)
+
+config_setting(
+    name = "ERD9965_BOARD",
+    flag_values = {
+        "//exynos/soc-series/common:exynos_kernel_build" : "//exynos/device/erd/erd9965:erd9965",
+    }
+)
+
+config_setting(
+    name = "ERD9965_16K_BOARD",
+    flag_values = {
+        "//exynos/soc-series/common:exynos_kernel_build" : "//exynos/device/erd/erd9965:erd9965_16k",
+    }
+)
+
+config_setting(
+    name = "ERD8865_BOARD",
+    flag_values = {
+        "//exynos/soc-series/common:exynos_kernel_build" : "//exynos/device/erd/erd8865:erd8865",
+    }
+)
+
+config_setting(
+    name = "ERD8865_16K_BOARD",
+    flag_values = {
+        "//exynos/soc-series/common:exynos_kernel_build" : "//exynos/device/erd/erd8865:erd8865_16k",
+    }
+)
+
+config_setting(
+    name = "ERD8365_BOARD",
+    flag_values = {
+        "//exynos/soc-series/common:exynos_kernel_build" : "//exynos/device/erd/erd8365:erd8365",
+    }
+)
+
+config_setting(
+    name = "ERD8365_16K_BOARD",
+    flag_values = {
+        "//exynos/soc-series/common:exynos_kernel_build" : "//exynos/device/erd/erd8365:erd8365_16k",
+    }
+)
+
+selects.config_setting_group(
+    name = "ERD9965_ENABLED",
+    match_any = [
+        ":ERD9955_BOARD",
+        ":ERD9965_BOARD",
+        ":ERD9965_16K_BOARD",
+    ],
+)
+
+selects.config_setting_group(
+    name = "ERD8865_ENABLED",
+    match_any = [
+        ":ERD8865_BOARD",
+        ":ERD8865_16K_BOARD",
+    ],
+)
+
+selects.config_setting_group(
+    name = "ERD8365_ENABLED",
+    match_any = [
+        ":ERD8365_BOARD",
+        ":ERD8365_16K_BOARD",
+    ],
+)
+
+
+filegroup(
+    name = "exynos_sound.kconfig",
+    srcs = ["Kconfig"],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "exynos_sound_src",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    conditional_srcs = {
+        "CONFIG_SND_SOC_SAMSUNG_EXYNOS9955_SOUND":{
+            True:[
+                "exynos9955_sound.c",
+            ],
+        },
+         "CONFIG_SND_SOC_SAMSUNG_EXYNOS9965_SOUND":{
+            True:[
+                "exynos9965_sound.c",
+            ],
+        },
+         "CONFIG_SND_SOC_SAMSUNG_EXYNOS8865_SOUND":{
+            True:[
+                "exynos8865_sound.c",
+            ],
+        },
+
+	  "CONFIG_SND_SOC_SAMSUNG_EXYNOS8365_SOUND":{
+            True:[
+                "exynos8365_sound.c",
+            ],
+        },
+
+    },
+    deps = select({
+        ":ERD9965_ENABLED": [
+            "//exynos/soc-series/common:exynos_soc_ddk_header",
+            "//exynos/soc-series/common/sound/soc/samsung/exynos/abox:abox",
+        ],
+        ":ERD8865_ENABLED": [
+            "//exynos/soc-series/common:exynos_soc_ddk_header",
+            "//exynos/soc-series/common/sound/soc/samsung/exynos/abox:abox",
+            "//exynos/soc-series/common/sound/soc/samsung/exynos/codecs/s5m3500x:s5m3500x",
+       ],
+        ":ERD8365_ENABLED": [
+            "//exynos/soc-series/common:exynos_soc_ddk_header",
+            "//exynos/soc-series/common/sound/soc/samsung/exynos/abox:abox",
+            "//exynos/soc-series/common/sound/soc/samsung/exynos/codecs/s5m3500x:s5m3500x",
+        ],
+
+        "//conditions:default": [ "//exynos/soc-series/common:exynos_soc_ddk_header" ],
+    }),
+    out = "exynos_sound.ko",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_exynos_sound",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "exynos_sound_enabled",
+	flag_values = {":enable_exynos_sound": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos_sound",
+	actual = select({
+			":exynos_sound_enabled": ":exynos_sound_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "dp_dma",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    conditional_srcs = {
+        "CONFIG_SND_SOC_SAMSUNG_DISPLAYPORT":{
+            True:[
+                "dp_dma.h",
+                "dp_dma.c",
+            ],
+        },
+    },
+    deps = select({
+        ":ERD9965_ENABLED": [
+            "//exynos/soc-series/common:exynos_soc_ddk_header",
+            "//exynos/soc-series/common/drivers/dma/samsung:samsung-pdma",
+            "//exynos/soc-series/common/drivers/soc/samsung/cpupm:exynos-cpupm",
+            "//exynos/soc-series/common/drivers/dpu:dpu",
+        ],
+        ":ERD8865_ENABLED": [
+            "//exynos/soc-series/common:exynos_soc_ddk_header",
+        ],
+	":ERD8365_ENABLED": [
+            "//exynos/soc-series/common:exynos_soc_ddk_header",
+        ],
+
+        "//conditions:default": [ "//exynos/soc-series/common:exynos_soc_ddk_header" ],
+    }),
+    out = "snd-soc-dp_dma.ko",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "sec_audio_exynos",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+        "sec_audio_exynos.c",
+    ],
+    hdrs = [
+        "sec_audio_exynos.h",
+    ],
+    includes = ["."],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+    ],
+    out = "sec_audio_exynos.ko",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "snd_debug_proc",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+        "snd_debug_proc.c",
+    ],
+    hdrs = [
+        "snd_debug_proc.h",
+    ],
+    includes = ["."],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+    ],
+    out = "snd_debug_proc.ko",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)

@@ -1,0 +1,364 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+	"ddk_module",
+	"ddk_headers",
+)
+
+filegroup(
+	name = "regulator.kconfig",
+	srcs =  ["Kconfig"],
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "s2p_regulator",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"s2p_regulator.c",
+	],
+	out = "s2p_regulator.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/esca:exynos-esca",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/acpm:exynos-acpm",
+		":pmic_class",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "pmic_class",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"pmic_class.c",
+	],
+	out = "pmic_class.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "main_pmic_regulator",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+	],
+	conditional_srcs = {
+                "CONFIG_SOC_S5E9955":{
+                        True:[
+                                "s2se910_regulator.c",
+                        ],
+                },
+                "CONFIG_SOC_S5E9965":{
+                        True:[
+                                "s2se912_regulator.c",
+                        ],
+                },
+                "CONFIG_SOC_S5E8865":{
+                        True:[
+                                "s2mpu15_regulator.c",
+                        ],
+                },
+                "CONFIG_SOC_S5E8535":{
+                        True:[
+                                "s2mpu15_regulator.c",
+                        ],
+                },
+		"CONFIG_SOC_S5E8365":{
+                        True:[
+                                "s2mpu15_regulator.c",
+                        ],
+                },
+        },
+	out = "main_pmic_regulator.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/i2c/busses:esca_mfd_bus",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/esca:exynos-esca",
+		"//exynos/soc-series/common/drivers/power/reset/exynos:exynos-reboot",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/acpm:exynos-acpm",
+		":s2p_regulator",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/external-modules:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "sub_pmic_regulator_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+	],
+	conditional_srcs = {
+                "CONFIG_SOC_S5E9955":{
+                        True:[
+                                "s2se911_regulator.c",
+                        ],
+                },
+                "CONFIG_SOC_S5E9965":{
+                        True:[
+                                "s2se911_regulator.c",
+                        ],
+                },
+                "CONFIG_SOC_S5E8865":{
+                        True:[
+                                "s2se510_regulator.c",
+                        ],
+                },
+                "CONFIG_SOC_S5E8535":{
+                        True:[
+                                "s2mpa05_regulator.c",
+                        ],
+                },
+        },
+	out = "sub_pmic_regulator.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/i2c/busses:esca_mfd_bus",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/esca:exynos-esca",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/acpm:exynos-acpm",
+		":s2p_regulator",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/external-modules:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "extra_pmic_regulator_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+	],
+	conditional_srcs = {
+                "CONFIG_SOC_S5E9955":{
+                        True:[
+				"s2mpa05_regulator.c",
+                        ],
+                },
+                "CONFIG_SOC_S5E9965":{
+                        True:[
+                                "s2se110_regulator.c",
+                        ],
+                },
+        },
+	out = "extra_pmic_regulator.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/esca:exynos-esca",
+		":s2p_regulator",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/external-modules:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "rf_pmic_regulator_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+	],
+	conditional_srcs = {
+                "CONFIG_SOC_S5E9955":{
+                        True:[
+                                "s2rp910_regulator.c",
+                        ],
+                },
+                "CONFIG_SOC_S5E9965":{
+                        True:[
+                                "s2rp910_regulator.c",
+                        ],
+                },
+        },
+	out = "rf_pmic_regulator.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/i2c/busses:esca_mfd_bus",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/esca:exynos-esca",
+		":s2p_regulator",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "s2dos05_regulator",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"s2dos05.c",
+		"s2dos05_powermeter.c",
+	],
+	out = "s2dos05_regulator.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		":pmic_class",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "s2mpb03_regulator",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"s2mpb03.c",
+	],
+	out = "s2mpb03_regulator.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		":pmic_class",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "s2mpb02_regulator",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"s2mpb02-regulator.c",
+	],
+	out = "s2mpb02_regulator.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/mfd:s2mpb02_mfd",
+		":pmic_class",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "s2mpb06_regulator",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"s2mpb06-regulator.c",
+	],
+	out = "s2mpb06_regulator.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/mfd:s2mpb06_mfd",
+		":pmic_class",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "s2dos07_regulator",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"s2dos07.c",
+	],
+	out = "s2dos07_regulator.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		":pmic_class",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+bool_flag(
+	name = "enable_sub_pmic_regulator",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "sub_pmic_regulator_enabled",
+	flag_values = {":enable_sub_pmic_regulator": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "sub_pmic_regulator",
+	actual = select({
+			":sub_pmic_regulator_enabled": ":sub_pmic_regulator_src",
+			"//conditions:default" : "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+	"//exynos/external-modules:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_extra_pmic_regulator",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "extra_pmic_regulator_enabled",
+	flag_values = {":enable_extra_pmic_regulator": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "extra_pmic_regulator",
+	actual = select({
+			":extra_pmic_regulator_enabled": ":extra_pmic_regulator_src",
+			"//conditions:default" : "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+	"//exynos/external-modules:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_rf_pmic_regulator",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "rf_pmic_regulator_enabled",
+	flag_values = {":enable_rf_pmic_regulator": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "rf_pmic_regulator",
+	actual = select({
+			":rf_pmic_regulator_enabled": ":rf_pmic_regulator_src",
+			"//conditions:default" : "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+	"//exynos/external-modules:__subpackages__",
+    ],
+)

@@ -1,0 +1,347 @@
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "iommu.kconfig",
+    srcs = ["Kconfig"],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_headers(
+    name = "iommu.headers",
+    hdrs = glob([
+        "*.h",
+    ]),
+    includes = ["."],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "iommu.v8_src",
+    hdrs = [":iommu.headers"],
+    srcs = [
+        "samsung-iommu.c",
+        "samsung-iommu-fault.c",
+    ],
+    out = "samsung_iommu.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+bool_flag(
+    name = "enable_iommu_v8",
+    build_setting_default = True,
+    visibility = ["//visibility:private"],
+)
+
+config_setting(
+    name = "iommu_v8_enabled",
+    flag_values = {":enable_iommu_v8": "1"},
+    visibility = ["//visibility:private"],
+)
+
+alias(
+    name = "iommu.v8",
+    actual = select({
+        ":iommu_v8_enabled": ":iommu.v8_src",
+        "//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+    }),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "iommu.group.v8_src",
+    hdrs = [":iommu.headers"],
+    srcs = [
+        "samsung-iommu-group.c",
+    ],
+    out = "samsung-iommu-group.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+bool_flag(
+    name = "enable_iommu_groupv8",
+    build_setting_default = True,
+    visibility = ["//visibility:private"],
+)
+
+config_setting(
+    name = "iommu_groupv8_enabled",
+    flag_values = {":enable_iommu_groupv8": "1"},
+    visibility = ["//visibility:private"],
+)
+
+alias(
+    name = "iommu.group.v8",
+    actual = select({
+        ":iommu_groupv8_enabled": ":iommu.group.v8_src",
+        "//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+    }),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "iommu.secure-iova",
+    hdrs = [":iommu.headers"],
+    srcs = [
+        "samsung-secure-iova.c",
+    ],
+    out = "samsung-secure-iova.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "iommu.v9_src",
+    hdrs = [":iommu.headers"],
+    srcs = [
+        "samsung-iommu-v9.c",
+        "samsung-iommu-fault-v9.c",
+    ],
+    out = "samsung_iommu_v9.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+bool_flag(
+    name = "enable_iommu_v9",
+    build_setting_default = True,
+    visibility = ["//visibility:private"],
+)
+
+config_setting(
+    name = "iommu_v9_enabled",
+    flag_values = {":enable_iommu_v9": "1"},
+    visibility = ["//visibility:private"],
+)
+
+alias(
+    name = "iommu.v9",
+    actual = select({
+        ":iommu_v9_enabled": ":iommu.v9_src",
+        "//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+    }),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "iommu.group.v9_src",
+    hdrs = [":iommu.headers"],
+    srcs = [
+        "samsung-iommu-group-v9.c",
+    ],
+    out = "samsung-iommu-group-v9.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+bool_flag(
+    name = "enable_iommu_groupv9",
+    build_setting_default = True,
+    visibility = ["//visibility:private"],
+)
+
+config_setting(
+    name = "iommu_groupv9_enabled",
+    flag_values = {":enable_iommu_groupv9": "1"},
+    visibility = ["//visibility:private"],
+)
+
+alias(
+    name = "iommu.group.v9",
+    actual = select({
+        ":iommu_groupv9_enabled": ":iommu.group.v9_src",
+        "//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+    }),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "iommu.cpif.v9",
+    hdrs = [":iommu.headers"],
+    srcs = [
+        "exynos-cpif-iommu_v9.c",
+    ],
+    out = "exynos-cpif-iommu_v9.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "iommu.hsi_src",
+    hdrs = [":iommu.headers"],
+    srcs = [
+        "exynos-hsi-iommu.c",
+    ],
+    out = "exynos-hsi-iommu.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_iommu_hsi",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "iommu_hsi_enabled",
+	flag_values = {":enable_iommu_hsi": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "iommu.hsi",
+	actual = select({
+			":iommu_hsi_enabled": ":iommu.hsi_src",
+			"//conditions:default" : "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+	"//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "sysmmu-exynos.test",
+    hdrs = [":iommu.headers"],
+    srcs = [
+        "test/sysmmu-exynos-test.h",
+        "test/sysmmu-exynos-test.c",
+    ],
+    out = "sysmmu_exynos_test.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        ":iommu.v9",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "sysmmu-exynos.v8.test",
+    hdrs = [":iommu.headers"],
+    srcs = [
+        "test/sysmmu-exynos-test.h",
+        "test/sysmmu-exynos-test.c",
+    ],
+    out = "sysmmu_exynos_test.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        ":iommu.v8",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "iommu.v9.dev",
+    hdrs = [":iommu.headers"],
+    srcs = [
+        "samsung-iommu-v9.c",
+        "samsung-iommu-fault-v9.c",
+    ],
+    out = "samsung_iommu_v9.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)

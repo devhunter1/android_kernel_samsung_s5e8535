@@ -1,0 +1,73 @@
+load("//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "tfa986x.kconfig",
+    srcs = ["Kconfig"],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_headers(
+    name = "tfa986x.headers",
+    hdrs = glob([
+        "*.h",
+	"inc/*.h",
+    ]),
+    includes = ["."],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "tfa986x",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+        "tfa98xx.c",
+        "tfa_container.c",
+        "tfa_dsp.c",
+        "tfa_init.c",
+        "tfa_stc.c",
+        "tfa_cal.c",
+    ],
+    hdrs = [
+        ":tfa986x.headers",
+    ],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+    ],
+    out = "snd-soc-tfa986x.ko",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "tfa_sysfs",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+        "tfa_sysfs.c",
+        "tfa_stc.c",
+        "tfa_cal.c",
+    ],
+    hdrs = [
+        ":tfa986x.headers",
+    ],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/sound/soc/codecs/tfa986x:tfa986x",
+    ],
+    out = "snd-soc-tfa_sysfs.ko",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+

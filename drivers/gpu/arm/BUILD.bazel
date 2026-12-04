@@ -1,0 +1,523 @@
+# SPDX-License-Identifier: GPL-2.0 WITH Linux-syscall-note
+#
+# (C) COPYRIGHT 2023 ARM Limited. All rights reserved.
+#
+# This program is free software and is provided to you under the terms of the
+# GNU General Public License version 2 as published by the Free Software
+# Foundation, and any use by you of this program is subject to the terms
+# of such GNU license.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program; if not, you can access it online at
+# http://www.gnu.c",rg/licenses/gpl-2.0.html.
+#
+#
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load(
+    "//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+DDK_VER = "v_r54p1"
+
+DDK_RELEASE_MAP = {
+    "v_r49p1": "r49p1-04eac0",
+    "v_r54p1": "r54p1-12eac0",
+}
+
+DDK_RELEASE_VER = DDK_RELEASE_MAP[DDK_VER]
+
+filegroup(
+    name = "gpu.kconfig",
+    srcs = [
+        "Kconfig",
+        "exynos/Kconfig",
+        "v_r49p1/Kconfig",
+        "v_r54p1/Kconfig",
+    ],
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_headers(
+    name = "gpu.ddk_header",
+    hdrs = glob(["**/*.h"]),
+    includes = [
+        ".",
+        "exynos",
+        "exynos/backend",
+        "exynos/frontend",
+        "exynos/include",
+        DDK_VER,
+        DDK_VER + "/arbiter",
+        DDK_VER + "/backend/gpu",
+        DDK_VER + "/context",
+        DDK_VER + "/debug",
+        DDK_VER + "/debug/backend",
+        DDK_VER + "/device",
+        DDK_VER + "/gpu",
+        DDK_VER + "/hw_access",
+        DDK_VER + "/hw_access/regmap",
+        DDK_VER + "/hwcnt",
+        DDK_VER + "/ipa",
+        DDK_VER + "/ipa/backend",
+        DDK_VER + "/jm",
+        DDK_VER + "/mmu",
+        DDK_VER + "/mmu/backend",
+        DDK_VER + "/thirdparty",
+        DDK_VER + "/tl",
+    ],
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "mali.gpu_src",
+    srcs = [
+        DDK_VER + "/mali_kbase_cache_policy.c",
+        DDK_VER + "/mali_kbase_ccswe.c",
+        DDK_VER + "/mali_kbase_mem.c",
+        DDK_VER + "/mali_kbase_reg_track.c",
+        DDK_VER + "/mali_kbase_mem_migrate.c",
+        DDK_VER + "/mali_kbase_mem_pool_group.c",
+        DDK_VER + "/mali_kbase_native_mgm.c",
+        DDK_VER + "/mali_kbase_ctx_sched.c",
+        DDK_VER + "/mali_kbase_gpuprops.c",
+        DDK_VER + "/mali_kbase_pm.c",
+        DDK_VER + "/mali_kbase_config.c",
+        DDK_VER + "/mali_kbase_kinstr_prfcnt.c",
+        DDK_VER + "/mali_kbase_softjobs.c",
+        DDK_VER + "/mali_kbase_hw.c",
+        DDK_VER + "/mali_kbase_debug.c",
+        DDK_VER + "/mali_kbase_gpu_memory_debugfs.c",
+        DDK_VER + "/mali_kbase_mem_linux.c",
+        DDK_VER + "/mali_kbase_core_linux.c",
+        DDK_VER + "/mali_kbase_mem_profile_debugfs.c",
+        DDK_VER + "/mali_kbase_disjoint_events.c",
+        DDK_VER + "/mali_kbase_debug_mem_view.c",
+        DDK_VER + "/mali_kbase_debug_mem_zones.c",
+        DDK_VER + "/mali_kbase_debug_mem_allocs.c",
+        DDK_VER + "/mali_kbase_smc.c",
+        DDK_VER + "/mali_kbase_mem_pool.c",
+        DDK_VER + "/mali_kbase_mem_pool_debugfs.c",
+        DDK_VER + "/mali_kbase_debugfs_helper.c",
+        DDK_VER + "/mali_kbase_as_fault_debugfs.c",
+        DDK_VER + "/mali_kbase_regs_history_debugfs.c",
+        DDK_VER + "/mali_kbase_dvfs_debugfs.c",
+        DDK_VER + "/mali_power_gpu_frequency_trace.c",
+        DDK_VER + "/mali_kbase_trace_gpu_mem.c",
+        DDK_VER + "/mali_kbase_pbha.c",
+        DDK_VER + "/context/mali_kbase_context.c",
+        DDK_VER + "/debug/mali_kbase_debug_ktrace.c",
+        DDK_VER + "/device/mali_kbase_device.c",
+        DDK_VER + "/device/mali_kbase_device_hw.c",
+        DDK_VER + "/backend/gpu/mali_kbase_cache_policy_backend.c",
+        DDK_VER + "/backend/gpu/mali_kbase_gpuprops_backend.c",
+        DDK_VER + "/backend/gpu/mali_kbase_irq_linux.c",
+        DDK_VER + "/backend/gpu/mali_kbase_pm_backend.c",
+        DDK_VER + "/backend/gpu/mali_kbase_pm_driver.c",
+        DDK_VER + "/backend/gpu/mali_kbase_pm_metrics.c",
+        DDK_VER + "/backend/gpu/mali_kbase_pm_ca.c",
+        DDK_VER + "/backend/gpu/mali_kbase_pm_always_on.c",
+        DDK_VER + "/backend/gpu/mali_kbase_pm_coarse_demand.c",
+        DDK_VER + "/backend/gpu/mali_kbase_pm_policy.c",
+        DDK_VER + "/backend/gpu/mali_kbase_time.c",
+        DDK_VER + "/backend/gpu/mali_kbase_l2_mmu_config.c",
+        DDK_VER + "/backend/gpu/mali_kbase_clk_rate_trace_mgr.c",
+        DDK_VER + "/mmu/mali_kbase_mmu.c",
+        DDK_VER + "/mmu/mali_kbase_mmu_hw_direct.c",
+        DDK_VER + "/mmu/mali_kbase_mmu_faults_decoder_luts.c",
+        DDK_VER + "/mmu/mali_kbase_mmu_faults_decoder.c",
+        DDK_VER + "/mmu/mali_kbase_mmu_mode_aarch64.c",
+        DDK_VER + "/tl/mali_kbase_timeline.c",
+        DDK_VER + "/tl/mali_kbase_timeline_io.c",
+        DDK_VER + "/tl/mali_kbase_tlstream.c",
+        DDK_VER + "/tl/mali_kbase_tracepoints.c",
+        DDK_VER + "/hwcnt/mali_kbase_hwcnt.c",
+        DDK_VER + "/hwcnt/mali_kbase_hwcnt_gpu.c",
+        DDK_VER + "/hwcnt/mali_kbase_hwcnt_types.c",
+        DDK_VER + "/hwcnt/mali_kbase_hwcnt_virtualizer.c",
+        DDK_VER + "/hwcnt/mali_kbase_hwcnt_watchdog_if_timer.c",
+        DDK_VER + "/gpu/mali_kbase_gpu.c",
+        DDK_VER + "/hw_access/mali_kbase_hw_access.c",
+        DDK_VER + "/thirdparty/mali_kbase_mmap.c",
+        "exynos/backend/dummy/gpexbe_dmabuf_dummy.c",
+        "exynos/backend/gpexbe_mem_usage.c",
+        "exynos/backend/gpexbe_notifier.c",
+        "exynos/backend/gpexbe_utilization.c",
+        "exynos/common/gpex_utils.c",
+        "exynos/frontend/gpex_cmar_boost.c",
+        "exynos/frontend/gpex_platform.c",
+        "exynos/mali_exynos_kbase_entrypoint.c",
+    ],
+    out = "mali_kbase.ko",
+    hdrs = [":gpu.ddk_header"],
+    conditional_srcs = {
+        "CONFIG_DEBUG_FS": {
+            True: [
+                DDK_VER + "/mali_kbase_pbha_debugfs.c",
+            ],
+        },
+        "CONFIG_MALI_CINSTR_GWT": {
+            True: [
+                DDK_VER + "/mali_kbase_gwt.c",
+            ],
+        },
+        "CONFIG_SYNC_FILE": {
+            True: [
+                DDK_VER + "/mali_kbase_fence_ops.c",
+                DDK_VER + "/mali_kbase_sync_file.c",
+                DDK_VER + "/mali_kbase_sync_common.c",
+                DDK_VER + "/mali_kbase_fence.c",
+            ],
+        },
+        "CONFIG_MALI_TRACE_POWER_GPU_WORK_PERIOD": {
+            True: [
+                DDK_VER + "/mali_power_gpu_work_period_trace.c",
+                DDK_VER + "/mali_kbase_gpu_metrics.c",
+            ],
+        },
+        "CONFIG_MALI_CSF_SUPPORT": {
+            True: [
+                DDK_VER + "/context/backend/mali_kbase_context_csf.c",
+                DDK_VER + "/debug/backend/mali_kbase_debug_ktrace_csf.c",
+                DDK_VER + "/debug/backend/mali_kbase_debug_coresight_csf.c",
+                DDK_VER + "/device/backend/mali_kbase_device_csf.c",
+                DDK_VER + "/device/backend/mali_kbase_device_hw_csf.c",
+                DDK_VER + "/ipa/backend/mali_kbase_ipa_counter_csf.c",
+                DDK_VER + "/ipa/backend/mali_kbase_ipa_counter_common_csf.c",
+                DDK_VER + "/mmu/backend/mali_kbase_mmu_csf.c",
+                DDK_VER + "/mmu/backend/mali_kbase_mmu_faults_decoder_luts_csf.c",
+                DDK_VER + "/tl/backend/mali_kbase_timeline_csf.c",
+                DDK_VER + "/hwcnt/backend/mali_kbase_hwcnt_backend_csf.c",
+                DDK_VER + "/hwcnt/backend/mali_kbase_hwcnt_backend_csf_if_fw.c",
+                DDK_VER + "/gpu/backend/mali_kbase_gpu_fault_csf.c",
+                DDK_VER + "/hw_access/regmap/mali_kbase_regmap_csf.c",
+            ],
+            False: [
+                DDK_VER + "/mali_kbase_jm.c",
+                DDK_VER + "/mali_kbase_dummy_job_wa.c",
+                DDK_VER + "/mali_kbase_debug_job_fault.c",
+                DDK_VER + "/mali_kbase_event.c",
+                DDK_VER + "/mali_kbase_jd.c",
+                DDK_VER + "/mali_kbase_jd_debugfs.c",
+                DDK_VER + "/mali_kbase_js.c",
+                DDK_VER + "/mali_kbase_js_ctx_attr.c",
+                DDK_VER + "/mali_kbase_kinstr_jm.c",
+                DDK_VER + "/context/backend/mali_kbase_context_jm.c",
+                DDK_VER + "/debug/backend/mali_kbase_debug_ktrace_jm.c",
+                DDK_VER + "/device/backend/mali_kbase_device_jm.c",
+                DDK_VER + "/device/backend/mali_kbase_device_hw_jm.c",
+                DDK_VER + "/backend/gpu/mali_kbase_instr_backend.c",
+                DDK_VER + "/backend/gpu/mali_kbase_jm_as.c",
+                DDK_VER + "/backend/gpu/mali_kbase_debug_job_fault_backend.c",
+                DDK_VER + "/backend/gpu/mali_kbase_jm_hw.c",
+                DDK_VER + "/backend/gpu/mali_kbase_jm_rb.c",
+                DDK_VER + "/backend/gpu/mali_kbase_js_backend.c",
+                DDK_VER + "/mmu/backend/mali_kbase_mmu_jm.c",
+                DDK_VER + "/mmu/backend/mali_kbase_mmu_faults_decoder_luts_jm.c",
+                DDK_VER + "/tl/backend/mali_kbase_timeline_jm.c",
+                DDK_VER + "/hwcnt/backend/mali_kbase_hwcnt_backend_jm.c",
+                DDK_VER + "/hwcnt/backend/mali_kbase_hwcnt_backend_jm_watchdog.c",
+                DDK_VER + "/gpu/backend/mali_kbase_gpu_fault_jm.c",
+                DDK_VER + "/hw_access/regmap/mali_kbase_regmap_jm.c",
+            ],
+        },
+        "CONFIG_MALI_ARBITER_SUPPORT": {
+            True: [
+                DDK_VER + "/arbiter/mali_kbase_arbif.c",
+                DDK_VER + "/arbiter/mali_kbase_arbiter_pm.c",
+            ],
+        },
+        "CONFIG_MALI_DEVFREQ": {
+            True: [
+                DDK_VER + "/ipa/mali_kbase_ipa_simple.c",
+                DDK_VER + "/ipa/mali_kbase_ipa.c",
+                DDK_VER + "/ipa/mali_kbase_ipa_debugfs.c",
+                DDK_VER + "/ipa/backend/mali_kbase_ipa_counter_jm.c",
+                DDK_VER + "/ipa/backend/mali_kbase_ipa_counter_common_jm.c",
+                DDK_VER + "/backend/gpu/mali_kbase_devfreq.c",
+            ],
+        },
+        "CONFIG_MALI_NO_MALI": {
+            True: [
+                DDK_VER + "/backend/gpu/mali_kbase_model_linux.c",
+                DDK_VER + "/backend/gpu/mali_kbase_model_dummy.c",
+            ],
+        },
+        "CONFIG_MALI_REAL_HW": {
+            True: [
+                DDK_VER + "/hw_access/backend/mali_kbase_hw_access_real_hw.c",
+            ],
+            False: [
+                DDK_VER + "/hw_access/backend/mali_kbase_hw_access_model_linux.c",
+            ],
+        },
+        "CONFIG_OF": {
+            False: [
+                "exynos/frontend/dummy/gpex_platform_dummy.c",
+            ],
+        },
+        "CONFIG_MALI_EXYNOS_DEVICETREE": {
+            True: [
+                "exynos/backend/gpexbe_devicetree.c",
+            ],
+            False: [
+                "exynos/backend/dummy/gpexbe_devicetree_dummy.c",
+            ],
+        },
+        "CONFIG_MALI_EXYNOS_CLOCK": {
+            True: [
+                "exynos/frontend/gpex_clock.c",
+                "exynos/frontend/gpex_clock_sysfs.c",
+                "exynos/backend/gpexbe_clock.c",
+            ],
+            False: [
+                "exynos/frontend/dummy/gpex_clock_dummy.c",
+                "exynos/backend/dummy/gpexbe_clock_dummy.c",
+            ],
+        },
+        "CONFIG_MALI_EXYNOS_DVFS": {
+            True: [
+                "exynos/frontend/gpu_dvfs_governor.c",
+                "exynos/frontend/gpex_dvfs.c",
+                "exynos/frontend/gpex_dvfs_sysfs.c",
+                "exynos/frontend/gpex_dvfs_external.c",
+            ],
+            False: [
+                "exynos/frontend/dummy/gpex_dvfs_dummy.c",
+            ],
+        },
+        "CONFIG_MALI_TSG": {
+            True: [
+                "exynos/frontend/gpex_tsg_v3.c",
+                "exynos/frontend/gpex_tsg_sysfs_v3.c",
+                "exynos/frontend/gpex_tsg_external_v3.c",
+            ],
+            False: [
+                "exynos/frontend/dummy/gpex_tsg_dummy_v3.c",
+            ],
+        },
+        "CONFIG_MALI_EXYNOS_SECURE_HVC": {
+            True: [
+                "exynos/backend/gpexbe_hvc.c",
+            ],
+            False: [
+                "exynos/backend/gpexbe_smc.c",
+            ],
+        },
+        "CONFIG_EXYNOS_CONTENT_PATH_PROTECTION": {
+            True: [
+                "exynos/backend/gpexbe_smc_hvc.c",
+            ],
+            False: [
+                "exynos/backend/dummy/gpexbe_smc_hvc_dummy.c",
+            ],
+        },
+        "CONFIG_MALI_EXYNOS_SECURE_RENDERING_LEGACY": {
+            True: [
+                "exynos/backend/gpexbe_secure_legacy.c",
+            ],
+        },
+        "CONFIG_MALI_EXYNOS_SECURE_RENDERING_ARM": {
+            True: [
+                "exynos/backend/gpexbe_secure.c",
+            ],
+            False: [
+                "exynos/backend/dummy/gpexbe_secure_dummy.c",
+            ],
+        },
+        "CONFIG_MALI_EXYNOS_QOS": {
+            True: [
+                "exynos/backend/gpexbe_qos.c",
+                "exynos/frontend/gpex_qos.c",
+                "exynos/backend/gpexbe_qos_v3_8365.c",
+            ],
+            False: [
+                "exynos/backend/dummy/gpexbe_qos_dummy.c",
+                "exynos/frontend/dummy/gpex_qos_dummy.c",
+            ],
+        },
+        "CONFIG_MALI_EXYNOS_BTS_MO": {
+            True: [
+                "exynos/backend/gpexbe_bts_v2.c",
+            ],
+            False: [
+                "exynos/backend/dummy/gpexbe_bts_dummy.c",
+            ],
+        },
+        "CONFIG_MALI_EXYNOS_DEBUG": {
+            True: [
+                "exynos/backend/gpexbe_debug_v3.c",
+            ],
+            False: [
+                "exynos/backend/dummy/gpexbe_debug_dummy.c",
+            ],
+        },
+        "CONFIG_MALI_EXYNOS_LLC": {
+            True: [
+                "exynos/backend/gpexbe_llc_coherency.c",
+            ],
+            False: [
+                "exynos/backend/dummy/gpexbe_llc_coherency_dummy.c",
+            ],
+        },
+        "CONFIG_MALI_EXYNOS_THERMAL": {
+            True: [
+                "exynos/frontend/gpex_thermal.c",
+            ],
+            False: [
+                "exynos/frontend/dummy/gpex_thermal_dummy.c",
+            ],
+        },
+        "CONFIG_MALI_EXYNOS_GTS": {
+            True: [
+                "exynos/frontend/gpex_gts.c",
+            ],
+            False: [
+                "exynos/frontend/dummy/gpex_gts_dummy.c",
+            ],
+        },
+        "CONFIG_MALI_EXYNOS_PM": {
+            True: [
+                "exynos/backend/gpexbe_pm.c",
+                "exynos/frontend/gpex_pm.c",
+            ],
+            False: [
+                "exynos/frontend/dummy/gpex_pm_dummy.c",
+                "exynos/backend/dummy/gpexbe_pm_dummy.c",
+            ],
+        },
+        "CONFIG_MALI_EXYNOS_UNIT_TESTS": {
+            True: [
+                "exynos/tests/runtime_test_runner.c",
+                "exynos/tests/clock_runtime_tests.c",
+                "exynos/tests/pm_state_runtime_tests.c",
+                "exynos/tests/clock_sysfs_tests.c",
+            ],
+            False: [
+                "exynos/tests/runtime_test_runner_dummy.c",
+            ],
+        },
+        "CONFIG_MALI_EXYNOS_WAKEUP_CLOCK_WA": {
+            False: [
+                "exynos/workarounds/dummy/gpexwa_wakeup_clock_dummy.c",
+            ],
+        },
+        "CONFIG_MALI_EXYNOS_CL_BOOST": {
+            True: [
+                "exynos/frontend/gpex_clboost.c",
+            ],
+            False: [
+                "exynos/frontend/dummy/gpex_clboost_dummy.c",
+            ],
+        },
+        "CONFIG_MALI_SEC_G3D_PEAK_NOTI": {
+            True: [
+                "exynos/workarounds/gpexwa_peak_notify.c",
+            ],
+        },
+        "CONFIG_MALI_EXYNOS_INTERACTIVE_BOOST": {
+            True: [
+                "exynos/workarounds/gpexwa_interactive_boost.c",
+            ],
+        },
+        "CONFIG_MALI_EXYNOS_DEBUG_FAULT_DUMP": {
+            True: [
+                "exynos/common/gpex_debug.c",
+            ],
+            False: [
+                "exynos/common/dummy/gpex_debug_dummy.c",
+            ],
+        },
+        "CONFIG_MALI_EXYNOS_IFPO": {
+            False: [
+                "exynos/frontend/dummy/gpex_ifpo_dummy.c",
+            ],
+        },
+        "CONFIG_SOC_S5E8365": {
+            True: [
+                "exynos/backend/gpexbe_notifier_v3.c",
+                "exynos/frontend/gpex_cmar_sched.c"
+            ],
+        },
+        "CONFIG_SOC_S5E8535": {
+            True: [
+                "exynos/backend/gpexbe_notifier_v3.c",
+                "exynos/frontend/gpex_cmar_sched.c"
+            ],
+        }
+    },
+    copts = [
+        "-DMALI_USE_CSF=0",
+        "-DMALI_CUSTOMER_RELEASE=1",
+        "-DMALI_UNIT_TEST=0",
+        "-DMALI_JIT_PRESSURE_LIMIT_BASE=0",
+        "-DMALI_RELEASE_NAME=\"" + DDK_RELEASE_VER + "\"",
+        "-DMALI_COVERAGE=0",
+        "-DMALI_KERNEL_TEST_API=0",
+        "-DTSG_VERSION=\\\"_v3\\\"",
+    ],
+    includes = [
+        ".",
+    ],
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/exynos-el2:exynos-s2mpu",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/dm:exynos-esca-dm",
+        "//exynos/soc-series/common/drivers/cpufreq:exynos-dsufreq",
+        "//exynos/soc-series/common/drivers/regulator:main_pmic_regulator",
+        "//exynos/soc-series/common/drivers/mfd:s2p_mfd",
+        "//exynos/soc-series/common/drivers/bts:exynos-bts",
+        "//exynos/soc-series/common/drivers/cpufreq:exynos-cpufreq",
+        "//exynos/soc-series/common/drivers/cpufreq:freq-qos-tracer",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/cal-if:cmupmucal",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/pm_qos:exynos-pm-qos",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/pmu-if:exynos-pmu-if",
+        "//exynos/soc-series/common/drivers/thermal:exynos_thermal_v2_acpm",
+    ],
+)
+
+bool_flag(
+    name = "enable_mali.gpu",
+    build_setting_default = True,
+    visibility = ["//visibility:private"],
+)
+
+config_setting(
+    name = "exynos_mali_gpu_enabled",
+    flag_values = {":enable_mali.gpu": "1"},
+    visibility = ["//visibility:private"],
+)
+
+alias(
+    name = "mali.gpu",
+    actual = select({
+        ":exynos_mali_gpu_enabled": ":mali.gpu_src",
+        "//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+    }),
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)

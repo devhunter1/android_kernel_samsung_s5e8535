@@ -1,0 +1,13 @@
+config ECT
+	tristate "Enable Exynos Characteristic Table File"
+	default n
+	help
+	Support ECT for Exynos SoC.
+
+config ECT_LEGACY
+	bool "Enable ECT Legacy functions"
+	depends on ECT
+	default n
+	help
+	Support lehacy ECT functions for Exynos SoC.
+

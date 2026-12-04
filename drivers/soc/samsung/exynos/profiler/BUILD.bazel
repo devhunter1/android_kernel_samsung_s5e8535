@@ -1,0 +1,453 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+
+filegroup(
+	name = "profiler.kconfig",
+	srcs = ["Kconfig"],
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+	],
+)
+
+ddk_headers(
+	name = "profiler.ddk_header",
+    hdrs = [
+        "include/exynos-cpu-profiler.h",
+		"include/exynos-dsu-profiler.h",
+		"include/exynos-gpu-profiler.h",
+        "include/exynos-main-profiler.h",
+        "include/exynos-mif-profiler.h",
+        "include/exynos-profiler-common.h",
+        "include/exynos-profiler-if.h",
+        "include/exynos-profiler-shared.h",
+		"include/sgpu-profiler-governor.h",
+		"include/sgpu-profiler.h",
+		"include/exynos-system-profiler.h",
+    ],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "exynos-main-profiler_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	hdrs = [":profiler.ddk_header"],
+	srcs = [
+        "exynos-main-profiler.c",
+	],
+	out = "exynos-main-profiler.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",      
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/pm_qos:exynos-pm-qos",
+		"//exynos/soc-series/common/drivers/cpufreq:freq-qos-tracer",  
+		"//exynos/soc-series/common/drivers/bts:exynos-bts",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/dm:exynos-esca-dm",
+        "//exynos/soc-series/common/drivers/soc/samsung/mifgov:exynos-mifgov",
+        "//exynos/soc-series/common/drivers/soc/samsung/sci:exynos-sci",
+        "//exynos/soc-series/common/drivers/thermal:exynos_thermal_v2",
+		"//exynos/soc-series/common/drivers/cpufreq:exynos-cpufreq",
+        "//exynos/soc-series/common/drivers/devfreq:exynos-devfreq",
+        "//exynos/soc-series/common/kernel/sched/ems:ems",
+		":sgpu-profiler",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+bool_flag(
+	name = "enable_emp",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "emp_enabled",
+	flag_values = {":enable_emp": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos-main-profiler",
+	actual = select({
+		":emp_enabled": ":exynos-main-profiler_src",
+		"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+		"//exynos/external-modules:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "exynos-cpu-profiler_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	hdrs = [":profiler.ddk_header"],
+	srcs = [
+        "exynos-cpu-profiler.c",
+	],
+	out = "exynos-cpu-profiler.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/cal-if:cmupmucal",
+		":exynos-main-profiler",
+		":exynos-profiler-fn",
+		":sgpu-profiler",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+bool_flag(
+	name = "enable_ecp",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "ecp_enabled",
+	flag_values = {":enable_ecp": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos-cpu-profiler",
+	actual = select({
+		":ecp_enabled": ":exynos-cpu-profiler_src",
+		"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+		"//exynos/external-modules:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "exynos-mif-profiler_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	hdrs = [":profiler.ddk_header"],
+	srcs = [
+        "exynos-mif-profiler.c",
+	],
+	out = "exynos-mif-profiler.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/pm_qos:exynos-pm-qos",
+        "//exynos/soc-series/common/drivers/devfreq:exynos-devfreq",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/exynos-wow:exynos-wow",
+		":exynos-main-profiler",
+		":exynos-profiler-fn",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+bool_flag(
+	name = "enable_emip",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "emip_enabled",
+	flag_values = {":enable_emip": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos-mif-profiler",
+	actual = select({
+		":emip_enabled": ":exynos-mif-profiler_src",
+		"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+		"//exynos/external-modules:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "exynos-gpu-profiler_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	hdrs = [":profiler.ddk_header"],
+	srcs = [
+        "exynos-gpu-profiler.c",
+	],
+	out = "exynos-gpu-profiler.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		":exynos-main-profiler",
+		":exynos-profiler-fn",
+		":sgpu-profiler",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+bool_flag(
+	name = "enable_egp",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "egp_enabled",
+	flag_values = {":enable_egp": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos-gpu-profiler",
+	actual = select({
+		":egp_enabled": ":exynos-gpu-profiler_src",
+		"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+		"//exynos/external-modules:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "exynos-profiler-fn_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	hdrs = [":profiler.ddk_header"],
+	srcs = [
+        "exynos-profiler-fn.c",
+	],
+	out = "exynos-profiler-fn.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/cal-if:cmupmucal",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+bool_flag(
+	name = "enable_epf",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "epf_enabled",
+	flag_values = {":enable_epf": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos-profiler-fn",
+	actual = select({
+		":epf_enabled": ":exynos-profiler-fn_src",
+		"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+		"//exynos/external-modules:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "sgpu-profiler_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	hdrs = [":profiler.ddk_header"],
+	srcs = [
+        "submodule/sgpu-profiler.c",
+	],
+	out = "sgpu-profiler.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/cpufreq:freq-qos-tracer",  
+        "//exynos/soc-series/common/kernel/sched/ems:ems",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/pm_qos:exynos-pm-qos",
+		":sgpu-profiler-governor",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/external-modules:__subpackages__",
+	],
+)
+
+bool_flag(
+	name = "enable_sp",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "sp_enabled",
+	flag_values = {":enable_sp": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "sgpu-profiler",
+	actual = select({
+		":sp_enabled": ":sgpu-profiler_src",
+		"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+		"//exynos/external-modules:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "sgpu-profiler-governor_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	hdrs = [":profiler.ddk_header"],
+	srcs = [
+        "submodule/sgpu-profiler-governor.c",
+	],
+	out = "sgpu-profiler-governor.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/external-modules:__subpackages__",
+	],
+)
+
+bool_flag(
+	name = "enable_spg",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "spg_enabled",
+	flag_values = {":enable_spg": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "sgpu-profiler-governor",
+	actual = select({
+		":spg_enabled": ":sgpu-profiler-governor_src",
+		"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+		"//exynos/external-modules:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "exynos-dsu-profiler_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	hdrs = [":profiler.ddk_header"],
+	srcs = [
+        "exynos-dsu-profiler.c",
+	],
+	out = "exynos-dsu-profiler.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/cpufreq:exynos-dsufreq",
+		":exynos-main-profiler",
+		":exynos-profiler-fn",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+bool_flag(
+	name = "enable_edp",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "edp_enabled",
+	flag_values = {":enable_edp": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos-dsu-profiler",
+	actual = select({
+		":edp_enabled": ":exynos-dsu-profiler_src",
+		"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+		"//exynos/external-modules:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "exynos-system-profiler_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	hdrs = [":profiler.ddk_header"],
+	srcs = [
+        "exynos-system-profiler.c",
+	],
+	out = "exynos-system-profiler.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/exynos-ntc:exynos-ntc",
+		":exynos-main-profiler",
+		":exynos-profiler-fn",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+bool_flag(
+	name = "enable_esp",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "esp_enabled",
+	flag_values = {":enable_esp": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos-system-profiler",
+	actual = select({
+		":esp_enabled": ":exynos-system-profiler_src",
+		"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+		"//exynos/external-modules:__subpackages__",
+	],
+)
+

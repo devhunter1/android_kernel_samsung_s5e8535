@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: GPL-2.0
+config EXYNOS_GNSS_IF_SPI
+	tristate "Exynos GNSS SPI interface driver"
+	default n
+	help
+	  Exynos GNSS SPI interface driver
+
+config EXYNOS_GNSS_IF_SPI_KUNIT_TEST
+	tristate "KUnit test for GNSS SPI interface" if !KUNIT_ALL_TESTS
+	depends on KUNIT
+	default KUNIT_ALL_TESTS

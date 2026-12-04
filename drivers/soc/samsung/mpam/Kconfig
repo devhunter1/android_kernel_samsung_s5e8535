@@ -1,0 +1,15 @@
+config EXYNOS_MPAM_ARCH
+	tristate "MPAM module based architecture driver"
+	depends on EXYNOS_CPUPM
+
+config EXYNOS_MSC_DSU
+	tristate "MSC driver for DSU"
+	depends on EXYNOS_MPAM_ARCH
+
+config EXYNOS_MSC_LLC
+	tristate "MSC driver for LLC"
+	depends on EXYNOS_MPAM_ARCH
+
+config EXYNOS_MSC_SMC
+	tristate "MSC driver for SMC"
+	depends on EXYNOS_MPAM_ARCH

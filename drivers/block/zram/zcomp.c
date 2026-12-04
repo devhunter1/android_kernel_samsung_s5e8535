@@ -19,26 +19,30 @@
 #include "backend_zstd.h"
 #include "backend_deflate.h"
 #include "backend_842.h"
+#include "backend_apc.h"
 
 static const struct zcomp_ops *backends[] = {
-#if IS_ENABLED(CONFIG_ZRAM_BACKEND_LZO)
+#if IS_ENABLED(CONFIG_VENDOR_ZRAM_BACKEND_LZO)
 	&backend_lzorle,
 	&backend_lzo,
 #endif
-#if IS_ENABLED(CONFIG_ZRAM_BACKEND_LZ4)
+#if IS_ENABLED(CONFIG_VENDOR_ZRAM_BACKEND_LZ4)
 	&backend_lz4,
 #endif
-#if IS_ENABLED(CONFIG_ZRAM_BACKEND_LZ4HC)
+#if IS_ENABLED(CONFIG_VENDOR_ZRAM_BACKEND_LZ4HC)
 	&backend_lz4hc,
 #endif
-#if IS_ENABLED(CONFIG_ZRAM_BACKEND_ZSTD)
+#if IS_ENABLED(CONFIG_VENDOR_ZRAM_BACKEND_ZSTD)
 	&backend_zstd,
 #endif
-#if IS_ENABLED(CONFIG_ZRAM_BACKEND_DEFLATE)
+#if IS_ENABLED(CONFIG_VENDOR_ZRAM_BACKEND_DEFLATE)
 	&backend_deflate,
 #endif
-#if IS_ENABLED(CONFIG_ZRAM_BACKEND_842)
+#if IS_ENABLED(CONFIG_VENDOR_ZRAM_BACKEND_842)
 	&backend_842,
+#endif
+#if IS_ENABLED(CONFIG_VENDOR_ZRAM_BACKEND_APC)
+	&backend_apc,
 #endif
 	NULL
 };
@@ -46,7 +50,10 @@ static const struct zcomp_ops *backends[] = {
 static void zcomp_strm_free(struct zcomp *comp, struct zcomp_strm *zstrm)
 {
 	comp->ops->destroy_ctx(&zstrm->ctx);
-	vfree(zstrm->buffer);
+	if (comp->ops->compress_async)
+		free_page((unsigned long)zstrm->buffer);
+	else
+		vfree(zstrm->buffer);
 	zstrm->buffer = NULL;
 }
 
@@ -62,7 +69,10 @@ static int zcomp_strm_init(struct zcomp *comp, struct zcomp_strm *zstrm)
 	 * allocate 2 pages. 1 for compressed data, plus 1 extra for the
 	 * case when compressed size is larger than the original one
 	 */
-	zstrm->buffer = vzalloc(2 * PAGE_SIZE);
+	if (comp->ops->compress_async)
+		zstrm->buffer = (void *)__get_free_page(GFP_KERNEL);
+	else
+		zstrm->buffer = vzalloc(2 * PAGE_SIZE);
 	if (!zstrm->buffer) {
 		zcomp_strm_free(comp, zstrm);
 		return -ENOMEM;
@@ -116,6 +126,14 @@ struct zcomp_strm *zcomp_stream_get(struct zcomp *comp)
 void zcomp_stream_put(struct zcomp *comp)
 {
 	local_unlock(&comp->stream->lock);
+}
+
+int zcomp_compress_async(struct zcomp *comp, struct page *page,
+		u32 index, void *priv)
+{
+	if (!comp || strncmp(comp->ops->name, "apc", 3))
+		return -EINVAL;
+	return comp->ops->compress_async(page, index, priv);
 }
 
 int zcomp_compress(struct zcomp *comp, struct zcomp_strm *zstrm,

@@ -1,0 +1,103 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "scsc_bt.kconfig",
+    srcs = glob([
+        "Kconfig"
+    ]),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_headers(
+    name = "scsc_bt.headers",
+    hdrs = glob([
+        "*.h",
+    ]),
+    includes = [
+        ".",
+    ],
+
+    visibility = [
+       "//exynos/device:__subpackages__",
+       "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "scsc_bt_modap",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+        "scsc_bt_module.c",
+        "scsc_shm.c",
+        "scsc_avdtp_detect.c",
+    ],
+    conditional_srcs = {
+            "CONFIG_SCSC_QOS":{
+            True:[ "scsc_bt_qos.c" ],
+        },
+            "CONFIG_SCSC_BT_BLUEZ":{
+            True:[ "scsc_bluez.c" ],
+        },
+            "CONFIG_SCSC_ANT":{
+            True:[ "scsc_ant.c" ],
+        },
+            "CONFIG_SCSC_BT_USE_HCI_DEV":{
+            True:[ "scsc_hci.c" ],
+        },
+            "CONFIG_SCSC_WPAN_DCTAS":{
+            True:[ "scsc_dctas.c" ],
+        },
+    },
+    hdrs = [
+        ":scsc_bt.headers",
+    ],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/chip-id:chipid.v2",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/cpif:shm_ipc",
+        "//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_platform_mif_modap",
+        "//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_log_collection_modap",
+        "//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_logring_modap",
+        "//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_mx_modap",
+    ],
+    out = "scsc_bt.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "scsc_bt.test",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    hdrs = glob(["kunit/*.h"]) + [
+        ":scsc_bt.headers",
+        "//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_mx.headers",
+    ],
+    srcs = [
+        "kunit/bt_exynos_test.c",
+    ],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/chip-id:chipid.v2",
+        "//exynos/soc-series/common/drivers/soc/samsung/cpupm:exynos-cpupm",
+        "//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_platform_mif_modap",
+        "//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_log_collection_modap",
+        "//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_logring_modap",
+        "//exynos/soc-series/common/drivers/misc/samsung/slsi_core:scsc_mx_modap",
+        ":scsc_bt_modap",
+    ],
+    out = "bt_exynos_test.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)

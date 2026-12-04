@@ -1,0 +1,130 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "phy-exynos-usbdrd-super.kconfig",
+    srcs = glob(["**/Kconfig"]),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_headers(
+	name = "phy-exynos-usbdrd-super.ddk_header",
+	hdrs = glob([
+		"*.h",
+	]),
+	includes = [
+		".",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+    name = "phy-exynos-usbdrd-super_src",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+		"phy-exynos-usbdrd.c",
+		"phy-exynos-usbdrd-common.c",
+    ],
+    conditional_srcs = {
+        "CONFIG_PHY_EXYNOS_USBDRD_EUSB":{
+		True:[
+			"phy-exynos-eusb.c",
+			"exynos-usb-blkcon.c",
+			"phy-exynos-snps-usbdp.c",
+		],
+	},
+	"CONFIG_PHY_EXYNOS_USBDRD":{
+		True:[
+			"phy-exynos-usb3p1.c",
+			"phy-exynos-usbdp-gen2-v4.c",
+		],
+	},
+    },
+    out = "phy-exynos-usbdrd-super.ko",
+    hdrs = [":phy-exynos-usbdrd-super.ddk_header"],
+    deps = [
+	"//exynos/soc-series/common:exynos_soc_ddk_header",
+#	"//exynos/soc-series/common/drivers/usb/typec/samsung:s2mf301_usbpd",
+	"//exynos/soc-series/common/drivers/phy/samsung/usb:eusb_repeater",
+	"//exynos/soc-series/common/sound/usb:exynos-usb-audio-offloading",
+    ],
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_phy-exynos-usbdrd-super",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "phy-exynos-usbdrd-super_enabled",
+	flag_values = {":enable_phy-exynos-usbdrd-super": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "phy-exynos-usbdrd-super",
+	actual = select({
+			":phy-exynos-usbdrd-super_enabled": ":phy-exynos-usbdrd-super_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "eusb_repeater_src",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+		"eusb_repeater.c",
+    ],
+    out = "eusb_repeater.ko",
+    hdrs = [":phy-exynos-usbdrd-super.ddk_header"],
+    deps = [
+	"//exynos/soc-series/common:exynos_soc_ddk_header",
+    ],
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_eusb_repeater",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "eusb_repeater_enabled",
+	flag_values = {":enable_eusb_repeater": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "eusb_repeater",
+	actual = select({
+			":eusb_repeater_enabled": ":eusb_repeater_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)

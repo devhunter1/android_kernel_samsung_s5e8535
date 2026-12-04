@@ -55,6 +55,12 @@
 #define ADC_V2_INT_ST(x)	((x) + 0x14)
 #define ADC_V2_VER(x)		((x) + 0x20)
 
+/* Sharing ADC_V3 registers definitions */
+#define ADC_V3_DAT(x)		((x) + 0x08)
+#define ADC_V3_DAT_SUM(x)	((x) + 0x0C)
+#define ADC_V3_DBG_DATA(x)	((x) + 0x1C)
+#define ADC_V3_VER(x)		((x) + 0x24)
+
 /* Bit definitions for ADC_V1 */
 #define ADC_V1_CON_RES		(1u << 16)
 #define ADC_V1_CON_PRSCEN	(1u << 14)
@@ -90,8 +96,12 @@
 			 ADC_S3C2410_TSC_AUTO_PST | \
 			 ADC_S3C2410_TSC_XY_PST(0))
 
+/* Bit definitions for ADC_V3 */
+#define ADC_V3_DATA_FLAG	(1u << 31)
+
 /* Bit definitions for ADC_V2 */
 #define ADC_V2_CON1_SOFT_RESET	(1u << 2)
+#define ADC_V2_CON1_SOFT_NON_RESET	(1u << 1)
 
 #define ADC_V2_CON2_OSEL	(1u << 10)
 #define ADC_V2_CON2_ESEL	(1u << 9)
@@ -100,6 +110,7 @@
 #define ADC_V2_CON2_ACH_SEL(x)	(((x) & 0xF) << 0)
 #define ADC_V2_CON2_ACH_MASK	0xF
 
+#define MAX_ADC_V3_CHANNELS		4
 #define MAX_ADC_V2_CHANNELS		10
 #define MAX_ADC_V1_CHANNELS		8
 #define MAX_EXYNOS3250_ADC_CHANNELS	2
@@ -113,7 +124,8 @@
 #define ADC_DATX_MASK		0xFFF
 #define ADC_DATY_MASK		0xFFF
 
-#define EXYNOS_ADC_TIMEOUT	(msecs_to_jiffies(100))
+#define EXYNOS_ADC_TIMEOUT_MS	(100)
+#define EXYNOS_ADC_TIMEOUT	(msecs_to_jiffies(EXYNOS_ADC_TIMEOUT_MS))
 
 #define EXYNOS_ADCV1_PHY_OFFSET	0x0718
 #define EXYNOS_ADCV2_PHY_OFFSET	0x0720
@@ -127,6 +139,7 @@ struct exynos_adc {
 	struct clk		*clk;
 	struct clk		*sclk;
 	unsigned int		irq;
+	bool		support_polling;
 	unsigned int		tsirq;
 	unsigned int		delay;
 	struct regulator	*vdd;
@@ -445,6 +458,46 @@ static const struct exynos_adc_data exynos_adc_v2_data = {
 	.start_conv	= exynos_adc_v2_start_conv,
 };
 
+static void exynos_adc_v3_init_hw(struct exynos_adc *info)
+{
+	u32 con1, con2;
+
+	con1 = ADC_V2_CON1_SOFT_RESET;
+	writel(con1, ADC_V2_CON1(info->regs));
+
+	con1 = ADC_V2_CON1_SOFT_NON_RESET;
+	writel(con1, ADC_V2_CON1(info->regs));
+
+	con2 = ADC_V2_CON2_C_TIME(6);
+	writel(con2, ADC_V2_CON2(info->regs));
+
+	/* Enable interrupts */
+	if (!info->support_polling)
+		writel(1, ADC_V2_INT_EN(info->regs));
+}
+
+static void exynos_adc_v3_exit_hw(struct exynos_adc *info)
+{
+	u32 con2;
+
+	con2 = readl(ADC_V2_CON2(info->regs));
+	con2 &= ~ADC_V2_CON2_C_TIME(7);
+	writel(con2, ADC_V2_CON2(info->regs));
+
+	/* Disable interrupts */
+	writel(0, ADC_V2_INT_EN(info->regs));
+}
+
+static const struct exynos_adc_data exynos_adc_v3_data = {
+	.num_channels	= MAX_ADC_V3_CHANNELS,
+	.mask		= ADC_DATX_MASK, /* 12 bit ADC resolution */
+
+	.init_hw	= exynos_adc_v3_init_hw,
+	.exit_hw	= exynos_adc_v3_exit_hw,
+	.clear_irq	= exynos_adc_v2_clear_irq,
+	.start_conv	= exynos_adc_v2_start_conv,
+};
+
 static const struct exynos_adc_data exynos3250_adc_data = {
 	.num_channels	= MAX_EXYNOS3250_ADC_CHANNELS,
 	.mask		= ADC_DATX_MASK, /* 12 bit ADC resolution */
@@ -513,6 +566,9 @@ static const struct of_device_id exynos_adc_match[] = {
 		.compatible = "samsung,exynos-adc-v2",
 		.data = &exynos_adc_v2_data,
 	}, {
+		.compatible = "samsung,exynos-adc-v3",
+		.data = &exynos_adc_v3_data,
+	}, {
 		.compatible = "samsung,exynos3250-adc",
 		.data = &exynos3250_adc_data,
 	}, {
@@ -539,7 +595,8 @@ static int exynos_read_raw(struct iio_dev *indio_dev,
 {
 	struct exynos_adc *info = iio_priv(indio_dev);
 	unsigned long time_left;
-	int ret;
+	int ret = 0;
+	int reg_val;
 
 	if (mask == IIO_CHAN_INFO_SCALE) {
 		ret = regulator_get_voltage(info->vdd);
@@ -562,13 +619,25 @@ static int exynos_read_raw(struct iio_dev *indio_dev,
 	if (info->data->start_conv)
 		info->data->start_conv(info, chan->address);
 
-	time_left = wait_for_completion_timeout(&info->completion,
+	if (info->support_polling) {
+		ret = readl_poll_timeout(ADC_V3_DAT(info->regs),		/* Address */
+					reg_val,		/* Value */
+					(reg_val & ADC_V3_DATA_FLAG),		/* condition */
+					10,		/* 10µs between polls */
+					EXYNOS_ADC_TIMEOUT_MS * 1000);		/* total timeout in us*/
+		if (!ret)
+			info->value = reg_val & info->data->mask;
+
+	} else {
+		time_left = wait_for_completion_timeout(&info->completion,
 						EXYNOS_ADC_TIMEOUT);
-	if (time_left == 0) {
+		if (time_left == 0)
+			ret = -ETIMEDOUT;
+	}
+	if (ret) {
 		dev_warn(&indio_dev->dev, "Conversion timed out! Resetting\n");
 		if (info->data->init_hw)
 			info->data->init_hw(info);
-		ret = -ETIMEDOUT;
 	} else {
 		*val = info->value;
 		*val2 = 0;
@@ -721,7 +790,14 @@ static const struct iio_chan_spec exynos_adc_iio_channels[] = {
 	ADC_CHANNEL(9, "adc9"),
 };
 
+static int exynos_adc_remove_devices(struct device *dev, void *c)
+{
+	struct platform_device *pdev = to_platform_device(dev);
 
+	platform_device_unregister(pdev);
+
+	return 0;
+}
 
 static int exynos_adc_ts_open(struct input_dev *dev)
 {
@@ -824,11 +900,18 @@ static int exynos_adc_probe(struct platform_device *pdev)
 		has_ts = of_property_read_bool(pdev->dev.of_node,
 					       "has-touchscreen") || pdata;
 	}
-
-	irq = platform_get_irq(pdev, 0);
-	if (irq < 0)
-		return irq;
-	info->irq = irq;
+	info->support_polling = of_property_read_bool(pdev->dev.of_node,
+									"support-polling");
+	if (info->support_polling)
+		dev_info(&pdev->dev, "Device support polling mode\n");
+	if (!info->support_polling) {
+		irq = platform_get_irq(pdev, 0);
+		if (irq < 0) {
+			dev_err(&pdev->dev, "Failed get IRQ,\n");
+			return irq;
+		}
+		info->irq = irq;
+	}
 
 	if (has_ts) {
 		irq = platform_get_irq(pdev, 1);
@@ -846,8 +929,9 @@ static int exynos_adc_probe(struct platform_device *pdev)
 
 	info->clk = devm_clk_get(&pdev->dev, "adc");
 	if (IS_ERR(info->clk)) {
-		dev_err(&pdev->dev, "failed getting clock, err = %ld\n",
-							PTR_ERR(info->clk));
+		dev_err(&pdev->dev,
+			"failed getting adc clock, err = %ld\n",
+			PTR_ERR(info->clk));
 		return PTR_ERR(info->clk);
 	}
 
@@ -887,15 +971,15 @@ static int exynos_adc_probe(struct platform_device *pdev)
 	indio_dev->num_channels = info->data->num_channels;
 
 	mutex_init(&info->lock);
-
-	ret = request_irq(info->irq, exynos_adc_isr,
-					0, dev_name(&pdev->dev), info);
-	if (ret < 0) {
-		dev_err(&pdev->dev, "failed requesting irq, irq = %d\n",
-							info->irq);
-		goto err_disable_clk;
+	if (!info->support_polling) {
+		ret = request_irq(info->irq, exynos_adc_isr,
+						0, dev_name(&pdev->dev), info);
+		if (ret < 0) {
+			dev_err(&pdev->dev, "failed requesting irq, irq = %d\n",
+								info->irq);
+			goto err_disable_clk;
+		}
 	}
-
 	ret = iio_device_register(indio_dev);
 	if (ret)
 		goto err_irq;
@@ -922,7 +1006,8 @@ static int exynos_adc_probe(struct platform_device *pdev)
 	return 0;
 
 err_of_populate:
-	of_platform_depopulate(&indio_dev->dev);
+	device_for_each_child(&indio_dev->dev, NULL,
+				exynos_adc_remove_devices);
 	if (has_ts) {
 		input_unregister_device(info->input);
 		free_irq(info->tsirq, info);
@@ -930,7 +1015,8 @@ err_of_populate:
 err_iio:
 	iio_device_unregister(indio_dev);
 err_irq:
-	free_irq(info->irq, info);
+	if (!info->support_polling)
+		free_irq(info->irq, info);
 err_disable_clk:
 	if (info->data->exit_hw)
 		info->data->exit_hw(info);
@@ -951,9 +1037,11 @@ static void exynos_adc_remove(struct platform_device *pdev)
 		free_irq(info->tsirq, info);
 		input_unregister_device(info->input);
 	}
-	of_platform_depopulate(&indio_dev->dev);
+	device_for_each_child(&indio_dev->dev, NULL,
+				exynos_adc_remove_devices);
 	iio_device_unregister(indio_dev);
-	free_irq(info->irq, info);
+	if (!info->support_polling)
+		free_irq(info->irq, info);
 	if (info->data->exit_hw)
 		info->data->exit_hw(info);
 	exynos_adc_disable_clk(info);

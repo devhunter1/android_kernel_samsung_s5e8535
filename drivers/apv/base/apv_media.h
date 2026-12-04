@@ -1,0 +1,176 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+/*
+ * drivers/media/platform/exynos/apv/base/apv_media.h
+ *
+ * Copyright (c) 2024 Samsung Electronics Co., Ltd.
+ *		http://www.samsung.com/
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 2 of the License, or
+ * (at your option) any later version.
+ */
+
+#ifndef __APV_MEDIA_H
+#define __APV_MEDIA_H __FILE__
+
+#include <linux/videodev2_exynos_media.h>
+
+/* CID base for APV controls (MPEG_CLASS) */
+#define V4L2_CID_MPEG_MFC_BASE		(V4L2_CTRL_CLASS_CODEC | 0x2000)
+
+#define V4L2_CID_MPEG_MFC51_VIDEO_FRAME_TAG		\
+					(V4L2_CID_MPEG_MFC_BASE + 6)
+#define V4L2_CID_MPEG_MFC51_VIDEO_CRC_ENABLE		\
+					(V4L2_CID_MPEG_MFC_BASE + 7)
+#define V4L2_CID_MPEG_MFC51_VIDEO_CRC_DATA_LUMA		\
+					(V4L2_CID_MPEG_MFC_BASE + 8)
+#define V4L2_CID_MPEG_MFC51_VIDEO_CRC_DATA_CHROMA	\
+					(V4L2_CID_MPEG_MFC_BASE + 9)
+
+#define V4L2_CID_MPEG_MFC51_VIDEO_CHECK_STATE		\
+					(V4L2_CID_MPEG_MFC_BASE + 13)
+#define V4L2_CID_MPEG_MFC51_VIDEO_DISPLAY_STATUS	\
+					(V4L2_CID_MPEG_MFC_BASE + 14)
+
+#define V4L2_CID_MPEG_VIDEO_APV_RC_FRAME_RATE		\
+					(V4L2_CID_MPEG_MFC_BASE + 21)
+
+#define V4L2_CID_MPEG_MFC51_VIDEO_CRC_DATA_2BIT_LUMA	\
+					(V4L2_CID_MPEG_MFC_BASE + 27)
+#define V4L2_CID_MPEG_MFC51_VIDEO_CRC_DATA_2BIT_CHROMA	\
+					(V4L2_CID_MPEG_MFC_BASE + 28)
+
+#define V4L2_CID_MPEG_VIDEO_SRC_BUF_FLAG		\
+					(V4L2_CID_MPEG_MFC_BASE + 30)
+#define V4L2_CID_MPEG_VIDEO_DST_BUF_FLAG		\
+					(V4L2_CID_MPEG_MFC_BASE + 31)
+
+#define V4L2_CID_MPEG_VIDEO_FRAME_ERROR_TYPE		\
+					(V4L2_CID_MPEG_MFC_BASE + 33)
+
+#define V4L2_CID_MPEG_VIDEO_PRIORITY			\
+					(V4L2_CID_MPEG_MFC_BASE + 36)
+
+#define V4L2_CID_MPEG_VIDEO_DROP_CONTROL		\
+					(V4L2_CID_MPEG_MFC_BASE + 41)
+
+#define V4L2_CID_MPEG_MFC51_VIDEO_FRAME_RATE		\
+					(V4L2_CID_MPEG_MFC_BASE + 45)
+
+#define V4L2_CID_MPEG_VIDEO_QOS_RATIO			\
+					(V4L2_CID_MPEG_MFC_BASE + 50)
+
+#define V4L2_CID_MPEG_VIDEO_APV_TILE_Y_QP		\
+					(V4L2_CID_MPEG_MFC_BASE + 87)
+#define V4L2_CID_MPEG_VIDEO_APV_TILE_CB_QP		\
+					(V4L2_CID_MPEG_MFC_BASE + 88)
+#define V4L2_CID_MPEG_VIDEO_APV_TILE_CR_QP		\
+					(V4L2_CID_MPEG_MFC_BASE + 89)
+
+#define V4L2_CID_MPEG_MFC_GET_VERSION_INFO		\
+					(V4L2_CID_MPEG_MFC_BASE + 91)
+
+#define V4L2_CID_MPEG_MFC_SET_DYNAMIC_DPB_MODE		\
+					(V4L2_CID_MPEG_MFC_BASE + 95)
+#define V4L2_CID_MPEG_MFC_SET_USER_SHARED_HANDLE	\
+					(V4L2_CID_MPEG_MFC_BASE + 96)
+#define V4L2_CID_MPEG_MFC_GET_EXT_INFO			\
+					(V4L2_CID_MPEG_MFC_BASE + 97)
+
+#define V4L2_CID_MPEG_MFC_HDR_USER_SHARED_HANDLE	\
+					(V4L2_CID_MPEG_MFC_BASE + 109)
+
+#define V4L2_CID_MPEG_VIDEO_APV_PROFILE			\
+					(V4L2_CID_MPEG_MFC_BASE + 120)
+#define V4L2_CID_MPEG_VIDEO_APV_LEVEL			\
+					(V4L2_CID_MPEG_MFC_BASE + 121)
+#define V4L2_CID_MPEG_VIDEO_APV_BAND			\
+					(V4L2_CID_MPEG_MFC_BASE + 122)
+
+#define V4L2_CID_MPEG_VIDEO_SKIP_LAZY_UNMAP		\
+					(V4L2_CID_MPEG_MFC_BASE + 185)
+
+#define V4L2_CID_MPEG_VIDEO_SEI_MAX_PIC_AVERAGE_LIGHT	\
+					(V4L2_CID_MPEG_MFC_BASE + 219)
+#define V4L2_CID_MPEG_VIDEO_SEI_MAX_CONTENT_LIGHT	\
+					(V4L2_CID_MPEG_MFC_BASE + 220)
+#define V4L2_CID_MPEG_VIDEO_SEI_MAX_DISPLAY_LUMINANCE	\
+					(V4L2_CID_MPEG_MFC_BASE + 221)
+#define V4L2_CID_MPEG_VIDEO_SEI_MIN_DISPLAY_LUMINANCE	\
+					(V4L2_CID_MPEG_MFC_BASE + 222)
+#define V4L2_CID_MPEG_VIDEO_MATRIX_COEFFICIENTS		\
+					(V4L2_CID_MPEG_MFC_BASE + 223)
+
+#define V4L2_CID_MPEG_VIDEO_SEI_WHITE_POINT		\
+					(V4L2_CID_MPEG_MFC_BASE + 225)
+#define V4L2_CID_MPEG_VIDEO_SEI_DISPLAY_PRIMARIES_0	\
+					(V4L2_CID_MPEG_MFC_BASE + 226)
+#define V4L2_CID_MPEG_VIDEO_SEI_DISPLAY_PRIMARIES_1	\
+					(V4L2_CID_MPEG_MFC_BASE + 227)
+#define V4L2_CID_MPEG_VIDEO_SEI_DISPLAY_PRIMARIES_2	\
+					(V4L2_CID_MPEG_MFC_BASE + 228)
+#define V4L2_CID_MPEG_VIDEO_FULL_RANGE_FLAG		\
+					(V4L2_CID_MPEG_MFC_BASE + 229)
+#define V4L2_CID_MPEG_VIDEO_COLOUR_PRIMARIES		\
+					(V4L2_CID_MPEG_MFC_BASE + 230)
+#define V4L2_CID_MPEG_VIDEO_TRANSFER_CHARACTERISTICS	\
+					(V4L2_CID_MPEG_MFC_BASE + 231)
+#define V4L2_CID_MPEG_VIDEO_STATIC_INFO_ENABLE		\
+					(V4L2_CID_MPEG_MFC_BASE + 232)
+
+#define V4L2_CID_MPEG_VIDEO_APV_TILE_NUM_ROW		\
+					(V4L2_CID_MPEG_MFC_BASE + 295)
+#define V4L2_CID_MPEG_VIDEO_APV_TILE_NUM_COL		\
+					(V4L2_CID_MPEG_MFC_BASE + 296)
+
+
+/* compressed formats */
+#define V4L2_PIX_FMT_APV      v4l2_fourcc('A', 'P', 'V', 'C') /* APV */
+
+
+#define V4L2_MPEG_VIDEO_MULTI_SLICE_MODE_MAX_FIXED_BYTES 4
+#define V4L2_MPEG_VIDEO_HEADER_MODE_AT_THE_READY 2
+#define FRAME_RATE_RESOLUTION 10000
+
+
+/* Supported extended V4L2 CID list */
+#define DEC_SET_FRAME_ERR_TYPE		(1 << 7)
+#define DEC_SET_OPERATING_FPS		(1 << 8)
+#define DEC_SET_HDR10_PLUS_FULL		(1 << 9)
+#define DEC_SET_PRIORITY		(1 << 23)
+
+#define	ENC_SET_COLOR_ASPECT		(1 << 9)
+#define	ENC_SET_STATIC_INFO		(1 << 11)
+#define	ENC_SET_HDR10_PLUS		(1 << 12)
+#define ENC_SET_DROP_CONTROL		(1 << 14)
+#define ENC_SET_OPERATING_FPS		(1 << 18)
+#define ENC_SET_AVERAGE_QP		(1 << 19)
+#define ENC_SET_PRIORITY		(1 << 23)
+
+static inline int apv_media_dec_ext_info(void)
+{
+	int val = 0;
+
+	val |= DEC_SET_FRAME_ERR_TYPE;
+	val |= DEC_SET_OPERATING_FPS;
+	val |= DEC_SET_HDR10_PLUS_FULL;
+	val |= DEC_SET_PRIORITY;
+
+	return val;
+}
+
+static inline int apv_media_enc_ext_info(void)
+{
+	int val = 0;
+
+	val |= ENC_SET_HDR10_PLUS;
+	val |= ENC_SET_DROP_CONTROL;
+	val |= ENC_SET_OPERATING_FPS;
+	val |= ENC_SET_AVERAGE_QP;
+	val |= ENC_SET_PRIORITY;
+
+	return val;
+}
+
+#endif /* __APV_MEDIA_H */

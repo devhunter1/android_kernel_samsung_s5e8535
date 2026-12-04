@@ -1,0 +1,133 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+	"ddk_headers",
+	"ddk_module",
+)
+
+filegroup(
+	name = "pinctrl.kconfig",
+	srcs =  ["Kconfig"],
+	visibility = [
+        	"//exynos/soc-series:__subpackages__",
+        	"//exynos/device:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "s2p_pinctrl",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"s2p_pinctrl.c",
+	],
+	out = "s2p_pinctrl.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/mfd:s2p_mfd",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "main_pmic_pinctrl",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+	],
+	conditional_srcs = {
+                "CONFIG_SOC_S5E8865":{
+                        True:[
+				"s2mpu15_pinctrl.c",
+                        ],
+                },
+		"CONFIG_SOC_S5E8535":{
+                        True:[
+				"s2mpu15_pinctrl.c",
+                        ],
+                },
+		"CONFIG_SOC_S5E8365":{
+                        True:[
+				"s2mpu15_pinctrl.c",
+                        ],
+                },
+        },
+	out = "main_pmic_pinctrl.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		":s2p_pinctrl",
+		"//exynos/soc-series/common/drivers/mfd:s2p_mfd",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "sub_pmic_pinctrl",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+	],
+	conditional_srcs = {
+                "CONFIG_SOC_S5E9955":{
+                        True:[
+				"s2se911_pinctrl.c",
+                        ],
+                },
+                "CONFIG_SOC_S5E9965":{
+                        True:[
+				"s2se911_pinctrl.c",
+                        ],
+                },
+                "CONFIG_SOC_S5E8865":{
+                        True:[
+				"s2se510_pinctrl.c",
+                        ],
+                },
+		"CONFIG_SOC_S5E8535":{
+                        True:[
+				"s2mpa05_pinctrl.c",
+                        ],
+                },
+        },
+	out = "sub_pmic_pinctrl.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		":s2p_pinctrl",
+		"//exynos/soc-series/common/drivers/mfd:s2p_mfd",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "extra_pmic_pinctrl",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+	],
+	conditional_srcs = {
+                "CONFIG_SOC_S5E9955":{
+                        True:[
+				"s2mpa05_pinctrl.c",
+                        ],
+                },
+                "CONFIG_SOC_S5E9965":{
+                        True:[
+				"s2se110_pinctrl.c",
+                        ],
+                },
+        },
+	out = "extra_pmic_pinctrl.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		":s2p_pinctrl",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)

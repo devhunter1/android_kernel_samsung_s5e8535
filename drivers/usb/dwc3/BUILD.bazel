@@ -1,0 +1,139 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "dwc3-exynos-usb.kconfig",
+    srcs = glob(["**/Kconfig"]),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_headers(
+	name = "dwc3-exynos-usb.ddk_header",
+	hdrs = glob([
+		#"exynos-otg.h",
+		#"core-exynos.h",
+		#"dwc3-exynos.h",
+		#"dwc3_kret.h",
+		"*.h",
+		"host/*.h",
+		"storage/*.h",
+	]),
+	includes = [
+		".",
+		"host",
+		"storage",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+    name = "dwc3-exynos-usb_src",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+        "dwc3-exynos.c",
+        "dwc3-exynos-otg.c",
+        "dwc3-exynos-port.c",
+	"dwc3_kret_ops.c",
+    ],
+    conditional_srcs = {
+	"CONFIG_USB_EXYNOS_TPMON_MODULE":{
+		True:[
+			"exynos_usb_tpmon.c",
+
+		],
+	},
+    },
+    out = "dwc3-exynos-usb.ko",
+    hdrs = [":dwc3-exynos-usb.ddk_header"],
+    deps = [
+	"//exynos/soc-series/common:exynos_soc_ddk_header",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/pm_qos:exynos-pm-qos",
+	"//exynos/soc-series/common/drivers/soc/samsung/cpupm:exynos-cpupm",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/exynos-pd:exynos-pd",
+	"//exynos/soc-series/common/drivers/phy/samsung/usb:phy-exynos-usbdrd-super",
+	"//exynos/soc-series/common/sound/usb:exynos-usb-audio-offloading",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:exynos-itmon",
+    "//exynos/soc-series/common/drivers/usb/dwc3:sec_usb_callback",
+    ],
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_dwc3-exynos-usb",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "dwc3-exynos-usb_enabled",
+	flag_values = {":enable_dwc3-exynos-usb": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "dwc3-exynos-usb",
+	actual = select({
+			":dwc3-exynos-usb_enabled": ":dwc3-exynos-usb_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "dwc3-exynos-usb.test",
+    srcs = [
+        "test/usb_exynos_test.c",
+    ],
+    out = "usb_exynos_test.ko",
+    kconfig = ":Kconfig",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        ":dwc3-exynos-usb",
+    ],
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+filegroup(
+    name = "sec_usb_callback.kconfig",
+    srcs = glob(["**/Kconfig"]),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "sec_usb_callback",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+        "sec_usb_cb.c",
+    ],
+    out = "sec_usb_callback.ko",
+    deps = [
+	"//exynos/soc-series/common:exynos_soc_ddk_header",
+    ],
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)

@@ -1,0 +1,112 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "scaler.kconfig",
+    srcs = ["Kconfig"],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_headers(
+    name = "scaler.ddk_header",
+    hdrs = [
+        "giant_mscl_uapi.h",
+        "mscl_trace.h",
+        "scaler-ext.h",
+        "scaler-regs.h",
+        "scaler-format.h",
+        "scaler-version.h",
+        "scaler.h",
+        "videodev2_exynos_media.h",
+    ],
+    visibility = [
+       "//exynos/device:__subpackages__",
+       "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_headers(
+    name = "scaler.stub",
+    hdrs = [":scaler.ddk_header"],
+    visibility = ["//visibility:public"],
+)
+
+ddk_module(
+    name = "scaler_src",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+        "scaler-core.c",
+        "scaler-debug.c",
+        "scaler-ext.c",
+        "scaler-regs.c",
+        "scaler-format.c",
+        "scaler-version.c",
+    ],
+    hdrs = [":scaler.ddk_header"],
+    deps = [
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/exynos-el2:exynos-s2mpu",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/pm_qos:exynos-pm-qos",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:exynos-itmon",
+        "//exynos/soc-series/common/drivers/bts:exynos-bts",
+        "//exynos/soc-series/common/drivers/iommu/samsung:iommu.v9",
+        "//exynos/soc-series/common/drivers/iommu/samsung:iommu.v8",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/dpu:dpu",
+    ],
+    out = "scaler.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+bool_flag(
+    name = "enable_scaler",
+    build_setting_default = True,
+    visibility = ["//visibility:private"],
+)
+
+config_setting(
+    name = "scaler_enabled",
+    flag_values = {":enable_scaler": "1"},
+    visibility = ["//visibility:private"],
+)
+
+alias(
+    name = "scaler",
+    actual = select({
+        ":scaler_enabled": ":scaler_src",
+        "//conditions:default": "scaler.stub",
+    }),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "scaler.test",
+    hdrs = ["test/mscl_kunit_test.h"],
+    srcs = [
+        "test/mscl_kunit_test.c",
+    ],
+    out = "mscl_exynos_test.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        ":scaler",
+    ],
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)

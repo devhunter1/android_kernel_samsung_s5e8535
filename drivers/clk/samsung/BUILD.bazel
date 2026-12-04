@@ -1,0 +1,86 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+	"ddk_module",
+)
+
+filegroup(
+	name = "clk_exynos.kconfig",
+	srcs = ["Kconfig"],
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+	],
+ )
+
+ddk_module(
+	name = "clk_exynos_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"composite.h",
+		"composite.c",
+	],
+	conditional_srcs={
+		"CONFIG_SOC_S5E9955":{
+			True:[
+			"clk-s5e9955.c",
+			],
+		},
+		"CONFIG_SOC_S5E9965":{
+			True:[
+			"clk-s5e9965.c",
+			],
+		},
+		"CONFIG_SOC_S5E8865":{
+			True:[
+			"clk-s5e8865.c",
+			],
+		},
+		"CONFIG_SOC_S5E8535":{
+                        True:[
+                        "clk-s5e8535.c",
+                        ],
+                },
+                "CONFIG_SOC_S5E8365":{
+                        True:[
+                        "clk-s5e8365.c",
+                        ],
+                },
+	},
+	out = "clk_exynos.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/cal-if:cmupmucal",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+bool_flag(
+	name = "enable_clk_exynos",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "clk_exynos_enabled",
+	flag_values = {":enable_clk_exynos": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "clk_exynos",
+	actual = select({
+			":clk_exynos_enabled": ":clk_exynos_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)

@@ -1,0 +1,120 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "phy-exynos-mipi.kconfig",
+    srcs = [
+        "Kconfig",
+        ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "phy-exynos-mipi-dsim_src",
+    conditional_srcs = {
+        "CONFIG_PHY_EXYNOS_MIPI_DSIM": {
+            True: [
+                "phy-exynos-mipi-dsim.c",
+            ],
+        },
+    },
+    includes = [
+        ".",
+    ],
+    out = "phy-exynos-mipi-dsim.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/exynos-pm:exynos-pm",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/pmu-if:exynos-pmu-if",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_phy-exynos-mipi-dsim",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "phy-exynos-mipi-dsim_enabled",
+	flag_values = {":enable_phy-exynos-mipi-dsim": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "phy-exynos-mipi-dsim",
+	actual = select({
+			":phy-exynos-mipi-dsim_enabled": ":phy-exynos-mipi-dsim_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+ddk_module(
+    name = "phy-exynos-mipi_src",
+    conditional_srcs = {
+        "CONFIG_PHY_EXYNOS_MIPI": {
+            True: [
+                "phy-exynos-mipi.c",
+            ],
+        },
+    },
+    includes = [
+        ".",
+    ],
+    out = "phy-exynos-mipi.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/exynos-pm:exynos-pm",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/pmu-if:exynos-pmu-if",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_phy-exynos-mipi",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "phy-exynos-mipi_enabled",
+	flag_values = {":enable_phy-exynos-mipi": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "phy-exynos-mipi",
+	actual = select({
+			":phy-exynos-mipi_enabled": ":phy-exynos-mipi_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+

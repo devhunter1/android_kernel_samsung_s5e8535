@@ -1,0 +1,384 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+	"ddk_headers",
+	"ddk_module",
+)
+
+filegroup(
+	name = "ifpmic.kconfig",
+	srcs = glob([
+		"**/Kconfig"
+	]),
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "ifpmic_class",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"ifpmic_class.c",
+	],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+	],
+	out = "ifpmic_class.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "s2m_chg_manager",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"s2m_chg_manager.c",
+	],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/mfd/samsung:s2mf301_mfd",
+		"//exynos/soc-series/common/drivers/misc/samsung/ifconn:notifier_ifconn",
+		"//exynos/soc-series/common/drivers/misc/samsung/ifconn:manager_ifconn",
+	],
+	out = "s2m_chg_manager.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "top_s2mf301",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	conditional_srcs = {
+		"CONFIG_S2MF301A":{
+			True:[
+				"s2mf301a_top.c",
+			],
+		},
+		"CONFIG_S2MF301B":{
+			True:[
+				"s2mf301b_top.c",
+			],
+		},
+		"CONFIG_IFPMIC_FOR_ERD":{
+			False:[
+				"s2mf301_top.c",
+			],
+		},
+	},
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/mfd/samsung:s2mf301_mfd",
+		":ifpmic_class",
+	],
+	out = "top_s2mf301.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "charger_s2mf301",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	conditional_srcs = {
+		"CONFIG_S2MF301A":{
+			True:[
+				"s2mf301a_charger.c",
+			],
+		},
+		"CONFIG_S2MF301B":{
+			True:[
+				"s2mf301b_charger.c",
+			],
+		},
+		"CONFIG_IFPMIC_FOR_ERD":{
+			False:[
+				"s2mf301_charger.c",
+			],
+		},
+	},
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/mfd/samsung:s2mf301_mfd",
+		":s2m_chg_manager",
+	],
+	out = "charger_s2mf301.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "fuelgauge_s2mf301",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	conditional_srcs = {
+		"CONFIG_S2MF301A":{
+			True:[
+				"s2mf301a_fuelgauge.c",
+			],
+		},
+		"CONFIG_S2MF301B":{
+			True:[
+				"s2mf301b_fuelgauge.c",
+			],
+		},
+		"CONFIG_IFPMIC_FOR_ERD":{
+			False:[
+				"s2mf301_fuelgauge.c",
+			],
+		},
+	},
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/mfd/samsung:s2mf301_mfd",
+		":s2m_chg_manager",
+	],
+	out = "fuelgauge_s2mf301.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "pmeter_s2mf301",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	conditional_srcs = {
+		"CONFIG_S2MF301A":{
+			True:[
+				"s2mf301a_pmeter.c",
+			],
+		},
+		"CONFIG_S2MF301B":{
+			True:[
+				"s2mf301b_pmeter.c",
+			],
+		},
+		"CONFIG_IFPMIC_FOR_ERD":{
+			False:[
+				"s2mf301_pmeter.c",
+			],
+		},
+	},
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/mfd/samsung:s2mf301_mfd",
+		":s2m_chg_manager",
+	],
+	out = "pmeter_s2mf301.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "s2mu106_charger",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"s2mu106_charger.c",
+	],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/mfd/samsung:s2mu106_mfd",
+		":s2m_chg_manager",
+	],
+	out = "s2mu106_charger.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "s2mu106_fuelgauge",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"s2mu106_fuelgauge.c",
+	],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/mfd/samsung:s2mu106_mfd",
+		":s2m_chg_manager",
+	],
+	out = "s2mu106_fuelgauge.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "s2mu106_pmeter",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"s2mu106_pmeter.c",
+	],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/mfd/samsung:s2mu106_mfd",
+		":s2m_chg_manager",
+	],
+	out = "s2mu106_pmeter.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "s2mc501_dc_module",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"s2mc501_direct_charger.c",
+		"s2mc501_pmeter.c",
+	],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/misc/samsung/ifconn:ifconn_notifier",
+		"//exynos/soc-series/common/drivers/misc/samsung/manager_ifconn",
+		":s2m_chg_manager",
+	],
+	out = "s2mc501_dc_module.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "s2asl01_switching",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"s2asl01_switching.c",
+	],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+	],
+	out = "s2asl01_switching.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+#s2mf301a drivers
+
+ddk_module(
+	name = "s2mf301a_charger",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"s2mf301a_charger.c",
+	],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/mfd/samsung:s2mf301_mfd",
+		":s2m_chg_manager",
+	],
+	out = "s2mf301a_charger.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "s2mf301a_fuelgauge",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"s2mf301a_fuelgauge.c",
+	],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/mfd/samsung:s2mf301_mfd",
+		":s2m_chg_manager",
+	],
+	out = "s2mf301a_fuelgauge.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "s2mf301a_pmeter",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"s2mf301a_pmeter.c",
+	],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/mfd/samsung:s2mf301_mfd",
+		":s2m_chg_manager",
+	],
+	out = "s2mf301a_pmeter.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+
+#s2mf301b drivers
+ddk_module(
+	name = "s2mf301b_charger",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"s2mf301b_charger.c",
+	],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/mfd/samsung:s2mf301_mfd",
+		":s2m_chg_manager",
+	],
+	out = "s2mf301b_charger.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "s2mf301b_fuelgauge",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"s2mf301b_fuelgauge.c",
+	],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/mfd/samsung:s2mf301_mfd",
+		":s2m_chg_manager",
+	],
+	out = "s2mf301b_fuelgauge.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "s2mf301b_pmeter",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"s2mf301b_pmeter.c",
+	],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/mfd/samsung:s2mf301_mfd",
+		":s2m_chg_manager",
+	],
+	out = "s2mf301b_pmeter.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+

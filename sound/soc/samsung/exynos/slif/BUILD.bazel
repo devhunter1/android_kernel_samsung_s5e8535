@@ -1,0 +1,51 @@
+load("//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "slif.kconfig",
+    srcs = ["Kconfig"],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_headers(
+    name = "slif.headers",
+    hdrs = glob([
+        "*.h",
+    ]),
+    includes = ["."],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "slif",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    conditional_srcs = {
+        "CONFIG_SND_SOC_SAMSUNG_SLIF":{
+            True:[
+                "slif_clk_table.c",
+                "slif_soc.c",
+                "slif.c",
+                "slif_util.c",
+            ],
+        },
+    },
+    hdrs = [":slif.headers"],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+	"//exynos/soc-series/common/sound/soc/samsung/exynos/vts:vts",
+	"//exynos/soc-series/common/sound/soc/samsung/exynos/abox:abox",
+    ],
+    out = "snd-soc-samsung-slif.ko",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)

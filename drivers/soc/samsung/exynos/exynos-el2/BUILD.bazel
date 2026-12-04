@@ -1,0 +1,114 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+	"ddk_headers",
+	"ddk_module",
+)
+
+filegroup(
+	name = "exynos-el2.kconfig",
+	srcs = ["Kconfig"],
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+	],
+ )
+
+ddk_headers(
+	name = "exynos-el2.ddk_header",
+	hdrs = [
+		"//exynos/soc-series/common:exynos.soc_headers",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/external-modules:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "exynos-el2_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"exynos-el2.c",
+	],
+	hdrs = [":exynos-el2.ddk_header"],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+	],
+	out = "exynos-el2.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/external-modules:__subpackages__",
+	],
+)
+
+bool_flag(
+       name = "enable_exynos-el2",
+       build_setting_default = True,
+       visibility = ["//visibility:private"],
+)
+
+config_setting(
+       name = "exynos-el2_enabled",
+       flag_values = {":enable_exynos-el2": "1"},
+       visibility = ["//visibility:private"],
+)
+
+alias(
+       name = "exynos-el2",
+       actual = select({
+                       ":exynos-el2_enabled": ":exynos-el2_src",
+                       "//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+       }),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+	name = "exynos-s2mpu_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"exynos-s2mpu.c",
+	],
+	hdrs = [":exynos-el2.ddk_header"],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+	],
+	out = "exynos-s2mpu.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/external-modules:__subpackages__",
+	],
+)
+
+bool_flag(
+       name = "enable_exynos-s2mpu",
+       build_setting_default = True,
+       visibility = ["//visibility:private"],
+)
+config_setting(
+       name = "exynos-s2mpu_enabled",
+       flag_values = {":enable_exynos-s2mpu": "1"},
+       visibility = ["//visibility:private"],
+)
+alias(
+       name = "exynos-s2mpu",
+       actual = select({
+                       ":exynos-s2mpu_enabled": ":exynos-s2mpu_src",
+                       "//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+       }),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)

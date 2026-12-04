@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+# ICM(Exynos Isolated CryptoManager)
+obj-$(CONFIG_EXYNOS_ICM)		+= exynos-icm.o

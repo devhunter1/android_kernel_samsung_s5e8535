@@ -1,0 +1,23 @@
+config SLSI_BT_KUNIT_TEST
+	tristate "SLSI BT UNIT TEST"
+	depends on SLSI_BT
+	depends on KUNIT
+	default KUNIT_ALL_TESTS
+	help
+	  Select to unittest on KUnit framework
+
+if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 12, 0)
+    config SLSI_WLBT_USE_SLSI_CORE_MODULE
+        bool "Use SLSI Core Directory"
+        default y
+        help
+          Enable the SLSI Core Directory for WLBT.
+endif
+
+if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 6, 0)
+    config SLSI_WLBT_USE_PCIE_SCSC_MODULE
+        bool "Use PCIe SCSC Directory"
+        default y
+        help
+          Enable the PCIe SCSC Directory for WLBT.
+endif

@@ -1,0 +1,208 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+	# include "kleaf:kernel.bzl" to use ddk header and ddk_module
+	"ddk_headers",
+	"ddk_module",
+)
+
+# Set Kconfig as filegroup to register it on "exynos.soc_kconfig"
+# name: filegroup name. Other Bazel modules can find this filegroup by this name.
+# srcs: files to include.
+# visibility: Filegroup public attribute setting. Add soc-series and device.
+filegroup(
+	name = "npu.kconfig",
+	srcs = glob([
+		"**/Kconfig",
+	]),
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+	],
+)
+
+# Set headers to be used in the NPU source or other modules as ddk_header.
+# name: ddk_header name. Other Bazel modules can find this ddk_header by this name.
+# hdrs: header files to add.
+# visibility: Filegroup public attribute setting. If only used in local sources (only NPU driver),
+# you don't need to add device and soc-series.
+
+ddk_headers(
+	name = "npu.ddk_header",
+	hdrs = glob([
+		"npu/dl/*.h",
+		"npu/include/*.h",
+		"npu/interface/hardware/*.h",
+		"npu/*.h",
+		"npu/include/soc/*.h",
+		"npu/include/soc/s5e9955/*.h",
+		"npu/include/soc/s5e9965/*.h",
+		"npu/include/soc/s5e8865/*.h",
+		"coresight/coresight-priv.h",
+	]),
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "npu",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"npu/npu-log.c",
+		"npu/npu-ver.c",
+		"npu/npu-debug.c",
+		"npu/npu-device.c",
+		"npu/npu-clock.c",
+		"npu/npu-vertex.c",
+		"npu/npu-binary.c",
+		"npu/npu-queue.c",
+		"npu/npu-qos.c",
+		"npu/npu-system.c",
+		"npu/npu-syscall.c",
+		"npu/npu-memory.c",
+		"npu/npu-protodrv.c",
+		"npu/npu-session.c",
+		"npu/npu-if-session-protodrv.c",
+		"npu/npu-if-protodrv-mbox2.c",
+		"npu/npu-sessionmgr.c",
+		"npu/npu-config.c",
+		"npu/npu-profile-v2.c",
+		"npu/npu-hw-device.c",
+		"npu/npu-bts.c",
+		"npu/npu-dvfs.c",
+		"npu/npu-dtm.c",
+		"npu/npu-util-statekeeper.c",
+		"npu/npu-util-memdump.c",
+		"npu/npu-scheduler.c",
+		"npu/npu-pm.c",
+		"npu/dsp-dhcp.c",
+		"npu/npu-util-autosleepthr.c",
+		"npu/npu-util-msgidgen.c",
+		"npu/npu-util-regs.c",
+		"npu/npu-util-common.c",
+		"npu/npu-state.c",
+		"npu/soc/npu-soc.c",
+	],
+	conditional_srcs = {
+		"CONFIG_SOC_S5E9955":{
+			True:[
+				"npu/soc/s5e9955/npu-s5e9955.c"
+			],
+		},
+		"CONFIG_SOC_S5E9965":{
+			True:[
+				"npu/soc/s5e9965/npu-s5e9965.c"
+			],
+		},
+		"CONFIG_SOC_S5E8865":{
+			True:[
+				"npu/soc/s5e8865/npu-s5e8865.c"
+			],
+		},
+		"CONFIG_NPU_MEMORY_MANAGEMENT":{
+			True:[
+				"npu/npu-memory-manual.c",
+			],
+		},
+		"CONFIG_NPU_USE_LLC":{
+			True:[
+				"npu/npu-llc.c",
+			],
+		},
+		"CONFIG_DEBUG_FS":{
+			True:[
+				"npu/npu-fw-test-handler.c",
+			],
+		},
+		"CONFIG_NPU_CHECK_PRECISION":{
+			True:[
+				"npu/npu-precision.c",
+			],
+		},
+		"CONFIG_NPU_INTERFACE":{
+			True:[
+				"npu/interface/hardware/mailbox_ipc.c",
+				"npu/interface/hardware/npu-interface.c",
+			],
+		},
+		"CONFIG_NPU_STM":{
+			True:[
+				"npu/npu-stm.c",
+			],
+		},
+		"CONFIG_DSP_USE_VS4L":{
+			True:[
+				"npu/dl/dsp-common.c",
+				"npu/dl/dsp-elf-loader.c",
+				"npu/dl/dsp-hash.c",
+				"npu/dl/dsp-dl-out-manager.c",
+				"npu/dl/dsp-rule-reader.c",
+				"npu/dl/dsp-list.c",
+				"npu/dl/dsp-sxml.c",
+				"npu/dl/dsp-dl-engine.c",
+				"npu/dl/dsp-lib-manager.c",
+				"npu/dl/dsp-gpt-manager.c",
+				"npu/dl/dsp-xml-parser.c",
+				"npu/dl/dsp-string-tree.c",
+				"npu/dl/dsp-tlsf-allocator.c",
+				"npu/dl/dsp-pm-manager.c",
+				"npu/dl/dsp-llstack.c",
+				"npu/dl/dsp-dl-linker.c",
+				"npu/dsp-binary.c",
+				"npu/dsp-util.c",
+				"npu/dsp-kernel.c",
+			],
+		},
+		"CONFIG_NPU_WITH_CAM_NOTIFICATION":{
+			True:[
+				"npu/npu-cam-notify.c",
+			],
+		},
+		"CONFIG_NPU_AFM":{
+			True:[
+				"npu/npu-afm.c",
+				"npu/npu-afm-debug.c",
+			],
+		},
+		"CONFIG_NPU_DD_GOVERNOR":{
+			True:[
+				"npu/npu-governor.c",
+			],
+		},
+	},
+	hdrs = [
+		":npu.ddk_header"
+	],
+	deps = [
+		":npu.ddk_header",
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/chip-id:chipid.v2",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/pm_qos:exynos-pm-qos",
+		"//exynos/soc-series/common/drivers/devfreq:exynos-devfreq",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/esca:exynos-esca",
+		"//exynos/soc-series/common/drivers/soc/samsung/sci:exynos-sci",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+		"//exynos/soc-series/common/drivers/regulator:main_pmic_regulator",
+		"//exynos/soc-series/common/drivers/regulator:sub_pmic_regulator",
+		"//exynos/soc-series/common/drivers/bts:exynos-bts",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:exynos-itmon",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/exynos-el2:exynos-s2mpu",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/ect_parser:ect_parser",
+		"//exynos/soc-series/common/drivers/iommu/samsung:iommu.v9",
+		"//exynos/soc-series/common/drivers/cpufreq:freq-qos-tracer",
+		"//exynos/soc-series/common/drivers/clocksources:mct.v3",
+		"//exynos/soc-series/common/drivers/vision/stm:stm",
+		"//exynos/soc-series/common/drivers/vision/coresight:coresight",
+		"//exynos/soc-series/common/kernel/sched/ems:ems",
+	],
+	out = "npu.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/external-modules:__subpackages__",
+	],
+)
+

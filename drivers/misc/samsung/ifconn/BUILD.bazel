@@ -1,0 +1,79 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "ifconn.kconfig",
+    srcs = glob([
+	    "**/Kconfig"
+    ]),
+	visibility = [
+        "//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+    ],
+)
+
+bool_flag(
+    name = "enable_ifconn",
+    build_setting_default = True,
+    visibility = ["//visibility:private"],
+)
+
+config_setting(
+    name = "ifconn_enabled",
+    flag_values = {":enable_ifconn": "1"},
+    visibility = ["//visibility:private"],
+)
+
+alias(
+    name = "notifier_ifconn",
+    actual = select({
+        ":ifconn_enabled": ":notifier_ifconn_src",# Use this if the module is enabled
+        "//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header", # Default target if disabled
+    }),
+    visibility = [ "//exynos/soc-series:__subpackages__",
+                   "//exynos/device:__subpackages__",
+                   "//exynos/external-modules:__subpackages__",
+    ],
+)
+ddk_module(
+    name = "notifier_ifconn_src",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+	"ifconn_notifier.c",
+    ],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+#"//exynos/soc-series/common/drivers/misc/samsung/muic:s2mf301_muic",
+#"//exynos/soc-series/common/drivers/usb/typec/samsung:s2mf301_usbpd",
+        #TODO: remove this after ddk porting done
+    ],
+    out = "notifier_ifconn.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "manager_ifconn",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+        "ifconn_manager.c",
+    ],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+		":notifier_ifconn",
+#"//exynos/soc-series/common/drivers/misc/samsung/muic:s2mf301_muic",
+#"//exynos/soc-series/common/drivers/usb/typec/samsung:s2mf301_usbpd",
+        #TODO: remove this after ddk porting done
+    ],
+    out = "manager_ifconn.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)

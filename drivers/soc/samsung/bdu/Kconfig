@@ -1,0 +1,8 @@
+#
+# BDU device driver Kernel Configuration
+#
+
+config EXYNOS_BDU
+	tristate "EXYNOS_BDU support added"
+	help
+		Support Exynos BDU for exynos SOC.

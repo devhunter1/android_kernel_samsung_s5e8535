@@ -1,0 +1,6 @@
+config EXYNOS_UFCC
+	tristate "User Frequency & C-state & EMSTune Control"
+	depends on EXYNOS_CPUFREQ
+	default n
+	help
+	  Control Frequency & C-state & EMSTune by user

@@ -1,0 +1,138 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+	"ddk_headers",
+	"ddk_module",
+)
+
+filegroup(
+	name = "exynos-acpm.kconfig",
+	srcs = ["Kconfig"],
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "exynos-acpm_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"acpm.c",
+		"acpm_ipc.c",
+		"acpm_mfd_spmi.c",
+	],
+	out = "exynos-acpm.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/pmu-if:exynos-pmu-if",
+		"//exynos/soc-series/common/drivers/power/reset/exynos:exynos-reboot",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "exynos-flexpmu-dbg_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"flexpmu_dbg.c",
+	],
+	out = "exynos-flexpmu-dbg.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/acpm:exynos-acpm",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/pmu-if:exynos-pmu-if",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+
+ddk_module(
+	name = "plugin_dbg",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"plugin_dbg.c",
+	],
+	out = "plugin_dbg.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/acpm:exynos-acpm",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+
+ddk_module(
+	name = "acpm_mfd_bus",
+	srcs = [
+		"acpm_mfd_bus.c",
+	],
+	out = "acpm-mfd-bus.ko",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	deps = [],
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+	],
+)
+
+bool_flag(
+	name = "enable_exynos-acpm",
+	build_setting_default = False,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "exynos-acpm_enabled",
+	flag_values = {":enable_exynos-acpm": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos-acpm",
+	actual = select({
+			":exynos-acpm_enabled": ":exynos-acpm_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_exynos-flexpmu-dbg",
+	build_setting_default = False,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "exynos-flexpmu-dbg_enabled",
+	flag_values = {":enable_exynos-flexpmu-dbg": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos-flexpmu-dbg",
+	actual = select({
+			":exynos-flexpmu-dbg_enabled": ":exynos-flexpmu-dbg_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)

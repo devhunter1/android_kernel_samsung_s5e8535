@@ -1,0 +1,135 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+    "ddk_module",
+    "ddk_headers",
+)
+
+filegroup (
+    name = "pinctrl.kconfig",
+    srcs = ["Kconfig"],
+    visibility = [
+       "//exynos/device:__subpackages__",
+       "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_headers(
+    name = "pinctrl-samsung-ext.ddk_header",
+    hdrs = [
+            "pinctrl-samsung.h",
+            "pinctrl-exynos.h",
+    ],
+    includes = ["."],
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "pinctrl-samsung-ext_src",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    hdrs = [":pinctrl-samsung-ext.ddk_header"],
+    srcs = [
+            "pinctrl-samsung.c",
+            "pinctrl-exynos.c",
+    ],
+    conditional_srcs = {
+        "CONFIG_PINCTRL_EXYNOS_EXT_ARM64": {
+            True: ["pinctrl-exynos-arm64.c"],
+        },
+        "CONFIG_PINCTRL_EXYNOS_EXT_RISCV": {
+            True: ["pinctrl-exynos-riscv.c"],
+        },
+        "CONFIG_PINCTRL_SEC_GPIO_DVS": {
+            True: ["secgpio_dvs.h"],
+        },
+    },
+    out = "pinctrl-samsung-ext.ko",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/exynos-pm:exynos-s2i",
+    ],
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+bool_flag(
+        name = "enable_pinctrl-samsung-ext",
+        build_setting_default = True,
+        visibility = ["//visibility:private"],
+)
+
+config_setting(
+        name = "pinctrl-samsung-ext_enabled",
+        flag_values = {":enable_pinctrl-samsung-ext": "1"},
+        visibility = ["//visibility:private"],
+)
+
+alias(
+        name = "pinctrl-samsung-ext",
+        actual = select({
+                        ":pinctrl-samsung-ext_enabled": ":pinctrl-samsung-ext_src",
+                        "//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+        }),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "gpio.test",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    hdrs = [":pinctrl-samsung-ext.ddk_header"],
+    srcs = [
+            "test/pinctrl-exynos_test.c",
+            "test/pinctrl-exynos_test.h",
+    ],
+    conditional_srcs = {
+        "CONFIG_PINCTRL_EXYNOS_EXT_ARM64": {
+            True: ["pinctrl-exynos-arm64.c"],
+        },
+        "CONFIG_PINCTRL_EXYNOS_EXT_RISCV": {
+            True: ["pinctrl-exynos-riscv.c"],
+        },
+        "CONFIG_PINCTRL_SEC_GPIO_DVS": {
+            True: ["secgpio_dvs.h"],
+        },
+    },
+    out = "gpio_exynos_test.ko",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        ":pinctrl-samsung-ext.ddk_header",
+        ":pinctrl-samsung-ext",
+    ],
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "secgpio_dvs",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+        "secgpio_dvs.c",
+        "secgpio_dvs.h",
+    ],
+    out = "secgpio_dvs.ko",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/exynos-pm:exynos-s2i",
+        ":pinctrl-samsung-ext",
+    ],
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)

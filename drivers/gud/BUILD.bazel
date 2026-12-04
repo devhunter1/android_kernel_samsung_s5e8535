@@ -1,0 +1,122 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "mcDrvModule.kconfig",
+    srcs = ["Kconfig"],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_headers(
+    name = "mcDrvModule.ddk_header",
+    hdrs = glob([
+        "gud-s5e9955/MobiCoreDriver/*.h",
+        "gud-s5e9955/MobiCoreDriver/public/*.h",
+        "gud-s5e9955/MobiCoreDriver/public/GP/*.h",
+        "gud-s5e9955/MobiCoreDriver/mci/*.h",
+        "gud-s5e9965/MobiCoreDriver/*.h",
+        "gud-s5e9965/MobiCoreDriver/public/*.h",
+        "gud-s5e9965/MobiCoreDriver/public/GP/*.h",
+        "gud-s5e9965/MobiCoreDriver/mci/*.h",
+        "gud-s5e8865/MobiCoreDriver/*.h",
+        "gud-s5e8865/MobiCoreDriver/public/*.h",
+        "gud-s5e8865/MobiCoreDriver/public/GP/*.h",
+        "gud-s5e8865/MobiCoreDriver/mci/*.h",
+        "gud-s5e8535/MobiCoreDriver/*.h",
+        "gud-s5e8535/MobiCoreDriver/public/*.h",
+        "gud-s5e8535/MobiCoreDriver/public/GP/*.h",
+        "gud-s5e8535/MobiCoreDriver/mci/*.h",
+        "gud-s5e8365/MobiCoreDriver/*.h",
+        "gud-s5e8365/MobiCoreDriver/public/*.h",
+        "gud-s5e8365/MobiCoreDriver/public/GP/*.h",
+        "gud-s5e8365/MobiCoreDriver/mci/*.h",
+    ]),
+        includes = [
+            "gud-s5e9955/MobiCoreDriver",
+            "gud-s5e9965/MobiCoreDriver",
+            "gud-s5e8865/MobiCoreDriver",
+            "gud-s5e8535/MobiCoreDriver",
+            "gud-s5e8365/MobiCoreDriver",
+        ],
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "mcDrvModule_src",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    conditional_srcs = {
+        "CONFIG_SOC_S5E9955": {
+            True: glob([
+                "gud-s5e9955/MobiCoreDriver/*.c",
+            ]),
+        },
+        "CONFIG_SOC_S5E9965": {
+            True: glob([
+                "gud-s5e9965/MobiCoreDriver/*.c",
+            ]),
+        },
+        "CONFIG_SOC_S5E8865": {
+            True: glob([
+                "gud-s5e8865/MobiCoreDriver/*.c",
+            ]),
+        },
+        "CONFIG_SOC_S5E8535": {
+            True: glob([
+                "gud-s5e8535/MobiCoreDriver/*.c",
+            ]),
+        },
+        "CONFIG_SOC_S5E8365": {
+            True: glob([
+                "gud-s5e8365/MobiCoreDriver/*.c",
+            ]),
+        },
+    },
+    hdrs = [
+        ":mcDrvModule.ddk_header", 
+        ],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+    ],
+    out = "mcDrvModule.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+bool_flag(
+       name = "enable_mcDrvModule",
+       build_setting_default = True,
+       visibility = ["//visibility:private"],
+)
+
+config_setting(
+       name = "mcDrvModule_enabled",
+       flag_values = {":enable_mcDrvModule": "1"},
+       visibility = ["//visibility:private"],
+)
+
+alias(
+       name = "mcDrvModule",
+       actual = select({
+                       ":mcDrvModule_enabled": ":mcDrvModule_src",
+                       "//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+       }),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+

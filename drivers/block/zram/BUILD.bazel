@@ -1,0 +1,107 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "vendor-zram.kconfig",
+    srcs = ["Kconfig"],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_headers(
+    name = "vendor-zram.headers",
+    hdrs = glob([
+        "backend_842.h",
+        "backend_apc.h",
+        "backend_deflate.h",
+        "backend_lz4.h",
+        "backend_lz4hc.h",
+        "backend_lzo.h",
+        "backend_lzorle.h",
+        "backend_zstd.h",
+        "zcomp.h",
+        "zram_drv.h",
+        "zram_ext.h",
+        "zram_vlu.h",
+    ]),
+    includes = ["."],
+)
+
+ddk_module(
+    name = "vendor-zram",
+    hdrs = [":vendor-zram.headers"],
+    srcs = [
+        "zcomp.c",
+        "zram_drv.c",
+    ],
+    conditional_srcs = {
+        "CONFIG_VENDOR_ZRAM_BACKEND_APC": {
+            True: [
+                "backend_apc.c",
+            ],
+        },
+        "CONFIG_VENDOR_ZRAM_BACKEND_LZO":{
+            True:[
+                "backend_lzorle.c",
+                "backend_lzo.c",
+            ],
+        },
+        "CONFIG_VENDOR_ZRAM_BACKEND_LZ4":{
+            True:[
+                "backend_lz4.c",
+            ],
+        },
+        "CONFIG_VENDOR_ZRAM_BACKEND_LZ4HC":{
+            True:[
+                "backend_lz4hc.c",
+            ],
+        },
+        "CONFIG_VENDOR_ZRAM_BACKEND_ZSTD":{
+            True:[
+                "backend_zstd.c",
+            ],
+        },
+        "CONFIG_VENDOR_ZRAM_BACKEND_DEFLATE":{
+            True:[
+                "backend_deflate.c",
+            ],
+        },
+        "CONFIG_VENDOR_ZRAM_BACKEND_842":{
+            True:[
+                "backend_842.c",
+            ],
+        },
+        "CONFIG_ZRAM_EXT": {
+            True: [
+                "madvise.c",
+                "zram_ext.c",
+            ],
+        },
+        "CONFIG_ZRAM_VLU": {
+            True: [
+                "zram_vlu.c",
+            ]
+        },
+    },
+    out = "vendor-zram.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        # "//exynos/soc-series/common/drivers/soc/samsung/apc:apc",
+        "//exynos/soc-series/common/mm/sec_mm:sec_mm",
+        # "//exynos/device/erd/erd9965/drivers/vlu:vlu",
+        "//exynos/external-modules/bsp/debug/6.12:sec_debug_mode",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)

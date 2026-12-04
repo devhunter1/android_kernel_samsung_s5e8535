@@ -1,0 +1,5 @@
+ config MALI_EXYNOS_KUNIT_TEST
+        tristate "KUnit tests for GPU" if !KUNIT_ALL_TESTS
+        depends on KUNIT
+        depends on MALI_MIDGARD
+        default KUNIT_ALL_TESTS

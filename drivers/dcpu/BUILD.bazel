@@ -1,0 +1,63 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "dcpu.kconfig",
+    srcs = [
+        "Kconfig",
+        ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_headers(
+    name = "dcpu.ddk_header",
+    hdrs = glob([
+        "**/*.h"
+        ],),
+    includes = [
+        ".",
+    ],
+    visibility = [
+       "//exynos/device:__subpackages__",
+       "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "dcpu",
+    srcs = glob([ "**/*.c" ], exclude = ["dcpu_memlog.c"],),
+    conditional_srcs = {
+        "CONFIG_EXYNOS_MEMORY_LOGGER": {
+            True: glob([
+                "dcpu_memlog.c"
+            ],),
+        },
+    },
+    hdrs = [
+        ":dcpu.ddk_header",
+    ],
+    includes = [
+        ".",
+    ],
+    out = "exynos_dcpu.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:exynos-itmon",
+        "//exynos/soc-series/common/drivers/iommu/samsung:iommu.v9",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)

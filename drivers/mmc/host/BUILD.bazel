@@ -1,0 +1,159 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "dw_mmc.kconfig",
+    srcs = ["Kconfig"],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_headers(
+    name = "mmc.ddk_header",
+    hdrs = [
+	"dw_mmc.h",
+	"dw_mmc-exynos.h",
+	"dw_mmc-pltfm.h",
+    ],
+    visibility = [
+	"//exynos/device:__subpackages__",
+	"//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "dw_mmc-samsung_src",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+                "dw_mmc.c",
+    ],
+    hdrs = ["mmc.ddk_header"],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/pm_qos:exynos-pm-qos",
+	"//exynos/soc-series/common/drivers/soc/samsung/cpupm:exynos-cpupm",
+    ],
+    out = "dw_mmc-samsung.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_dw_mmc-samsung",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "dw_mmc-samsung_enabled",
+	flag_values = {":enable_dw_mmc-samsung": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "dw_mmc-samsung",
+	actual = select({
+			":dw_mmc-samsung_enabled": ":dw_mmc-samsung_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "dw_mmc-pltfm-samsung_src",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+                "dw_mmc-pltfm.c",
+    ],
+    hdrs = [":mmc.ddk_header"],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+	":dw_mmc-samsung",
+    ],
+    out = "dw_mmc-pltfm-samsung.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_dw_mmc-pltfm-samsung",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "dw_mmc-pltfm-samsung_enabled",
+	flag_values = {":enable_dw_mmc-pltfm-samsung": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "dw_mmc-pltfm-samsung",
+	actual = select({
+			":dw_mmc-pltfm-samsung_enabled": ":dw_mmc-pltfm-samsung_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "dw_mmc-exynos-samsung_src",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+                "dw_mmc-exynos.c",
+    ],
+    hdrs = [":mmc.ddk_header"],
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/cal-if:cmupmucal",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+	"//exynos/device/erd/erd8365/drivers/mmc/host:mmc_sec",
+	":dw_mmc-samsung",
+	":dw_mmc-pltfm-samsung",
+    ],
+    out = "dw_mmc-exynos-samsung.ko",
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_dw_mmc-exynos-samsung",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "dw_mmc-exynos-samsung_enabled",
+	flag_values = {":enable_dw_mmc-exynos-samsung": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "dw_mmc-exynos-samsung",
+	actual = select({
+			":dw_mmc-exynos-samsung_enabled": ":dw_mmc-exynos-samsung_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)

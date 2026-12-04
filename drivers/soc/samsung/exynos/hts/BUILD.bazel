@@ -1,0 +1,160 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+	"ddk_headers",
+	"ddk_module",
+)
+
+filegroup(
+	name = "hts.kconfig",
+	srcs = [ "Kconfig" ],
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+	],
+)
+
+ddk_headers(
+	name = "hts.ddk_header",
+	hdrs = [
+		"hts.h",
+		"hts_var.h",
+		"hts_devfs.h",
+		"hts_command.h",
+		"hts_etc.h",
+		"hts_core.h",
+		"hts_common.h",
+		"hts_ops.h",
+		"hts_logic.h",
+		"hts_sysfs.h",
+		"hts_vh.h",
+		"hts_backup.h",
+		"hts_pmu.h",
+		"hts_ext_dev.h",
+	],
+)
+
+ddk_module(
+	name = "hts_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"hts_core.c",
+		"hts_backup.c",
+		"hts_devfs.c",
+		"hts_ops.c",
+		"hts_etc.c",
+		"hts_pmu.c",
+		"hts_logic.c",
+		"hts_var.c",
+		"hts_common.c",
+		"hts_sysfs.c",
+		"hts_vh.c",
+		"hts_entry.c",
+	],
+	conditional_srcs = {
+		"CONFIG_HTS_EXT": {
+			True: [
+				"hts_ext_dev.c",
+			],
+		},
+	},
+	hdrs = [":hts.ddk_header"],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/cpufreq:exynos-cpufreq",
+		"//exynos/soc-series/common/kernel/sched/ems:ems",
+		"//exynos/soc-series/common/drivers/devfreq:exynos-devfreq",
+		"//exynos/soc-series/common/drivers/cpufreq:exynos-dsufreq",
+	],
+	out = "hts.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+    name = "hts.test_src",
+    hdrs = [":hts.ddk_header"],
+    textual_hdrs = [
+	    "hts_core.c",
+	    "hts_backup.c",
+	    "hts_devfs.c",
+	    "hts_ops.c",
+	    "hts_etc.c",
+	    "hts_pmu.c",
+	    "hts_logic.c",
+	    "hts_var.c",
+	    "hts_common.c",
+	    "hts_sysfs.c",
+	    "hts_vh.c",
+	    "hts_entry.c",
+	    "hts_ext_dev.c",
+    ],
+    srcs = [
+        "test/hts_kunit_test.c",
+    ],
+    out = "hts_exynos_test.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        ":hts",
+        "//exynos/soc-series/common/kernel/sched/ems:ems",
+    ],
+    visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_hts",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "hts_enabled",
+	flag_values = {":enable_hts": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "hts",
+	actual = select({
+			":hts_enabled": ":hts_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_hts.test",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "hts.test_enabled",
+	flag_values = {":enable_hts.test": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "hts.test",
+	actual = select({
+			":hts.test_enabled": ":hts.test_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+

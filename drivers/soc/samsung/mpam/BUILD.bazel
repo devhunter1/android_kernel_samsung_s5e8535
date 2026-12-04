@@ -1,0 +1,240 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+	"ddk_headers",
+	"ddk_module",
+)
+
+filegroup(
+	name = "exynos-mpam.kconfig",
+	srcs = glob([
+		"**/Kconfig"
+	]),
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+	],
+)
+
+ddk_headers(
+	name = "exynos-mpam.ddk_header",
+	hdrs = [
+		"exynos-mpam-internal.h",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "exynos-mpam_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"exynos-mpam.c",
+	],
+	hdrs = [":exynos-mpam.ddk_header"],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/cpupm:exynos-cpupm",
+	],
+	out = "exynos-mpam.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_headers(
+	name = "exynos-msc-dsu.ddk_header",
+	hdrs = [
+		"exynos-msc-dsu.h",
+		":exynos-mpam.ddk_header",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "exynos-msc-dsu_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"exynos-msc-dsu.c",
+	],
+	hdrs = [":exynos-msc-dsu.ddk_header"],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/mpam:exynos-mpam",
+	],
+	out = "exynos-msc-dsu.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_headers(
+	name = "exynos-msc-llc.ddk_header",
+	hdrs = [
+		"exynos-msc-llc.h",
+		":exynos-mpam.ddk_header",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "exynos-msc-llc_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"exynos-msc-llc.c",
+	],
+	hdrs = [":exynos-msc-llc.ddk_header"],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/mpam:exynos-mpam",
+		"//exynos/soc-series/common/drivers/soc/samsung/sci:exynos-sci",
+	],
+	out = "exynos-msc-llc.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_headers(
+	name = "exynos-msc-smc.ddk_header",
+	hdrs = [
+		"exynos-msc-smc.h",
+		":exynos-mpam.ddk_header",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "exynos-msc-smc_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"exynos-msc-smc.c",
+	],
+	hdrs = [":exynos-msc-smc.ddk_header"],
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/mpam:exynos-mpam",
+	],
+	out = "exynos-msc-smc.ko",
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+
+bool_flag(
+	name = "enable_exynos-msc-smc",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "exynos-msc-smc_enabled",
+	flag_values = {":enable_exynos-msc-smc": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos-msc-smc",
+	actual = select({
+			":exynos-msc-smc_enabled": ":exynos-msc-smc_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+
+bool_flag(
+	name = "enable_exynos-msc-llc",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "exynos-msc-llc_enabled",
+	flag_values = {":enable_exynos-msc-llc": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos-msc-llc",
+	actual = select({
+			":exynos-msc-llc_enabled": ":exynos-msc-llc_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_exynos-msc-dsu",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "exynos-msc-dsu_enabled",
+	flag_values = {":enable_exynos-msc-dsu": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos-msc-dsu",
+	actual = select({
+			":exynos-msc-dsu_enabled": ":exynos-msc-dsu_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_exynos-mpam",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "exynos-mpam_enabled",
+	flag_values = {":enable_exynos-mpam": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos-mpam",
+	actual = select({
+			":exynos-mpam_enabled": ":exynos-mpam_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)

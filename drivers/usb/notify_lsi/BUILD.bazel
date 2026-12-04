@@ -1,0 +1,150 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "notify_lsi.kconfig",
+    srcs = glob(["**/Kconfig"]),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_headers(
+	name = "notify_lsi.ddk_header",
+	hdrs = glob([
+		"*.h",
+	]),
+	includes = [
+		".",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+    name = "usb_notify_layer_src",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+	"usb_notify.c",
+	"usb_notify_sysfs.c",
+	"dock_notify.c",
+    ],
+    conditional_srcs = {
+    	"CONFIG_USB_HOST_NOTIFY":{
+	    True:[
+	    	"host_notify_class.c",
+	    ],
+	},
+    	"CONFIG_USB_EXTERNAL_NOTIFY":{
+	    True:[
+	    	"external_notify.c",
+	    ],
+	},
+    	"CONFIG_USB_NOTIFY_PROC_LOG":{
+	    True:[
+	    	"usblog_proc_notify.c",
+	    ],
+	},
+    },
+    out = "usb_notify_layer.ko",
+    hdrs = [":notify_lsi.ddk_header"],
+    deps = [
+	"//exynos/soc-series/common:exynos_soc_ddk_header",
+    ],
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_usb_notify_layer",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "usb_notify_layer_enabled",
+	flag_values = {":enable_usb_notify_layer": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "usb_notify_layer",
+	actual = select({
+			":usb_notify_layer_enabled": ":usb_notify_layer_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "usb_notifier_src",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+	"usb_notifier.c",
+    ],
+    out = "usb_notifier.ko",
+    hdrs = [":notify_lsi.ddk_header"],
+    deps = [
+	"//exynos/soc-series/common:exynos_soc_ddk_header",
+	"//exynos/soc-series/common/drivers/usb/dwc3:dwc3-exynos-usb",
+	"//exynos/soc-series/common/drivers/misc/samsung/ifconn:notifier_ifconn",
+	"//exynos/soc-series/common/drivers/usb/notify_lsi:usb_notify_layer",
+    ],
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_usb_notifier",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "usb_notifier_enabled",
+	flag_values = {":enable_usb_notifier": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "usb_notifier",
+	actual = select({
+			":usb_notifier_enabled": ":usb_notifier_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "vbus_notifier",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+	"vbus_notifier.c",
+    ],
+    out = "vbus_notifier.ko",
+    hdrs = [":notify_lsi.ddk_header"],
+    deps = [
+	"//exynos/soc-series/common:exynos_soc_ddk_header",
+    ],
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)

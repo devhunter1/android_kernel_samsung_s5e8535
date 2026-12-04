@@ -1,0 +1,77 @@
+load("//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "custos.kconfig",
+    srcs = ["Kconfig"],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_headers(
+    name = "custos.ddk_header",
+    hdrs = [
+        "log.h",
+        "logsink.h",
+        "control_path.h",
+        "cache.h",
+        "custos_error.h",
+        "data_path.h",
+        "utils.h",
+        "custos.h",
+        "mailbox.h",
+        "secure_storage.h"
+    ],
+    visibility = [
+       "//exynos/device:__subpackages__",
+       "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "custos",
+    srcs = [
+        "main.c",
+        "mailbox.c",
+        "logsink.c",
+        "data_path.c",
+        "control_path.c",
+        "secure_storage.c"
+    ],
+    hdrs = [":custos.ddk_header"],
+    out = "custos.ko",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    deps = [
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/psp:psp",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+    ],
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+	name = "custos_exynos.test",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"test/custos_exynos_test.c",
+	],
+	out = "custos_exynos_test.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		":custos",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/external-modules:__subpackages__",
+	],
+)
+

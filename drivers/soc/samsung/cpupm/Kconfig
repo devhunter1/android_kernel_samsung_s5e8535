@@ -1,0 +1,6 @@
+config EXYNOS_CPUPM
+	tristate "Exynos CPU Power Management driver"
+	depends on ARCH_EXYNOS && PMUCAL
+	default n
+	help
+	  Support Exynos CPU Power Control for EXYNOS SoC.

@@ -1,0 +1,73 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+)
+
+filegroup(
+    name = "exynos-usb-audio.kconfig",
+    srcs = glob(["**/Kconfig"]),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+ddk_headers(
+	name = "exynos-usb-audio.ddk_header",
+	hdrs = glob([
+		"*.h",
+	]),
+	includes = [
+		".",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+    name = "exynos-usb-audio-offloading_src",
+    kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+    srcs = [
+	"exynos_usb_audio.c",
+    ],
+    out = "exynos-usb-audio-offloading.ko",
+    hdrs = [":exynos-usb-audio.ddk_header"],
+    deps = [
+	"//exynos/soc-series/common:exynos_soc_ddk_header",
+	"//exynos/soc-series/common/sound/soc/samsung/exynos/abox:abox",
+	"//exynos/soc-series/common/drivers/usb/dwc3:sec_usb_callback",
+	"//exynos/soc-series/common/drivers/soc/samsung/exynos/pm_qos:exynos-pm-qos",
+    ],
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+bool_flag(
+	name = "enable_exynos-usb-audio-offloading",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "exynos-usb-audio-offloading_enabled",
+	flag_values = {":enable_exynos-usb-audio-offloading": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "exynos-usb-audio-offloading",
+	actual = select({
+			":exynos-usb-audio-offloading_enabled": ":exynos-usb-audio-offloading_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+    ],
+)

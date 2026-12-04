@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-2.0-only
+#
+# Phy drivers for Samsung platforms
+#
+config EXYNOS_PHYCAL_IF
+	tristate "Exynos PHY CAL interface driver"
+	help
+	  This driver provides PHY interface for Exynos.

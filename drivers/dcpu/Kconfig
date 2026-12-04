@@ -1,0 +1,5 @@
+config EXYNOS_DCPU
+    tristate "Samsung Exynos DCPU Driver"
+    default N
+    help
+      Enable support for Exynos AOD

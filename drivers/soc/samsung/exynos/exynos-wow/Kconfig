@@ -1,0 +1,13 @@
+config EXYNOS_WOW
+	tristate "Exynos Workload Watcher"
+	depends on ARM_EXYNOS_DEVFREQ
+	default n
+	help
+	  Exynos Workload Wather (WoW) driver support
+
+config EXYNOS_ESCA_WOW
+	tristate "Exynos Workload Watcher Offloading"
+	depends on EXYNOS_WOW
+	default n
+	help
+	  Exynos Workload Wather (WoW) Offloading support

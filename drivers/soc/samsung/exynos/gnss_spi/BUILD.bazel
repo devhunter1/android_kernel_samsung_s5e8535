@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+       "ddk_headers",
+       "ddk_module",
+)
+
+filegroup(
+       name = "gnss_spi.kconfig",
+       srcs = ["Kconfig"],
+       visibility = [
+               "//exynos/soc-series:__subpackages__",
+               "//exynos/device:__subpackages__",
+       ],
+)
+
+ddk_headers(
+       name = "gnss_spi.ddk_header",
+    hdrs = glob([
+        "*.h",
+        "include/*.h",
+    ]),
+    includes = ["."],
+       visibility = [
+               "//exynos/device:__subpackages__",
+               "//exynos/soc-series:__subpackages__",
+       ],
+)
+
+ddk_module(
+       name = "gnss_spi",
+       kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+       hdrs = [":gnss_spi.ddk_header"],
+       srcs = [
+               "gnss_spi.c",
+       ],
+       out = "gnss_spi.ko",
+       deps = [
+               "//exynos/soc-series/common:exynos_soc_ddk_header",
+               "//exynos/soc-series/common/drivers/cpufreq:freq-qos-tracer",
+       ],
+       visibility = [
+               "//exynos/device:__subpackages__",
+               "//exynos/soc-series:__subpackages__",
+       ],
+)
+
+ddk_module(
+       name = "gnssif",
+       kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+       hdrs = [":gnss_spi.ddk_header"],
+       srcs = [
+               "gnss_main.c",
+               "gnss_io_device.c",
+               "gnss_keplerctl_device.c",
+               "gnss_link_device.c",
+               "gnss_utils.c"
+       ],
+       out = "gnssif.ko",
+       deps = [
+               "//exynos/soc-series/common:exynos_soc_ddk_header",
+               "//exynos/soc-series/common/drivers/soc/samsung/exynos/gnss_spi:gnss_spi",
+       ],
+       visibility = [
+               "//exynos/device:__subpackages__",
+               "//exynos/soc-series:__subpackages__",
+       ],
+)
+
+ddk_module(
+	name = "gnss_spi_exynos.test",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+	        "test/gnss_spi_exynos_test.c",
+	],
+	out = "gnss_spi_exynos_test.ko",
+	deps = [
+	        "//exynos/soc-series/common:exynos_soc_ddk_header",
+		":gnssif"
+	],
+	visibility = [
+        	"//exynos/device:__subpackages__",
+	        "//exynos/soc-series:__subpackages__",
+		"//exynos/external-modules:__subpackages__",
+	],
+)
+

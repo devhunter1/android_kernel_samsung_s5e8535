@@ -1,0 +1,234 @@
+
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+	"ddk_headers",
+	"ddk_module",
+)
+
+filegroup(
+	name = "cmupmucal.kconfig",
+	srcs = ["Kconfig"],
+	visibility = [
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/device:__subpackages__",
+	],
+)
+
+ddk_headers(
+	name = "cmupmucal.ddk_header",
+	hdrs = [
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+	],
+)
+
+ddk_module(
+	name = "cmupmucal_src",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"asv.h",
+		"power-rail-dbg.h",
+		"pwrcal-rae.h",
+		"pwrcal.h",
+		"ra.h",
+		"vclk.h",
+		"cal-if.c",
+		"cmucal.c",
+		"ra.c",
+		"vclk.c",
+		"pll_spec.c",
+		"cmucal-debug.c"
+	],
+	conditional_srcs={
+		"CONFIG_CMUCAL_DEBUG":{
+			True:[
+			"cmucal-debug.c",
+			],
+		},
+		"CONFIG_ACPM_DVFS":{
+			True:[
+			"acpm_dvfs.c",
+			"fvmap.c",
+			],
+		},
+		"CONFIG_PMUCAL":{
+			True:[
+			"pmucal/pmucal_system.c",
+			"pmucal/pmucal_local.c",
+			"pmucal/pmucal_cpu.c",
+			"pmucal/pmucal_rae.c",
+			"pmucal/pmucal_powermode.c",
+			],
+		},
+		"CONFIG_SOC_S5E9955":{
+			True:[
+			"s5e9955/pmucal/flexpmu_cal_cpu_s5e9955.h",
+			"s5e9955/pmucal/flexpmu_cal_local_s5e9955.h",
+			"s5e9955/pmucal/flexpmu_cal_p2vmap_s5e9955.h",
+			"s5e9955/pmucal/flexpmu_cal_system_s5e9955.h",
+			"s5e9955/pmucal/flexpmu_cal_define_s5e9955.h",
+			"s5e9955/pmucal/pmucal_cp_s5e9955.h",
+			"s5e9955/pmucal/pmucal_gnss_s5e9955.h",
+
+			"s5e9955/acpm_dvfs_s5e9955.h",
+			"s5e9955/asv_s5e9955.h",
+			"s5e9955/cal_data.c",
+			"s5e9955/pmucal/pmucal_chub_s5e9955.h",
+			],
+		},
+		"CONFIG_SOC_S5E9965":{
+			True:[
+			"s5e9965/pmucal/flexpmu_cal_cpu_s5e9965.h",
+			"s5e9965/pmucal/flexpmu_cal_local_s5e9965.h",
+			"s5e9965/pmucal/flexpmu_cal_p2vmap_s5e9965.h",
+			"s5e9965/pmucal/flexpmu_cal_system_s5e9965.h",
+			"s5e9965/pmucal/flexpmu_cal_define_s5e9965.h",
+
+			"s5e9965/acpm_dvfs_s5e9965.h",
+			"s5e9965/asv_s5e9965.h",
+			"s5e9965/cal_data.c",
+			"s5e9965/pmucal/pmucal_chub_s5e9965.h",
+			],
+		},
+		"CONFIG_SOC_S5E8865":{
+			True:[
+			"s5e8865/pmucal/flexpmu_cal_cpu_s5e8865.h",
+			"s5e8865/pmucal/flexpmu_cal_local_s5e8865.h",
+			"s5e8865/pmucal/flexpmu_cal_p2vmap_s5e8865.h",
+			"s5e8865/pmucal/flexpmu_cal_system_s5e8865.h",
+			"s5e8865/pmucal/flexpmu_cal_define_s5e8865.h",
+			"s5e8865/pmucal/pmucal_cp_s5e8865.h",
+			"s5e8865/pmucal/pmucal_gnss_s5e8865.h",
+			"s5e8865/pmucal/pmucal_chub_s5e8865.h",
+
+			"s5e8865/acpm_dvfs_s5e8865.h",
+			"s5e8865/asv_s5e8865.h",
+			"s5e8865/cal_data.c",
+			],
+		},
+		"CONFIG_SOC_S5E8535":{
+                        True:[
+                        "s5e8535/pmucal/flexpmu_cal_cpu_s5e8535.h",
+                        "s5e8535/pmucal/flexpmu_cal_local_s5e8535.h",
+                        "s5e8535/pmucal/flexpmu_cal_p2vmap_s5e8535.h",
+                        "s5e8535/pmucal/flexpmu_cal_system_s5e8535.h",
+                        "s5e8535/pmucal/flexpmu_cal_define_s5e8535.h",
+                        "s5e8535/pmucal/pmucal_chub_s5e8535.h",
+                        "s5e8535/pmucal/pmucal_cp_s5e8535.h",
+                        "s5e8535/pmucal/pmucal_gnss_s5e8535.h",
+
+                        "s5e8535/acpm_dvfs_s5e8535.h",
+                        "s5e8535/asv_s5e8535.h",
+                        "s5e8535/cal_data.c",
+                        ],
+                },
+                "CONFIG_SOC_S5E8365":{
+                        True:[
+                        "s5e8365/pmucal/flexpmu_cal_cpu_s5e8365.h",
+                        "s5e8365/pmucal/flexpmu_cal_local_s5e8365.h",
+                        "s5e8365/pmucal/flexpmu_cal_p2vmap_s5e8365.h",
+                        "s5e8365/pmucal/flexpmu_cal_system_s5e8365.h",
+                        "s5e8365/pmucal/flexpmu_cal_define_s5e8365.h",
+                        "s5e8365/pmucal/pmucal_chub_s5e8365.h",
+                        "s5e8365/pmucal/pmucal_cp_s5e8365.h",
+                        "s5e8365/pmucal/pmucal_gnss_s5e8365.h",
+
+                        "s5e8365/acpm_dvfs_s5e8365.h",
+                        "s5e8365/asv_s5e8365.h",
+                        "s5e8365/cal_data.c",
+                        ],
+                },
+		"CONFIG_EXYNOS_DEBUG_FREQ":{
+			True:[
+			"exynos_debug_freq.c",
+			],
+		},
+		"CONFIG_EXYNOS_POWER_RAIL_DBG":{
+			True:[
+			"power-rail-dbg.c",
+			],
+		},
+		"CONFIG_CP_PMUCAL":{
+			True:[
+			"pmucal/pmucal_cp.c",
+			],
+		},
+		"CONFIG_GNSS_PMUCAL":{
+			True:[
+			"pmucal/pmucal_gnss.c",
+			],
+		},
+		"CONFIG_CHUB_PMUCAL":{
+			True:[
+			"pmucal/pmucal_chub.c",
+			],
+		},
+	},
+	out = "cmupmucal.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/pmu-if:exynos-pmu-if",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/chip-id:chipid.v2",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/esca:exynos-esca",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/acpm:exynos-acpm",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/pm_qos:exynos-pm-qos",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/ect_parser:ect_parser",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/security:exynos-pd_el3",
+		"//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:exynos-adv-tracer",
+		"//exynos/soc-series/common/drivers/soc/samsung/cpu-phyid:exynos-cpu-phyid",
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/external-modules:__subpackages__",
+	],
+)
+
+bool_flag(
+	name = "enable_cmupmucal",
+	build_setting_default = True,
+	visibility = ["//visibility:private"],
+)
+
+config_setting(
+	name = "cmupmucal_enabled",
+	flag_values = {":enable_cmupmucal": "1"},
+	visibility = ["//visibility:private"],
+)
+
+alias(
+	name = "cmupmucal",
+	actual = select({
+			":cmupmucal_enabled": ":cmupmucal_src",
+			"//conditions:default": "//exynos/soc-series/common:exynos_soc_ddk_header",
+	}),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+ddk_module(
+	name = "power_exynos.test",
+	kernel_build = "//exynos/soc-series/common:exynos_kernel_build",
+	srcs = [
+		"test/power_exynos_test.h",
+		"test/power_exynos_test.c",
+	],
+	out = "power_exynos_test.ko",
+	deps = [
+		"//exynos/soc-series/common:exynos_soc_ddk_header",
+		":cmupmucal"
+	],
+	visibility = [
+		"//exynos/device:__subpackages__",
+		"//exynos/soc-series:__subpackages__",
+		"//exynos/external-modules:__subpackages__",
+	],
+)
