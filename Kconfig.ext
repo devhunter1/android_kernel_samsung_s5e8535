@@ -266,7 +266,7 @@ endif
 
 source "$(KCONFIG_EXT_COMMON_PREFIX)kernel/sched/Kconfig"
 
-source "$(KCONFIG_EXT_MODULES_PREFIX)camera/camera/Kconfig"
+source "$(KCONFIG_EXT_COMMON_PREFIX)drivers/camera/camera/Kconfig"
 
 source "$(KCONFIG_EXT_COMMON_PREFIX)drivers/soc/samsung/cpu-phyid/Kconfig"
 

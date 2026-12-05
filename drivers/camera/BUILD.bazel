@@ -1,0 +1,3623 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+load("@bazel_skylib//rules:common_settings.bzl", "bool_flag")
+load("@bazel_skylib//lib:selects.bzl", "selects")
+load("@bazel_skylib//rules:common_settings.bzl", "string_flag")
+load("@kleaf//build/kernel/kleaf:kernel.bzl",
+    "ddk_headers",
+    "ddk_module",
+    "kernel_module_group",
+)
+
+# Variants
+selects.config_setting_group(
+    name = "PABLO_DEBUG",
+    match_any = [
+        "//exynos/soc-series/common:userdebug_build",
+        "//exynos/soc-series/common:eng_build",
+    ],
+)
+
+PABLO_DEBUG_DEFINES = select({
+    "PABLO_DEBUG": [
+        "CONFIG_PABLO_SOCKET_LAYER",
+        "CONFIG_PABLO_EIST_SERVER",
+    ],
+    "//conditions:default": [],
+})
+
+config_setting(
+    name = "ERD9955",
+    flag_values = {
+        "//exynos/soc-series/common:exynos_kernel_build" : "//exynos/device/erd/erd9955:erd9955",
+    },
+)
+
+config_setting(
+    name = "ERD9955_16K",
+    flag_values = {
+        "//exynos/soc-series/common:exynos_kernel_build" : "//exynos/device/erd/erd9955:erd9955_16k",
+    },
+)
+
+config_setting(
+    name = "ERD9955_EMUL",
+    flag_values = {
+        "//exynos/soc-series/common:exynos_kernel_build" : "//exynos/device/erd/erd9955:erd9955_emul",
+    },
+)
+
+selects.config_setting_group(
+    name = "PABLO_V13_0_0",
+    match_any = [
+        "ERD9955",
+        "ERD9955_16K",
+        "ERD9955_EMUL",
+    ],
+)
+
+config_setting(
+    name = "ERD9965",
+    flag_values = {
+        "//exynos/soc-series/common:exynos_kernel_build" : "//exynos/device/erd/erd9965:erd9965",
+    },
+)
+
+config_setting(
+    name = "ERD9965_16K",
+    flag_values = {
+        "//exynos/soc-series/common:exynos_kernel_build" : "//exynos/device/erd/erd9965:erd9965_16k",
+    },
+)
+
+selects.config_setting_group(
+    name = "PABLO_V14_0_0",
+    match_any = [
+        "ERD9965",
+        "ERD9965_16K",
+    ],
+)
+
+config_setting(
+    name = "ERD8865",
+    flag_values = {
+        "//exynos/soc-series/common:exynos_kernel_build" : "//exynos/device/erd/erd8865:erd8865",
+    },
+)
+
+config_setting(
+    name = "ERD8865_16K",
+    flag_values = {
+        "//exynos/soc-series/common:exynos_kernel_build" : "//exynos/device/erd/erd8865:erd8865_16k",
+    },
+)
+
+selects.config_setting_group(
+    name = "PABLO_V14_20_0",
+    match_any = [
+        "ERD8865",
+        "ERD8865_16K",
+    ],
+)
+
+config_setting(
+    name = "ERD8365",
+    flag_values = {
+        "//exynos/soc-series/common:exynos_kernel_build" : "//exynos/device/erd/erd8365:erd8365",
+    },
+)
+
+config_setting(
+    name = "ERD8365_16K",
+    flag_values = {
+        "//exynos/soc-series/common:exynos_kernel_build" : "//exynos/device/erd/erd8365:erd8365_16k",
+    },
+)
+
+selects.config_setting_group(
+    name = "PABLO_V14_30_0",
+    match_any = [
+        "ERD8365",
+        "ERD8365_16K",
+    ],
+)
+
+config_setting(
+    name = "ERD9975",
+    flag_values = {
+        "//exynos/soc-series/common:exynos_kernel_build" : "//exynos/device/erd/erd9975:erd9975",
+    },
+)
+
+config_setting(
+    name = "ERD9975_16K",
+    flag_values = {
+        "//exynos/soc-series/common:exynos_kernel_build" : "//exynos/device/erd/erd9975:erd9975_16k",
+    },
+)
+
+selects.config_setting_group(
+    name = "PABLO_V15_0_0",
+    match_any = [
+        "ERD9975",
+        "ERD9975_16K",
+    ],
+)
+
+## SoC variants
+ddk_headers(
+    name = "camera.ischain.headers",
+    hdrs = glob([
+            "camera/**/*.h",
+        ],
+        allow_empty = True,
+    ),
+
+    includes = select({
+        "PABLO_V13_0_0": [
+           "camera/ischain/is-v13_0_0",
+           "camera/include/v13_0_0",
+        ],
+        "PABLO_V14_0_0": [
+            "camera/ischain/is-v14_0_0",
+            "camera/include/v14_0_0",
+        ],
+        "PABLO_V14_20_0": [
+            "camera/ischain/is-v14_20_0",
+            "camera/include/v14_20_0",
+        ],
+        "PABLO_V14_30_0": [
+            "camera/ischain/is-v14_30_0",
+            "camera/include/v14_30_0",
+        ],
+        "PABLO_V15_0_0": [
+            "camera/ischain/is-v15_0_0",
+            "camera/include/v15_0_0",
+        ],
+    }),
+)
+
+### 15.0.0
+filegroup(
+    name = "camera.pablo-core.ischain.15.0.0.sources",
+    srcs = glob([
+            "camera/ischain/is-v15_0_0/*.c",
+            "camera/csi/pablo-hw-csi-v15_0.c",
+            "camera/hardware/is-hw-pdp.c",
+            "camera/hardware/pablo-hw-byrp-v3.c",
+            "camera/hardware/pablo-hw-rgbp.c",
+            "camera/hardware/api/csis_top/pablo-hw-api-csis-pdp-top-v15_0.c",
+            "camera/hardware/api/pdp/is-hw-api-pdp-v6_0.c",
+            "camera/hardware/api/byrp/pablo-hw-api-byrp-v15_0.c",
+            "camera/hardware/api/rgbp/pablo-hw-api-rgbp-v15_0.c",
+        ],
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-hws.ischain.15.0.0.sources",
+    srcs = glob([
+            "camera/hardware/pablo-hw-yuvsc.c",
+            "camera/hardware/pablo-hw-mlsc.c",
+            "camera/hardware/pablo-hw-mtnr0.c",
+            "camera/hardware/pablo-hw-mtnr1.c",
+            "camera/hardware/pablo-hw-msnr.c",
+            "camera/hardware/is-hw-yuvp-v3.c",
+            "camera/hardware/pablo-hw-mcsc-v5.c",
+            "camera/hardware/api/yuvsc/pablo-hw-api-yuvsc-v15_0.c",
+            "camera/hardware/api/mlsc/pablo-hw-api-mlsc-v15_0.c",
+            "camera/hardware/api/mtnr/pablo-hw-api-mtnr0-v15_0.c",
+            "camera/hardware/api/mtnr/pablo-hw-api-mtnr1-v15_0.c",
+            "camera/hardware/api/msnr/pablo-hw-api-msnr-v15_0.c",
+            "camera/hardware/api/yuvp/pablo-hw-api-yuvp-v15_0.c",
+            "camera/hardware/api/mcsc/pablo-hw-api-mcsc-v15_0.c",
+            "camera/hardware/is-hw-param-debug.c",
+        ],
+    ),
+)
+
+### 14.30.0
+filegroup(
+    name = "camera.pablo-core.ischain.14.30.0.sources",
+    srcs = glob([
+            "camera/ischain/is-v14_30_0/*.c",
+            "camera/csi/is-hw-csi-v5_4_3.c",
+            "camera/hardware/pablo-hw-ipp.c",
+            "camera/hardware/api/ipp/pablo-hw-api-ipp-v14_30.c",
+        ],
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-hws.ischain.14.30.0.sources",
+    srcs = glob([
+            "camera/hardware/pablo-hw-itp.c",
+            "camera/hardware/is-hw-mcscaler-v3.c",
+            "camera/hardware/is-hw-cac-dummy.c",
+            "camera/hardware/api/itp/pablo-hw-api-itp-v14_30.c",
+            "camera/hardware/api/mcsc/pablo-hw-api-mcsc-v14_30.c",
+            "camera/hardware/is-hw-param-debug.c",
+        ],
+    ),
+)
+
+
+### 14.20.0
+filegroup(
+    name = "camera.pablo-core.ischain.14.20.0.sources",
+    srcs = glob([
+            "camera/ischain/is-v14_20_0/*.c",
+            "camera/csi/is-hw-csi-v5_20.c",
+            "camera/hardware/is-hw-pdp.c",
+            "camera/hardware/is-hw-cstat-v2.c",
+            "camera/hardware/api/csis_top/is-hw-api-csis_pdp_top-v5_20.c",
+            "camera/hardware/api/pdp/is-hw-api-pdp-v4_0.c",
+            "camera/hardware/api/cstat/is-hw-api-cstat-v4_20.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-hws.ischain.14.20.0.sources",
+    srcs = glob([
+            "camera/hardware/is-hw-lme-v3.c",
+            "camera/hardware/is-hw-byrp-v2.c",
+            "camera/hardware/is-hw-rgbp-v2.c",
+            "camera/hardware/is-hw-mcfp-v2.c",
+            "camera/hardware/is-hw-yuvp-v2.c",
+            "camera/hardware/is-hw-mcscaler-v4.c",
+            "camera/hardware/is-hw-djag-v3.c",
+	    "camera/hardware/is-hw-cac-dummy.c",
+            "camera/hardware/is-hw-param-debug.c",
+            "camera/hardware/api/lme/is-hw-api-lme-v14_20.c",
+            "camera/hardware/api/byrp/is-hw-api-byrp-v13_20.c",
+            "camera/hardware/api/rgbp/is-hw-api-rgbp-v14_20.c",
+            "camera/hardware/api/mcfp/is-hw-api-mcfp-v14_20.c",
+            "camera/hardware/api/yuvp/is-hw-api-yuvp-v13_20.c",
+            "camera/hardware/api/mcsc/is-hw-api-mcscaler-v14_20.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-core.ischain.14.0.0.sources",
+    srcs = glob([
+            "camera/ischain/is-v14_0_0/*.c",
+            "camera/csi/is-hw-csi-v6_0.c",
+            "camera/hardware/is-hw-pdp.c",
+            "camera/hardware/pablo-hw-byrp-v3.c",
+            "camera/hardware/pablo-hw-rgbp.c",
+            "camera/hardware/api/csis_top/is-hw-api-csis-pdp-top-v14_0.c",
+            "camera/hardware/api/pdp/is-hw-api-pdp-v6_0.c",
+            "camera/hardware/api/byrp/pablo-hw-api-byrp-v14_0.c",
+            "camera/hardware/api/rgbp/pablo-hw-api-rgbp-v14_0.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-hws.ischain.14.0.0.sources",
+    srcs = glob([
+            "camera/hardware/pablo-hw-yuvsc.c",
+            "camera/hardware/pablo-hw-mlsc.c",
+            "camera/hardware/pablo-hw-mtnr0.c",
+            "camera/hardware/pablo-hw-mtnr1.c",
+            "camera/hardware/pablo-hw-msnr.c",
+            "camera/hardware/is-hw-yuvp-v3.c",
+            "camera/hardware/pablo-hw-mcsc-v5.c",
+            "camera/hardware/api/yuvsc/pablo-hw-api-yuvsc-v14_0.c",
+            "camera/hardware/api/mlsc/pablo-hw-api-mlsc-v14_0.c",
+            "camera/hardware/api/mtnr/is-hw-api-mtnr0-v14_0.c",
+            "camera/hardware/api/mtnr/is-hw-api-mtnr1-v14_0.c",
+            "camera/hardware/api/msnr/is-hw-api-msnr-v14_0.c",
+            "camera/hardware/api/yuvp/is-hw-api-yuvp-v13_0.c",
+            "camera/hardware/api/mcsc/pablo-hw-api-mcsc-v14_0.c",
+            "camera/hardware/is-hw-param-debug.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+### 13.0.0
+filegroup(
+    name = "camera.pablo-core.ischain.13.0.0.sources",
+    srcs = glob([
+            "camera/ischain/is-v13_0_0/*.c",
+            "camera/csi/is-hw-csi-v6_0.c",
+            "camera/hardware/is-hw-pdp.c",
+            "camera/hardware/pablo-hw-byrp-v3.c",
+            "camera/hardware/pablo-hw-rgbp.c",
+            "camera/hardware/api/csis_top/is-hw-api-csis-pdp-top-v13_0.c",
+            "camera/hardware/api/pdp/is-hw-api-pdp-v6_0.c",
+            "camera/hardware/api/byrp/pablo-hw-api-byrp-v4_0.c",
+            "camera/hardware/api/rgbp/pablo-hw-api-rgbp-v13_0.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-hws.ischain.13.0.0.sources",
+    srcs = glob([
+            "camera/hardware/pablo-hw-yuvsc.c",
+            "camera/hardware/pablo-hw-mlsc.c",
+            "camera/hardware/pablo-hw-mtnr0.c",
+            "camera/hardware/pablo-hw-mtnr1.c",
+            "camera/hardware/pablo-hw-msnr.c",
+            "camera/hardware/is-hw-yuvp-v3.c",
+            "camera/hardware/pablo-hw-mcsc-v5.c",
+            "camera/hardware/api/yuvsc/pablo-hw-api-yuvsc-v13_0.c",
+            "camera/hardware/api/mlsc/pablo-hw-api-mlsc-v13_0.c",
+            "camera/hardware/api/mtnr/is-hw-api-mtnr0-v13_0.c",
+            "camera/hardware/api/mtnr/is-hw-api-mtnr1-v13_0.c",
+            "camera/hardware/api/msnr/is-hw-api-msnr-v13_0.c",
+            "camera/hardware/api/yuvp/is-hw-api-yuvp-v13_0.c",
+            "camera/hardware/api/mcsc/pablo-hw-api-mcsc-v13_0.c",
+            "camera/hardware/is-hw-param-debug.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+## Verndor variants
+ddk_headers(
+    name = "camera.vendor.headers",
+    hdrs = glob([
+            "camera/**/*.h",
+        ],
+        allow_empty = True,
+    ),
+    includes = [
+        # "camera/vendor/default",
+        "camera/vendor/mcd",
+    ],
+)
+
+filegroup(
+    name = "camera.pablo-core.vendor.sources",
+    srcs = glob([
+            "camera/vendor/default/*.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-core.vendor.mcd.sources",
+    srcs = [
+        "camera/vendor/mcd/crc32.c",
+        "camera/vendor/mcd/is-device-rom.c",
+        "camera/vendor/mcd/is-notifier.c",
+        "camera/vendor/mcd/is-sec-define.c",
+        "camera/vendor/mcd/is-sysfs-sensor.c",
+        "camera/vendor/mcd/is-sysfs-front.c",
+        "camera/vendor/mcd/is-sysfs-rear.c",
+        "camera/vendor/mcd/is-sysfs-svc.c",
+        "camera/vendor/mcd/is-sysfs.c",
+        "camera/vendor/mcd/is-vendor-device-info.c",
+        "camera/vendor/mcd/is-vendor-mipi.c",
+        "camera/vendor/mcd/is-vendor.c",
+    ],
+)
+
+# Common
+ddk_headers(
+    name = "camera.common.headers",
+    hdrs = glob([
+            "camera/**/*.h",
+        ],
+        allow_empty = True,
+    ),
+    includes = [
+        "camera",
+        "camera/include",
+        "camera/lib",
+        "camera/interface",
+        "camera/hardware",
+        "camera/hardware/api",
+        "camera/hardware/api/byrp",
+        "camera/hardware/api/common",
+        "camera/hardware/api/csis_top",
+        "camera/hardware/api/cstat",
+        "camera/hardware/api/dlfe",
+        "camera/hardware/api/dns",
+        "camera/hardware/api/ictrl",
+        "camera/hardware/api/ipp",
+        "camera/hardware/api/itp",
+        "camera/hardware/api/lme",
+        "camera/hardware/api/mcfp",
+        "camera/hardware/api/mcsc",
+        "camera/hardware/api/mlsc",
+        "camera/hardware/api/msnr",
+        "camera/hardware/api/mtnr",
+        "camera/hardware/api/orbmch",
+        "camera/hardware/api/pdp",
+        "camera/hardware/api/rgbp",
+        "camera/hardware/api/shrp",
+        "camera/hardware/api/vra",
+        "camera/hardware/api/yuvp",
+        "camera/hardware/api/yuvsc",
+        "camera/hardware/include",
+        "camera/vendor",
+        "camera/sensor/module_framework",
+        "camera/sensor/module_framework/cis",
+        "camera/icpu/include",
+        "camera/testing/include",
+        "camera/debug",
+    ],
+)
+
+filegroup(
+    name = "camera.kconfig",
+    srcs = glob([
+            "camera/Kconfig"
+        ],
+        allow_empty = True,
+    ),
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+# Pablo DDK modules
+## pablo-core.ko
+filegroup(
+    name = "camera.pablo-core.sources",
+    srcs = [
+        "camera/is-core.c",
+        "camera/is-groupmgr.c",
+        "camera/is-resourcemgr.c",
+        "camera/is-devicemgr.c",
+        "camera/is-video-sensor.c",
+        "camera/is-subdev-ctrl.c",
+        "camera/is-device-ischain.c",
+        "camera/is-interface-wrap.c",
+        "camera/is-device-sensor_v2.c",
+        "camera/is-time.c",
+        "camera/is-dt.c",
+        "camera/is-dt-sysfs.c",
+        "camera/is-ixc-config.c",
+        "camera/is-device-camif-dma.c",
+        "camera/pablo-nfi.c",
+        "camera/pablo-device-camif-subblks.c",
+        "camera/pablo-video.c",
+        "camera/pablo-video-leader.c",
+        ### interface
+        "camera/interface/is-interface-ischain.c",
+        ### ischain
+        "camera/ischain/setup-is-module.c",
+        "camera/ischain/pablo-hw-chain-info-common.c",
+        "camera/ischain/pablo-subdev-api.c",
+        "camera/ischain/pablo-subdev-mcsc-api.c",
+        ### csi
+        "camera/csi/is-hw-phy.c",
+    ],
+)
+
+filegroup(
+    name = "camera.pablo-core.debug.sources",
+    srcs = glob([
+            "camera/debug/*.c",
+        ],
+
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-core.v4l2.sources",
+    srcs = glob([
+            "camera/v4l2/*.c",
+        ],
+        exclude = [
+            "camera/v4l2/test.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-core.hardware.sources",
+    srcs = [
+        "camera/hardware/is-hw-control.c",
+        "camera/hardware/is-hw-control-m2m.c",
+        "camera/hardware/is-hw-dm.c",
+    ],
+)
+
+filegroup(
+    name = "camera.pablo-core.sensor.sources",
+    srcs = [
+        "camera/sensor/is-helper-i2c.c",
+        "camera/sensor/is-helper-i3c.c",
+        "camera/sensor/module_framework/is-interface-sensor.c",
+        "camera/sensor/module_framework/is-interface-actuator.c",
+        "camera/sensor/module_framework/is-control-sensor.c",
+        "camera/sensor/module_framework/is-control-actuator.c",
+        "camera/sensor/module_framework/is-device-sensor-peri.c",
+        "camera/sensor/module_framework/modules/is-device-module-base.c",
+        "camera/sensor/module_framework/cis/is-cis.c",
+    ],
+)
+
+filegroup(
+    name = "camera.pablo-core.testing.sources",
+    srcs = [
+        "camera/testing/pablo-self-test-result.c",
+        "camera/testing/pablo-sensor-self-test.c",
+        "camera/testing/pablo-phy-tune.c",
+    ],
+)
+
+bool_flag(
+    name = "depends_on_npu",
+    build_setting_default = True,
+    visibility = ["//visibility:private"],
+)
+
+config_setting(
+    name = "dependency_npu",
+    flag_values = {
+        ":depends_on_npu" : "1",
+    },
+    visibility = ["//visibility:private"],
+)
+
+bool_flag(
+    name = "depends_on_bcm",
+    build_setting_default = True,
+    visibility = ["//visibility:private"],
+)
+
+config_setting(
+    name = "dependency_bcm",
+    flag_values = {
+        ":depends_on_bcm" : "1",
+    },
+    visibility = ["//visibility:private"],
+)
+
+ddk_module(
+    name = "camera.pablo-core",
+    srcs = [
+        "camera.pablo-core.sources",
+        "camera.pablo-core.v4l2.sources",
+        "camera.pablo-core.hardware.sources",
+        "camera.pablo-core.sensor.sources",
+        "camera.pablo-core.testing.sources",
+    ] + select({
+        "PABLO_DEBUG": [
+            "camera.pablo-core.debug.sources",
+        ],
+        "//conditions:default": [],
+    }),
+    conditional_srcs = {
+        "CONFIG_PABLO_V13_0_0":{
+            True:[
+                "camera.pablo-core.ischain.13.0.0.sources",
+            ],
+        },
+        "CONFIG_PABLO_V14_0_0":{
+            True:[
+                "camera.pablo-core.ischain.14.0.0.sources",
+            ],
+        },
+        "CONFIG_PABLO_V14_20_0":{
+            True:[
+                "camera.pablo-core.ischain.14.20.0.sources",
+            ],
+        },
+        "CONFIG_PABLO_V14_30_0":{
+            True:[
+                "camera.pablo-core.ischain.14.30.0.sources",
+            ],
+        },
+        "CONFIG_PABLO_V15_0_0":{
+            True:[
+                "camera.pablo-core.ischain.15.0.0.sources",
+            ],
+        },
+
+        "CONFIG_EXYNOS_DEVICE_MIPI_CSIS_VER4":{
+            True:[
+                "camera/is-device-csi_v4.c",
+            ],
+        },
+        "CONFIG_PABLO_CRTA_BUFMGR":{
+            True:[
+                "camera/interface/pablo-crta-bufmgr.c",
+            ],
+        },
+        "CONFIG_VIDEO_EXYNOS_PABLO_LIB_VOTF":{
+            True:[
+                "camera/is-votfmgr.c"
+            ],
+        },
+        # FIXME: deprecate
+        "CONFIG_VIDEO_EXYNOS_CAMERA_POSTPROCESS_VOTF":{
+            True:[
+                "camera/is-votfmgr.c"
+            ],
+        },
+        "CONFIG_PABLO_UNIT_TEST":{
+            True:[
+                "camera/v4l2/test.c",
+            ],
+        },
+        "CONFIG_PABLO_KUNIT_TEST":{
+            True:[
+                "camera/testing/pablo-device-test.c",
+            ],
+        },
+        "CONFIG_PABLO_HW_HELPER_V1":{
+            True:[
+                "camera/hardware/pablo-hw-helper-v1.c",
+                "camera/interface/is-interface-library.c",
+                "camera/interface/is-interface-ddk.c",
+                "camera/interface/pablo-interface-ddk-mock.c",
+            ],
+        },
+        "CONFIG_PABLO_ICPU":{
+            True:[
+                "camera/interface/pablo-interface-irta.c",
+            ],
+        },
+        "CONFIG_PABLO_SENSOR_ADT":{
+            True:[
+                "camera/interface/pablo-sensor-adapter-v1.c",
+            ],
+        },
+        "CONFIG_PABLO_ICPU_ADT_V2":{
+            True:[
+                "camera/interface/pablo-icpu-adapter-v2.c",
+            ],
+        },
+        "CONFIG_CAMERA_CIS_ZEBU_OBJ":{
+            True:[
+                "camera/sensor/module_framework/modules/is-device-module-zebu.c",
+            ],
+        },
+        "CONFIG_CAMERA_VENDOR_MCD":{
+            True:[
+                "camera.pablo-core.vendor.mcd.sources",
+            ],
+            False:[
+                "camera.pablo-core.vendor.sources",
+            ],
+        },
+    },
+    kconfig = "camera.kconfig",
+    local_defines = ["DYNAMIC_DEBUG_MODULE"] + PABLO_DEBUG_DEFINES,
+    # for single build
+    #kconfig = "Kconfig.pablo-core",
+    #defconfig = "defconfig.pablo-core",
+    out = "pablo-core.ko",
+    deps = [
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-hws",
+        "camera.pablo-icpu",
+        "camera.pablo-init",
+        "camera.pablo-libs",
+        "camera.pablo-smc",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/chip-id:chipid.v2",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:exynos-itmon",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/pm_qos:exynos-pm-qos",
+        "//exynos/soc-series/common/drivers/soc/samsung/sci:exynos-sci",
+        "//exynos/soc-series/common/drivers/thermal:exynos_thermal_v2",
+        "//exynos/device/erd/erd8365/drivers/leds:leds-sm5714b",
+        "//exynos/soc-series/common/drivers/dma-buf/heaps/samsung:dma-buf.heaps",
+    ] + select({
+        "PABLO_V14_30_0": [
+            "//exynos/soc-series/common/drivers/thermal:exynos_thermal_v2_acpm",
+        ],
+        "//conditions:default": [
+            "camera.pablo-votf",
+        ],
+    }) + selects.with_or({
+        ("//exynos/external-modules/camera:dependency_npu"):[
+            "//exynos/soc-series/common/drivers/vision:npu",
+	],
+        "//conditions:default": [],
+    }),
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/device:__subpackages__",
+    ],
+)
+
+## pablo-hws.ko
+filegroup(
+    name = "camera.pablo-hws.sources",
+    srcs = [
+        "camera/hardware/pablo-hw.c",
+    ],
+)
+
+ddk_module(
+    name = "camera.pablo-hws",
+    srcs = [
+        "camera.pablo-hws.sources",
+    ],
+    conditional_srcs = {
+        "CONFIG_PABLO_V13_0_0":{
+            True:[
+                "camera.pablo-hws.ischain.13.0.0.sources",
+            ],
+        },
+        "CONFIG_PABLO_V14_0_0":{
+            True:[
+                "camera.pablo-hws.ischain.14.0.0.sources",
+            ],
+        },
+        "CONFIG_PABLO_V14_20_0":{
+            True:[
+                "camera.pablo-hws.ischain.14.20.0.sources",
+            ],
+        },
+        "CONFIG_PABLO_V14_30_0":{
+            True:[
+                "camera.pablo-hws.ischain.14.30.0.sources",
+            ],
+        },
+        "CONFIG_PABLO_V15_0_0":{
+            True:[
+                "camera.pablo-hws.ischain.15.0.0.sources",
+            ],
+        },
+        "CONFIG_COMMON_DMA_V1_0":{
+            True:[
+                "camera/hardware/api/common/is-hw-common-dma.c",
+            ],
+        },
+        "CONFIG_COMMON_DMA_V2_0":{
+            True:[
+                "camera/hardware/api/common/pablo-hw-common-dma-v2.c",
+            ],
+        },
+        "CONFIG_COMMON_DMA_CLIENT":{
+            True:[
+                "camera/hardware/api/common/pablo-hw-common-dma-client.c",
+            ],
+        },
+        "CONFIG_PABLO_HW_HELPER_V2":{
+            True:[
+                "camera/hardware/pablo-hw-helper-v2.c"
+            ],
+        },
+        "CONFIG_PABLO_CMN_CTRL":{
+            True:[
+                "camera/hardware/pablo-hw-common-ctrl.c"
+            ],
+        },
+        "CONFIG_PABLO_CMN_CTRL_API_V1_4":{
+            True:[
+                "camera/hardware/api/common/pablo-hw-api-common-ctrl-v1_4.c",
+            ],
+        },
+        "CONFIG_PABLO_CMN_CTRL_API_V1_5":{
+            True:[
+                "camera/hardware/api/common/pablo-hw-api-common-ctrl-v1_5.c",
+            ],
+        },
+        "CONFIG_PABLO_CMN_CTRL_API_V2_0":{
+            True:[
+                "camera/hardware/api/common/pablo-hw-api-common-ctrl-v2_0.c",
+            ],
+        },
+        "CONFIG_PABLO_CMN_CTRL_API_V2_1":{
+            True:[
+                "camera/hardware/api/common/pablo-hw-api-common-ctrl-v2_1.c",
+            ],
+        },
+        "CONFIG_PABLO_ICTRL":{
+            True:[
+                "camera/hardware/pablo-hw-ictrl.c",
+            ],
+        },
+        "CONFIG_PABLO_ICTRL_API_V2_1":{
+            True:[
+                "camera/hardware/api/ictrl/pablo-hw-api-ictrl-v2_1.c",
+            ],
+        },
+    },
+    local_defines = ["DYNAMIC_DEBUG_MODULE"],
+    kconfig = "camera.kconfig",
+    # for single build
+    #kconfig = "Kconfig.pablo-hws",
+    #defconfig = "defconfig.pablo-hws",
+    out = "pablo-hws.ko",
+    deps = [
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-libs",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/chip-id:chipid.v2",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+    ],
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+## pablo-icpu.ko
+ddk_headers(
+    name = "camera.pablo-icpu.headers",
+    hdrs = glob([
+            "camera/icpu/**/*.h",
+        ],
+        allow_empty = True,
+    ),
+    includes = [
+        "camera/icpu",
+        "camera/icpu/hardware",
+        "camera/icpu/mem",
+    ],
+)
+
+filegroup(
+    name = "camera.pablo-icpu.sources",
+    srcs = glob([
+            "camera/icpu/**/*.c",
+        ],
+        exclude = [
+            "camera/icpu/hardware/pablo-icpu-v1_0.c",
+            "camera/icpu/hardware/pablo-icpu-v2_0.c",
+            "camera/icpu/hardware/pablo-icpu-v13_0.c",
+            "camera/icpu/*.mod.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+ddk_module(
+    name = "camera.pablo-icpu",
+    srcs = [
+        "camera.pablo-icpu.sources",
+    ],
+    conditional_srcs = {
+        "CONFIG_PABLO_ICPU_HW_V1_0":{
+            True:[
+                "camera/icpu/hardware/pablo-icpu-v1_0.c",
+            ],
+        },
+        "CONFIG_PABLO_ICPU_HW_V2_0":{
+            True:[
+                "camera/icpu/hardware/pablo-icpu-v2_0.c",
+            ],
+        },
+        "CONFIG_PABLO_ICPU_HW_V13_0":{
+            True:[
+                "camera/icpu/hardware/pablo-icpu-v13_0.c",
+            ],
+        },
+    },
+    local_defines = ["DYNAMIC_DEBUG_MODULE"],
+    kconfig = "camera.kconfig",
+    # for single build
+    #kconfig = "Kconfig.pablo-icpu",
+    #defconfig = "defconfig.pablo-icpu",
+    out = "pablo-icpu.ko",
+    deps = [
+        "camera.pablo-icpu.headers",
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-libs",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+        "//exynos/soc-series/common:exynos-s2mpu-compat",
+    ] + select({
+        "PABLO_V14_30_0": [
+            "//exynos/soc-series/common/drivers/iommu/samsung:iommu.v8",
+        ],
+        "//conditions:default": [
+            "//exynos/soc-series/common/drivers/iommu/samsung:iommu.v9",
+        ],
+    }),
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+## pablo-init.ko
+ddk_module(
+    name = "camera.pablo-init",
+    srcs = [
+        "camera/lib/pablo-init.c",
+    ],
+    local_defines = ["DYNAMIC_DEBUG_MODULE"],
+    kconfig = "camera.kconfig",
+    out = "pablo-init.ko",
+    deps = [
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-smc",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+    ],
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+## pablo-libs.ko
+filegroup(
+    name = "camera.pablo-libs.sources",
+    srcs = glob([
+            "camera/lib/*.c",
+            "camera/lib/*.S",
+        ],
+        exclude = [
+            "camera/lib/pablo-sock.c",
+            "camera/lib/pablo-obte.c",
+            "camera/lib/pablo-init.c",
+            "camera/lib/pablo-smc.c",
+            "camera/lib/pablo-dmabuf.c",
+            "camera/lib/*.mod.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+ddk_module(
+    name = "camera.pablo-libs",
+    srcs = [
+        "camera.pablo-libs.sources",
+    ] + select({
+        "PABLO_DEBUG": [
+            "camera/lib/pablo-sock.c"
+        ],
+        "//conditions:default": [],
+    }),
+    conditional_srcs = {
+        "CONFIG_PABLO_OBTE_SUPPORT":{
+            True:[
+                "camera/lib/pablo-obte.c",
+            ],
+        },
+        "CONFIG_PABLO_DMABUF":{
+            True:[
+                "camera/lib/pablo-dmabuf.c",
+            ],
+        },
+    },
+    local_defines = ["DYNAMIC_DEBUG_MODULE"] + PABLO_DEBUG_DEFINES,
+    kconfig = "camera.kconfig",
+    # for single build
+    #kconfig = "Kconfig.pablo-libs",
+    #defconfig = "defconfig.pablo-libs",
+    out = "pablo-libs.ko",
+    deps = [
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-init",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/kernel/sched/ems:ems",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/pm_qos:exynos-pm-qos",
+        "//exynos/soc-series/common/drivers/dma-buf/heaps/samsung:dma-buf.heaps",
+        "//exynos/soc-series/common/drivers/cpufreq:freq-qos-tracer",
+        "//exynos/soc-series/common/drivers/bts:exynos-bts",
+    ] + selects.with_or({
+        ("//exynos/external-modules/camera:dependency_bcm"):[
+            "//exynos/soc-series/common/drivers/soc/samsung/bcmdbg:exynos-bcm",
+        ],
+        "//conditions:default": [],
+    }) + select({
+        "PABLO_V14_30_0": [
+            "//exynos/soc-series/common/drivers/iommu/samsung:iommu.v8",
+        ],
+        "//conditions:default": [
+            "//exynos/soc-series/common/drivers/iommu/samsung:iommu.v9",
+        ],
+    }),
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+## pablo-smc.ko
+ddk_module(
+    name = "camera.pablo-smc",
+    srcs = [
+        "camera/lib/pablo-smc.c",
+    ],
+    local_defines = ["DYNAMIC_DEBUG_MODULE"],
+    kconfig = "camera.kconfig",
+    out = "pablo-smc.ko",
+    deps = [
+        "camera.common.headers",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+    ],
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+## pablo-votf.ko
+ddk_module(
+    name = "camera.pablo-votf",
+    conditional_srcs = {
+        "CONFIG_VIDEO_EXYNOS_PABLO_LIB_VOTF":{
+            True:[
+                "camera/lib/votf/pablo-votf.c",
+                "camera/lib/votf/pablo-hw-api-votf.c",
+            ],
+        },
+        "CONFIG_VIDEO_EXYNOS_CAMERA_POSTPROCESS_VOTF":{
+            True:[
+                "camera/lib/votf/pablo-votf.c",
+                "camera/lib/votf/pablo-hw-api-votf.c",
+            ],
+        },
+    },
+    local_defines = ["DYNAMIC_DEBUG_MODULE"],
+    kconfig = "camera.kconfig",
+    # for single build
+    #kconfig = "Kconfig.pablo-votf",
+    #defconfig = "defconfig.pablo-votf",
+    out = "pablo-votf.ko",
+    deps = [
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-libs",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+    ],
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+# Pablo M2M DDK modules
+## pablo-dof.ko
+ddk_module(
+    name = "camera.pablo-dof",
+    conditional_srcs = {
+        "CONFIG_VIDEO_EXYNOS_CAMERA_POSTPROCESS_DOF":{
+            True:[
+                "camera/post/dof/pablo-dof.h",
+                "camera/post/dof/pablo-hw-api-dof.h",
+                "camera/post/dof/pablo-dof-core.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_DOF_V13_0_0_OBJ":{
+            True:[
+                "camera/post/dof/pablo-hw-reg-dof-v13_0_0.h",
+                "camera/post/dof/pablo-hw-api-dof-v13_0_0.c",
+            ],
+        },
+    },
+    local_defines = ["DYNAMIC_DEBUG_MODULE"],
+    kconfig = "camera.kconfig",
+    # for single build
+    #kconfig = "Kconfig.pablo-dof",
+    #defconfig = "defconfig.pablo-dof",
+    out = "pablo-dof.ko",
+    deps = [
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-libs",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+    ] + select({
+        "PABLO_V14_30_0": [
+            "//exynos/soc-series/common/drivers/iommu/samsung:iommu.v8",
+        ],
+        "//conditions:default": [
+            "//exynos/soc-series/common/drivers/iommu/samsung:iommu.v9",
+        ],
+    }),
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+## pablo-gdc.ko
+ddk_headers(
+    name = "camera.pablo-gdc.headers",
+    hdrs = glob([
+            "camera/post/gdc/*.h",
+        ],
+        allow_empty = True,
+    ),
+    includes = [
+        "camera/post",
+        "camera/post/gdc",
+    ],
+)
+
+ddk_module(
+    name = "camera.pablo-gdc",
+    conditional_srcs = {
+        "CONFIG_VIDEO_EXYNOS_CAMERA_POSTPROCESS_GDC":{
+            True:[
+                "camera/post/gdc/pablo-gdc.h",
+                "camera/post/gdc/pablo-hw-api-gdc.h",
+                "camera/post/gdc/pablo-gdc-core.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_GDC_VOTF_USE_MFC_API":{
+            True:[
+                "camera/post/gdc/pablo-gdc-votf-mfc-api.h",
+                "camera/post/gdc/pablo-gdc-votf-mfc-api.c",
+            ],
+            False:[
+                "camera/post/gdc/pablo-gdc-votf-gdc-api.h",
+                "camera/post/gdc/pablo-gdc-votf-gdc-api.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_GDC_HAS_HDR10P":{
+            True:[
+                "camera/post/gdc/pablo-gdc-hdr10p.h",
+                "camera/post/gdc/pablo-gdc-hdr10p.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_GDC_V1_0_0_OBJ":{
+            True:[
+                "camera/post/gdc/pablo-hw-reg-gdc-v100.h",
+                "camera/post/gdc/pablo-hw-api-gdc-v100.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_GDC_V2_0_0_OBJ":{
+            True:[
+                "camera/post/gdc/pablo-hw-reg-gdc-v200.h",
+                "camera/post/gdc/pablo-hw-api-gdc-v200.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_GDC_V2_1_0_OBJ":{
+            True:[
+                "camera/post/gdc/pablo-hw-reg-gdc-v210.h",
+                "camera/post/gdc/pablo-hw-api-gdc-v210.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_GDC_V2_2_0_OBJ":{
+            True:[
+                "camera/post/gdc/pablo-hw-reg-gdc-v220.h",
+                "camera/post/gdc/pablo-hw-api-gdc-v220.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_GDC_V3_0_0_OBJ":{
+            True:[
+                "camera/post/gdc/pablo-hw-reg-gdc-v300.h",
+                "camera/post/gdc/pablo-hw-api-gdc-v300.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_GDC_V3_1_0_OBJ":{
+            True:[
+                "camera/post/gdc/pablo-hw-reg-gdc-v301.h",
+                "camera/post/gdc/pablo-hw-api-gdc-v301.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_GDC_V3_10_0_OBJ":{
+            True:[
+                "camera/post/gdc/pablo-hw-reg-gdc-v310.h",
+                "camera/post/gdc/pablo-hw-api-gdc-v310.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_GDC_V4_1_0_OBJ":{
+            True:[
+                "camera/post/gdc/pablo-hw-reg-gdc-v401.h",
+                "camera/post/gdc/pablo-hw-api-gdc-v401.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_GDC_V10_0_0_OBJ":{
+            True:[
+                "camera/post/gdc/pablo-hw-reg-gdc-v1000.h",
+                "camera/post/gdc/pablo-hw-api-gdc-v1000.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_GDC_V10_1_1_OBJ":{
+            True:[
+                "camera/post/gdc/pablo-hw-reg-gdc-v1011.h",
+                "camera/post/gdc/pablo-hw-api-gdc-v1011.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_GDC_V11_0_0_OBJ":{
+            True:[
+                "camera/post/gdc/pablo-hw-reg-gdc-v1100.h",
+                "camera/post/gdc/pablo-hw-api-gdc-v1100.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_GDC_V11_20_0_OBJ":{
+            True:[
+                "camera/post/gdc/pablo-hw-reg-gdc-v1120.h",
+                "camera/post/gdc/pablo-hw-api-gdc-v1120.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_GDC_V12_0_0_OBJ":{
+            True:[
+                "camera/post/gdc/pablo-hw-reg-gdc-v1200.h",
+                "camera/post/gdc/pablo-hw-api-gdc-v1200.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_GDC_V13_0_0_OBJ":{
+            True:[
+                "camera/post/gdc/pablo-hw-reg-gdc-v1300.h",
+                "camera/post/gdc/pablo-hw-api-gdc-v1300.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_GDC_V13_20_0_OBJ":{
+            True:[
+                "camera/post/gdc/pablo-hw-reg-gdc-v1320.h",
+                "camera/post/gdc/pablo-hw-api-gdc-v1320.c",
+            ],
+        },
+       "CONFIG_CAMERA_PP_GDC_V14_0_0_OBJ":{
+            True:[
+                "camera/post/gdc/pablo-hw-reg-gdc-v1400.h",
+                "camera/post/gdc/pablo-hw-api-gdc-v1400.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_GDC_V15_0_0_OBJ":{
+            True:[
+                "camera/post/gdc/pablo-hw-reg-gdc-v1500.h",
+                "camera/post/gdc/pablo-hw-api-gdc-v1500.c",
+            ],
+        },
+    },
+    local_defines = ["DYNAMIC_DEBUG_MODULE"],
+    kconfig = "camera.kconfig",
+    # for single build
+    #kconfig = "Kconfig.pablo-gdc",
+    #defconfig = "defconfig.pablo-gdc",
+    out = "pablo-gdc.ko",
+    deps = [
+        "camera.pablo-gdc.headers",
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-libs",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+        "//exynos/soc-series/common/drivers/mfc:mfc",
+    ] + select({
+        "PABLO_V14_30_0": [
+            "//exynos/soc-series/common/drivers/iommu/samsung:iommu.v8",
+        ],
+        "//conditions:default": [
+            "//exynos/soc-series/common/drivers/iommu/samsung:iommu.v9",
+            "camera.pablo-votf",
+        ],
+    }),
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+## pablo-lme.ko
+ddk_headers(
+    name = "camera.pablo-lme.headers",
+    hdrs = glob([
+            "camera/post/lme/*.h",
+        ],
+    ),
+    includes = [
+        "camera/post",
+        "camera/post/lme",
+    ],
+)
+
+ddk_module(
+    name = "camera.pablo-lme",
+    conditional_srcs = {
+        "CONFIG_VIDEO_EXYNOS_CAMERA_POSTPROCESS_LME":{
+            True:[
+                "camera/post/lme/pablo-lme.h",
+                "camera/post/lme/pablo-hw-api-lme.h",
+                "camera/post/lme/pablo-lme-core.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_LME_V13_0_0_OBJ":{
+            True:[
+                "camera/post/lme/pablo-hw-reg-lme-v13_0_0.h",
+                "camera/post/lme/pablo-hw-api-lme-v13_0_0.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_LME_V14_0_0_OBJ":{
+            True:[
+                "camera/post/lme/pablo-hw-reg-lme-v14_0_0.h",
+                "camera/post/lme/pablo-hw-api-lme-v14_0_0.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_LME_V15_0_0_OBJ":{
+            True:[
+                "camera/post/lme/pablo-hw-reg-lme-v15_0_0.h",
+                "camera/post/lme/pablo-hw-api-lme-v15_0_0.c",
+            ],
+        },
+    },
+    local_defines = ["DYNAMIC_DEBUG_MODULE"],
+    kconfig = "camera.kconfig",
+    # for single build
+    #kconfig = "Kconfig.pablo-lme",
+    #defconfig = "defconfig.pablo-lme",
+    out = "pablo-lme.ko",
+    deps = [
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-libs",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/chip-id:chipid.v2",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+    ] + select({
+        "PABLO_V14_30_0": [
+            "//exynos/soc-series/common/drivers/iommu/samsung:iommu.v8",
+        ],
+        "//conditions:default": [
+            "//exynos/soc-series/common/drivers/iommu/samsung:iommu.v9",
+        ],
+    }),
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+## pablo-vra.ko
+ddk_headers(
+    name = "camera.pablo-vra.headers",
+    hdrs = glob([
+            "camera/post/vra/*.h",
+        ],
+    ),
+    includes = [
+        "camera/post",
+        "camera/post/vra",
+    ],
+)
+
+ddk_module(
+    name = "camera.pablo-vra",
+    conditional_srcs = {
+        "CONFIG_VIDEO_EXYNOS_CAMERA_POSTPROCESS_VRA":{
+            True:[
+                "camera/post/vra/pablo-vra.h",
+                "camera/post/vra/pablo-hw-api-vra.h",
+                "camera/post/vra/pablo-vra-core.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_VRA_V3_2_0_OBJ":{
+            True:[
+                "camera/post/vra/pablo-hw-reg-vra-v3_2_0.h",
+                "camera/post/vra/pablo-hw-api-vra-v3_2_0.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_VRA_V6_0_0_OBJ":{
+            True:[
+                "camera/post/vra/pablo-hw-reg-vra-v6_0_0.h",
+                "camera/post/vra/pablo-hw-api-vra-v6_0_0.c",
+            ],
+        },
+    },
+    local_defines = ["DYNAMIC_DEBUG_MODULE"],
+    kconfig = "camera.kconfig",
+    # for single build
+    #kconfig = "Kconfig.pablo-vra",
+    #defconfig = "defconfig.pablo-vra",
+    out = "pablo-vra.ko",
+    deps = [
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-libs",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/chip-id:chipid.v2",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+    ] + select({
+        "PABLO_V14_30_0": [
+            "//exynos/soc-series/common/drivers/iommu/samsung:iommu.v8",
+        ],
+        "//conditions:default": [
+            "//exynos/soc-series/common/drivers/iommu/samsung:iommu.v9",
+        ],
+    }),
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+## pablo-vps.ko
+ddk_headers(
+    name = "camera.pablo-vps.headers",
+    hdrs = glob([
+            "camera/post/vps/**/*.h",
+        ],
+        allow_empty = True,
+    ),
+    includes = [
+        "camera/post/vps",
+        "camera/post/vps/hardware/api",
+        "camera/post/vps/hardware/sfr",
+        "camera/post/vps/include",
+        "camera/post/vps/lib",
+        "camera/post/vps/mailbox",
+        "camera/post/vps/stm",
+    ],
+)
+
+filegroup(
+    name = "camera.pablo-vps.sources",
+    srcs = glob([
+            "camera/post/vps/**/*.c",
+        ],
+        exclude = [
+            "camera/post/vps/hardware/api/pablo-hw-api-vps-v1_0_0.c",
+            "camera/post/vps/hardware/api/pablo-hw-api-vps-v2_0_0.c",
+            "camera/post/vps/hardware/api/pablo-hw-api-vps-mailbox-v1.c",
+            "camera/post/vps/hardware/api/pablo-hw-api-vps-mailbox-v2.c",
+            "camera/post/vps/*.mod.c",
+            "camera/post/vps/stm/pablo-vps-stm.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+ddk_module(
+    name = "camera.pablo-vps",
+    conditional_srcs = {
+        "CONFIG_VIDEO_EXYNOS_CAMERA_POSTPROCESS_VPS":{
+            True:[
+                "camera.pablo-vps.sources",
+            ],
+        },
+        "CONFIG_CAMERA_PP_VPS_V1_0_0_OBJ":{
+            True:[
+                "camera/post/vps/hardware/api/pablo-hw-api-vps-v1_0_0.c",
+                "camera/post/vps/hardware/api/pablo-hw-api-vps-mailbox-v1.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_VPS_V2_0_0_OBJ":{
+            True:[
+                "camera/post/vps/hardware/api/pablo-hw-api-vps-v2_0_0.c",
+                "camera/post/vps/hardware/api/pablo-hw-api-vps-mailbox-v2.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_VPS_STM":{
+            True:[
+                "camera/post/vps/stm/pablo-vps-stm.c",
+            ],
+        },
+    },
+    local_defines = ["VPS_BUILD_TIME=" + "\"$(shell date)\"",
+                    "DYNAMIC_DEBUG_MODULE"],
+    kconfig = "camera.kconfig",
+    # for single build
+    #kconfig = "Kconfig.pablo-vps",
+    #defconfig = "defconfig.pablo-vps",
+    out = "pablo-vps.ko",
+    deps = [
+        "camera.pablo-vps.headers",
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-libs",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:dss",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/pm_qos:exynos-pm-qos",
+        "//exynos/soc-series/common:exynos-s2mpu-compat",
+    ] + select({
+        "PABLO_V14_30_0": [
+            "//exynos/soc-series/common/drivers/iommu/samsung:iommu.v8",
+        ],
+        "//conditions:default": [
+            "//exynos/soc-series/common/drivers/iommu/samsung:iommu.v9",
+        ],
+    }),
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+# Sensor DDK modules
+## PHY
+### phy-exynos-mipi.ko
+#CONFIG_PHY_EXYNOS_MIPI=m
+
+## actuator
+### pablo-actuator-ak737x.ko
+ddk_module(
+    name = "camera.pablo-actuator-ak737x",
+    srcs = [
+        "camera/sensor/module_framework/actuator/is-actuator-ak737x.h",
+        "camera/sensor/module_framework/actuator/is-actuator-ak737x.c",
+    ],
+    local_defines = ["DYNAMIC_DEBUG_MODULE"],
+    kconfig = "camera.kconfig",
+    out = "pablo-actuator-ak737x.ko",
+    deps = [
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-core",
+        "camera.pablo-libs",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+    ],
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+### pablo-actuator-gt9778.ko
+ddk_module(
+    name = "camera.pablo-actuator-gt9778",
+    srcs = [
+        "camera/sensor/module_framework/actuator/is-actuator-gt9778.h",
+        "camera/sensor/module_framework/actuator/is-actuator-gt9778.c",
+    ],
+    local_defines = ["DYNAMIC_DEBUG_MODULE"],
+    kconfig = "camera.kconfig",
+    out = "pablo-actuator-gt9778.ko",
+    deps = [
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-core",
+        "camera.pablo-libs",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+    ],
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+## aperture
+
+## CIS
+### pablo-cis-3lu.ko
+ddk_module(
+    name = "camera.pablo-cis-3lu",
+    srcs = [
+        "camera/sensor/module_framework/cis/is-cis-3lu-setA-19p2-adaptive-mipi.h",
+        "camera/sensor/module_framework/cis/is-cis-3lu-setA-19p2.h",
+        "camera/sensor/module_framework/cis/is-cis-3lu.h",
+        "camera/sensor/module_framework/cis/is-cis-3lu.c",
+    ],
+    local_defines = ["DYNAMIC_DEBUG_MODULE"],
+    kconfig = "camera.kconfig",
+    out = "pablo-cis-3lu.ko",
+    deps = [
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-core",
+        "camera.pablo-libs",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+    ],
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+### pablo-cis-3lu-cphy.ko
+ddk_module(
+    name = "camera.pablo-cis-3lu-cphy",
+    srcs = [
+        "camera/sensor/module_framework/cis/is-cis-3lu-cphy-setA-19p2-adaptive-mipi.h",
+        "camera/sensor/module_framework/cis/is-cis-3lu-cphy-setA-19p2.h",
+        "camera/sensor/module_framework/cis/is-cis-3lu-cphy-setB-26p0.h",
+        "camera/sensor/module_framework/cis/is-cis-3lu-cphy.h",
+        "camera/sensor/module_framework/cis/is-cis-3lu-cphy.c",
+    ],
+    local_defines = ["DYNAMIC_DEBUG_MODULE"],
+    kconfig = "camera.kconfig",
+    out = "pablo-cis-3lu-cphy.ko",
+    deps = [
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-core",
+        "camera.pablo-libs",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+    ],
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+### pablo-cis-hp2.ko
+ddk_module(
+    name = "camera.pablo-cis-hp2",
+    srcs = [
+        "camera/sensor/module_framework/cis/is-cis-hp2-setA-19p2-adaptive-mipi.h",
+        "camera/sensor/module_framework/cis/is-cis-hp2-setA-19p2.h",
+        "camera/sensor/module_framework/cis/is-cis-hp2.h",
+        "camera/sensor/module_framework/cis/is-cis-hp2.c",
+    ],
+    local_defines = ["DYNAMIC_DEBUG_MODULE"],
+    kconfig = "camera.kconfig",
+    out = "pablo-cis-hp2.ko",
+    deps = [
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-core",
+        "camera.pablo-libs",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+    ],
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+### pablo-cis-csit.ko
+ddk_module(
+    name = "camera.pablo-cis-csit",
+    srcs = [
+        "camera/sensor/module_framework/cis/is-cis-csit.h",
+        "camera/sensor/module_framework/cis/is-cis-csit.c",
+    ],
+    local_defines = ["DYNAMIC_DEBUG_MODULE"],
+    kconfig = "camera.kconfig",
+    out = "pablo-cis-csit.ko",
+    deps = [
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-core",
+        "camera.pablo-libs",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+    ],
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+### pablo-cis-3j1.ko
+ddk_module(
+    name = "camera.pablo-cis-3j1",
+    srcs = [
+        "camera/sensor/module_framework/cis/is-cis-3j1-setA-19p2.h",
+        "camera/sensor/module_framework/cis/is-cis-3j1.h",
+        "camera/sensor/module_framework/cis/is-cis-3j1.c",
+    ],
+    local_defines = ["DYNAMIC_DEBUG_MODULE"],
+    kconfig = "camera.kconfig",
+    out = "pablo-cis-3j1.ko",
+    deps = [
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-core",
+        "camera.pablo-libs",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+    ],
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+### pablo-cis-imx564.ko
+ddk_module(
+    name = "camera.pablo-cis-imx564",
+    srcs = [
+        "camera/sensor/module_framework/cis/is-cis-imx564-setA-19p2.h",
+        "camera/sensor/module_framework/cis/is-cis-imx564-setB-19p2-adaptive-mipi.h",
+        "camera/sensor/module_framework/cis/is-cis-imx564-setB-19p2.h",
+        "camera/sensor/module_framework/cis/is-cis-imx564.h",
+        "camera/sensor/module_framework/cis/is-cis-imx564.c",
+    ],
+    local_defines = ["DYNAMIC_DEBUG_MODULE"],
+    kconfig = "camera.kconfig",
+    out = "pablo-cis-imx564.ko",
+    deps = [
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-core",
+        "camera.pablo-libs",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+    ],
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+### pablo-cis-imx754.ko
+ddk_module(
+    name = "camera.pablo-cis-imx754",
+    srcs = [
+        "camera/sensor/module_framework/cis/is-cis-imx754-setA-19p2-adaptive-mipi.h",
+        "camera/sensor/module_framework/cis/is-cis-imx754-setA-19p2.h",
+        "camera/sensor/module_framework/cis/is-cis-imx754-setB-19p2.h",
+        "camera/sensor/module_framework/cis/is-cis-imx754.h",
+        "camera/sensor/module_framework/cis/is-cis-imx754.c",
+    ],
+    local_defines = ["DYNAMIC_DEBUG_MODULE"],
+    kconfig = "camera.kconfig",
+    out = "pablo-cis-imx754.ko",
+    deps = [
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-core",
+        "camera.pablo-libs",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+    ],
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+### pablo-cis-imx854.ko
+ddk_module(
+    name = "camera.pablo-cis-imx854",
+    srcs = [
+        "camera/sensor/module_framework/cis/is-cis-imx854-setA-19p2.h",
+        "camera/sensor/module_framework/cis/is-cis-imx854.h",
+        "camera/sensor/module_framework/cis/is-cis-imx854.c",
+    ],
+    local_defines = ["DYNAMIC_DEBUG_MODULE"],
+    kconfig = "camera.kconfig",
+    out = "pablo-cis-imx854.ko",
+    deps = [
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-libs",
+        "camera.pablo-core",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+    ],
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+### pablo-cis-hm6.ko
+ddk_module(
+    name = "camera.pablo-cis-hm6",
+    srcs = [
+        "camera/sensor/module_framework/cis/is-cis-hm6-setA.h",
+        "camera/sensor/module_framework/cis/is-cis-hm6-setB.h",
+        "camera/sensor/module_framework/cis/is-cis-hm6-setC.h",
+        "camera/sensor/module_framework/cis/is-cis-hm6.h",
+        "camera/sensor/module_framework/cis/is-cis-hm6.c",
+    ],
+    kconfig = "camera.kconfig",
+    out = "pablo-cis-hm6.ko",
+    deps = [
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-core",
+        "camera.pablo-libs",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+    ],
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+### pablo-cis-2la.ko
+ddk_module(
+    name = "camera.pablo-cis-2la",
+    srcs = [
+        "camera/sensor/module_framework/cis/is-cis-2la-setA-19p2.h",
+        "camera/sensor/module_framework/cis/is-cis-2la-setA.h",
+        "camera/sensor/module_framework/cis/is-cis-2la-setB.h",
+        "camera/sensor/module_framework/cis/is-cis-2la.h",
+        "camera/sensor/module_framework/cis/is-cis-2la.c",
+    ],
+    kconfig = "camera.kconfig",
+    out = "pablo-cis-2la.ko",
+    deps = [
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-core",
+        "camera.pablo-libs",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+    ],
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+### pablo-cis-4ha.ko
+ddk_module(
+    name = "camera.pablo-cis-4ha",
+    srcs = [
+        "camera/sensor/module_framework/cis/is-cis-4ha-setA.h",
+        "camera/sensor/module_framework/cis/is-cis-4ha-setB.h",
+        "camera/sensor/module_framework/cis/is-cis-4ha-setC.h",
+        "camera/sensor/module_framework/cis/is-cis-4ha.h",
+        "camera/sensor/module_framework/cis/is-cis-4ha.c",
+    ],
+    kconfig = "camera.kconfig",
+    out = "pablo-cis-4ha.ko",
+    deps = [
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-core",
+        "camera.pablo-libs",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+    ],
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+### pablo-cis-jn1.ko
+ddk_module(
+    name = "camera.pablo-cis-jn1",
+    srcs = [
+        "camera/sensor/module_framework/cis/is-cis-jn1-setA.h",
+        "camera/sensor/module_framework/cis/is-cis-jn1.h",
+        "camera/sensor/module_framework/cis/is-cis-jn1.c",
+    ],
+    kconfig = "camera.kconfig",
+    out = "pablo-cis-jn1.ko",
+    deps = [
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-core",
+        "camera.pablo-libs",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+    ],
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+### pablo-cis-gc50f0.ko
+ddk_module(
+    name = "camera.pablo-cis-gc50f0",
+    srcs = [
+        "camera/sensor/module_framework/cis/is-cis-gc50f0-setA.h",
+        "camera/sensor/module_framework/cis/is-cis-gc50f0.h",
+        "camera/sensor/module_framework/cis/is-cis-gc50f0.c",
+    ],
+    kconfig = "camera.kconfig",
+    out = "pablo-cis-gc50f0.ko",
+    deps = [
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-core",
+        "camera.pablo-libs",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+    ],
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+### pablo-cis-gc13a0.ko
+ddk_module(
+    name = "camera.pablo-cis-gc13a0",
+    srcs = [
+        "camera/sensor/module_framework/cis/is-cis-gc13a0-setA.h",
+        "camera/sensor/module_framework/cis/is-cis-gc13a0.h",
+        "camera/sensor/module_framework/cis/is-cis-gc13a0.c",
+    ],
+    kconfig = "camera.kconfig",
+    out = "pablo-cis-gc13a0.ko",
+    deps = [
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-core",
+        "camera.pablo-libs",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+    ],
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+### pablo-cis-sc501.ko
+ddk_module(
+    name = "camera.pablo-cis-sc501",
+    srcs = [
+        "camera/sensor/module_framework/cis/is-cis-sc501-setA.h",
+        "camera/sensor/module_framework/cis/is-cis-sc501.h",
+        "camera/sensor/module_framework/cis/is-cis-sc501.c",
+    ],
+    kconfig = "camera.kconfig",
+    out = "pablo-cis-sc501.ko",
+    deps = [
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-core",
+        "camera.pablo-libs",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+    ],
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+### pablo-cis-gc05a3.ko
+ddk_module(
+    name = "camera.pablo-cis-gc05a3",
+    srcs = [
+        "camera/sensor/module_framework/cis/is-cis-gc05a3-setA.h",
+        "camera/sensor/module_framework/cis/is-cis-gc05a3.h",
+        "camera/sensor/module_framework/cis/is-cis-gc05a3.c",
+    ],
+    kconfig = "camera.kconfig",
+    out = "pablo-cis-gc05a3.ko",
+    deps = [
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-core",
+        "camera.pablo-libs",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+    ],
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+### pablo-cis-gc02m1.ko
+ddk_module(
+    name = "camera.pablo-cis-gc02m1",
+    srcs = [
+        "camera/sensor/module_framework/cis/is-cis-gc02m1-setA.h",
+        "camera/sensor/module_framework/cis/is-cis-gc02m1.h",
+        "camera/sensor/module_framework/cis/is-cis-gc02m1.c",
+    ],
+    kconfig = "camera.kconfig",
+    out = "pablo-cis-gc02m1.ko",
+    deps = [
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-core",
+        "camera.pablo-libs",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+    ],
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+### pablo-cis-jn3.ko
+ddk_module(
+    name = "camera.pablo-cis-jn3",
+    srcs = [
+        "camera/sensor/module_framework/cis/is-cis-jn3-setA-19p2.h",
+        "camera/sensor/module_framework/cis/is-cis-jn3.h",
+        "camera/sensor/module_framework/cis/is-cis-jn3.c",
+    ],
+    kconfig = "camera.kconfig",
+    out = "pablo-cis-jn3.ko",
+    deps = [
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-core",
+        "camera.pablo-libs",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+    ],
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+## EEPROM
+
+## flash
+### pablo-flash-s2mpb02-i2c.ko
+ddk_module(
+    name = "camera.pablo-flash-s2mpb02-i2c",
+    srcs = [
+        "camera/sensor/module_framework/flash/is-flash-s2mpb02-i2c.c",
+    ],
+    local_defines = ["DYNAMIC_DEBUG_MODULE"],
+    kconfig = "camera.kconfig",
+    out = "pablo-flash-s2mpb02-i2c.ko",
+    deps = [
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-core",
+        "camera.pablo-libs",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/leds/samsung:leds-s2mpb02",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+    ],
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+ddk_module(
+    name = "camera.pablo-flash-s2mf301",
+    srcs = [
+        "camera/sensor/module_framework/flash/is-flash-s2mf301.c",
+    ],
+    kconfig = "camera.kconfig",
+    out = "pablo-flash-s2mf301.ko",
+    deps = [
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-core",
+        "camera.pablo-libs",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/leds/samsung:leds-s2mf301",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+    ],
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+### pablo-flash-sm5714.ko
+ddk_module(
+    name = "camera.pablo-flash-sm5714",
+    srcs = [
+        "camera/sensor/module_framework/flash/is-flash-sm5714.c",
+    ],
+    kconfig = "camera.kconfig",
+    out = "pablo-flash-sm5714.ko",
+    deps = [
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-core",
+        "camera.pablo-libs",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/device/erd/erd8365/drivers/leds:leds-sm5714b",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+    ],
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+## laser AF
+
+## OIS
+
+# Testing
+## KUnit
+ddk_headers(
+    name = "camera.pablo-kunit.headers",
+    hdrs = glob([
+            "camera/testing/kunit/**/*.h",
+        ],
+        allow_empty = True,
+    ),
+    includes = [
+        "camera/testing/kunit",
+        "camera/testing/kunit/include",
+    ],
+)
+
+filegroup(
+    name = "camera.pablo-kunit-suites.sources",
+    srcs = glob([
+            "camera/testing/kunit/pablo-kunit-test-suites.c",
+            "camera/testing/kunit/pablo-kunit-test-utils.c",
+            "camera/testing/kunit/pablo-kunit-test-env.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-kunit.sources",
+    srcs = glob([
+            "camera/testing/kunit/pablo-subdev-ctrl-kunit-test.c",
+            "camera/testing/kunit/pablo-core-kunit-test.c",
+            "camera/testing/kunit/pablo-device-csi-v4-kunit-test.c",
+            "camera/testing/kunit/pablo-device-sensor-v2-kunit-test.c",
+            "camera/testing/kunit/pablo-video-kunit-test.c",
+            "camera/testing/kunit/pablo-device-ischain-kunit-test.c",
+            "camera/testing/kunit/pablo-groupmgr-kunit-test.c",
+            "camera/testing/kunit/pablo-time-kunit-test.c",
+            "camera/testing/kunit/pablo-interface-wrap-kunit-test.c",
+            "camera/testing/kunit/pablo-ixc-config-kunit-test.c",
+            "camera/testing/kunit/pablo-devicemgr-kunit-test.c",
+            "camera/testing/kunit/pablo-dt-kunit-test.c",
+            "camera/testing/kunit/pablo-real-hw-kunit-test.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-kunit.lib.sources",
+    srcs = glob([
+            "camera/testing/kunit/lib/pablo-lib-kunit-test.c",
+            "camera/testing/kunit/lib/pablo-blob-kunit-test.c",
+            "camera/testing/kunit/lib/pablo-framemgr-kunit-test.c",
+            "camera/testing/kunit/lib/pablo-lib-pmio-kunit-test.c",
+            "camera/testing/kunit/lib/pablo-binary-kunit-test.c",
+            "camera/testing/kunit/lib/pablo-debug-kunit-test.c",
+            "camera/testing/kunit/lib/pablo-internal-subdev-ctrl-kunit-test.c",
+            "camera/testing/kunit/lib/pablo-dummy-buf-ctrl-kunit-test.c",
+            "camera/testing/kunit/lib/pablo-hw-api-common-kunit-test.c",
+            "camera/testing/kunit/lib/pablo-irq-kunit-test.c",
+            "camera/testing/kunit/lib/pablo-kernel-variant-kunit-test.c",
+            "camera/testing/kunit/lib/pablo-lib-strip-kunit-test.c",
+            "camera/testing/kunit/lib/pablo-mem-kunit-test.c",
+            "camera/testing/kunit/lib/pablo-resourcemgr-kunit-test.c",
+            "camera/testing/kunit/lib/pablo-work-kunit-test.c",
+            "camera/testing/kunit/lib/pablo-lib-json-kunit-test.c",
+            "camera/testing/kunit/lib/pablo-lib-dvfs-kunit-test.c",
+            "camera/testing/kunit/lib/pablo-device-iommu-group-kunit-test.c",
+            "camera/testing/kunit/lib/pablo-device-llcaid-kunit-test.c",
+            "camera/testing/kunit/lib/pablo-init-kunit-test.c",
+            "camera/testing/kunit/lib/pablo-hw-debug-kunit-test.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-kunit.interface.sources",
+    srcs = glob([
+            "camera/testing/kunit/interface/pablo-interface-ischain-kunit-test.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-kunit.icpu.sources",
+    srcs = glob([
+            "camera/testing/kunit/interface/pablo-interface-irta-kunit-test.c",
+            "camera/testing/kunit/icpu/pablo-icpu-kunit-test.c",
+            "camera/testing/kunit/icpu/pablo-icpu-mbox-kunit-test.c",
+            "camera/testing/kunit/icpu/pablo-icpu-itf-kunit-test.c",
+            "camera/testing/kunit/icpu/pablo-icpu-hw-itf-kunit-test.c",
+            "camera/testing/kunit/icpu/pablo-icpu-debug-kunit-test.c",
+            "camera/testing/kunit/icpu/pablo-icpu-msg-queue-kunit-test.c",
+            "camera/testing/kunit/icpu/pablo-icpu-selftest-kunit-test.c",
+            "camera/testing/kunit/icpu/pablo-icpu-sysfs-kunit-test.c",
+            "camera/testing/kunit/icpu/pablo-icpu-mem-kunit-test.c",
+            "camera/testing/kunit/icpu/firmware/pablo-icpu-firmware-kunit-test.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-kunit.hardware.11.0.0.sources",
+    srcs = glob([
+            "camera/testing/kunit/hardware/pablo-hw-api-lme-v3_0-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-byrp-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-byrp-v2_0-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-rgbp-v2_0-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-mcfp-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-mcfp-v11_0-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-yuvp-v2_0-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-mcscaler-v11_0-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-cstat-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-djag-v3-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-mcscaler-v4-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-rgbp-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-lme-v3-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-yuvp-v2-kunit-test.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-kunit.hardware.11.20.0.sources",
+    srcs = glob([
+            "camera/testing/kunit/hardware/pablo-hw-api-lme-v2_20-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-byrp-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-byrp-v1_20-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-rgbp-v1_20-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-mcfp-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-mcfp-v11_20-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-yuvp-v1_20-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-mcscaler-v11_20-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-cstat-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-mcscaler-v4-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-lme-v3-kunit-test.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-kunit.hardware.11.30.0.sources",
+    srcs = glob([
+            "camera/testing/kunit/hardware/pablo-hw-api-lme-v2_20-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-byrp-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-byrp-v1_30-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-rgbp-v1_40-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-mcfp-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-mcfp-v11_20-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-yuvp-v1_40-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-mcscaler-v11_30-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-cstat-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-mcscaler-v3-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-rgbp-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-lme-v3-kunit-test.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-kunit.hardware.12.0.0.sources",
+    srcs = glob([
+            "camera/testing/kunit/hardware/pablo-hw-api-lme-v4_0-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-byrp-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-byrp-v3_0-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-rgbp-v3_0-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-mcfp-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-mcfp-v12_0-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-yuvp-v3_0-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-shrp-v3_0-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-mcscaler-v12_0-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-djag-v3-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-mcscaler-v4-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-rgbp-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-lme-v3-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-yuvp-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-param-debug-kunit-test.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-kunit.hardware.12.1.0.sources",
+    srcs = glob([
+            "camera/testing/kunit/hardware/pablo-hw-api-lme-v4_0-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-byrp-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-byrp-v3_0-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-rgbp-v3_0-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-mcfp-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-mcfp-v12_0-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-yuvp-v3_0-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-shrp-v3_0-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-mcscaler-v12_0-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-djag-v3-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-mcscaler-v4-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-rgbp-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-lme-v3-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-yuvp-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-param-debug-kunit-tesc",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-kunit.hardware.12.20.0.sources",
+    srcs = glob([
+            "camera/testing/kunit/hardware/pablo-hw-byrp-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-mcfp-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-mcscaler-v4-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-rgbp-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-lme-v3-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-yuvp-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-cstat-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-djag-v3-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-byrp-v2_20-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-rgbp-v2_20-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-mcfp-v12_20-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-yuvp-v2_20-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-mcscaler-v12_20-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-lme-v4_20-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-param-debug-kunit-test.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-kunit.hardware.13.0.0.sources",
+    srcs = glob([
+            "camera/testing/kunit/hardware/pablo-hw-byrp-v3-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-mtnr0-v13-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-mtnr1-v13-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-mlsc-v13_0-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-mcsc-v13_0-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-yuvp-v3-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-msnr-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-param-debug-kunit-test.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-kunit.hardware.14.0.0.sources",
+    srcs = glob([
+            "camera/testing/kunit/hardware/pablo-hw-byrp-v3-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-mlsc-v14_0-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-mtnr0-v14-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-mtnr1-v14-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-msnr-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-yuvp-v3-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-mcsc-v14_0-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-param-debug-kunit-test.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-kunit.hardware.13.20.0.sources",
+    srcs = glob([
+            "camera/testing/kunit/hardware/pablo-hw-byrp-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-mcfp-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-mcscaler-v4-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-rgbp-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-lme-v3-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-yuvp-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-cstat-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-djag-v3-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-byrp-v13_20-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-rgbp-v13_20-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-mcfp-v13_20-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-yuvp-v13_20-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-mcscaler-v13_20-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-lme-v13_20-kunit-test.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-kunit.hardware.14.20.0.sources",
+    srcs = glob([
+            "camera/testing/kunit/hardware/pablo-hw-byrp-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-mcfp-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-mcscaler-v4-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-rgbp-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-lme-v3-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-yuvp-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-cstat-v2-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-djag-v3-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-byrp-v13_20-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-rgbp-v14_20-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-mcfp-v14_20-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-yuvp-v13_20-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-mcscaler-v14_20-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-lme-v14_20-kunit-test.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-kunit.hardware.15.0.0.sources",
+    srcs = glob([
+#            "camera/testing/kunit/hardware/pablo-hw-byrp-v3-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-mtnr0-v15-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-api-mtnr1-v15-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-msnr-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-yuvp-v3-kunit-test.c",
+#            "camera/testing/kunit/hardware/pablo-hw-api-mcsc-v14_0-kunit-test.c",
+            "camera/testing/kunit/hardware/pablo-hw-param-debug-kunit-test.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-kunit.hardware.14.30.0.sources",
+    srcs = glob([
+            "camera/testing/kunit/hardware/pablo-hw-api-itp-v14_30-kunit-test.c",
+        ],
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-kunit.ischain.sources",
+    srcs = glob([
+            "camera/testing/kunit/ischain/setup-is-module-kunit-test.c",
+            "camera/testing/kunit/ischain/pablo-subdev-api-kunit-test.c",
+            "camera/testing/kunit/ischain/pablo-subdev-mcsc-api-kunit-test.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-kunit.ischain.11.0.0.sources",
+    srcs = glob([
+            "camera/testing/kunit/ischain/is-v11_0_0/*.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-kunit.ischain.11.20.0.sources",
+    srcs = glob([
+            "camera/testing/kunit/ischain/is-v11_20_0/*.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-kunit.ischain.11.30.0.sources",
+    srcs = glob([
+            "camera/testing/kunit/ischain/is-v11_30_0/*.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-kunit.ischain.12.y.0.sources",
+    srcs = glob([
+            "camera/testing/kunit/ischain/is-v12_0_0/*.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-kunit.ischain.12.20.0.sources",
+    srcs = glob([
+            "camera/testing/kunit/ischain/is-v12_20_0/*.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-kunit.ischain.13.0.0.sources",
+    srcs = glob([
+            "camera/testing/kunit/ischain/is-v13_0_0/*.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-kunit.ischain.13.20.0.sources",
+    srcs = glob([
+            "camera/testing/kunit/ischain/is-v13_20_0/*.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-kunit.ischain.14.0.0.sources",
+    srcs = glob([
+            "camera/testing/kunit/ischain/is-v14_0_0/*.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-kunit.ischain.14.20.0.sources",
+    srcs = glob([
+            "camera/testing/kunit/ischain/is-v14_20_0/*.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-kunit.ischain.14.30.0.sources",
+    srcs = glob([
+            "camera/testing/kunit/ischain/is-v14_30_0/*.c",
+        ],
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-kunit.ischain.15.0.0.sources",
+    srcs = glob([
+            "camera/testing/kunit/ischain/is-v15_0_0/*.c",
+        ],
+        exclude = [
+            "camera/testing/kunit/ischain/is-v15_0_0/pablo-subdev-mcs-kunit-test.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-kunit.sensor.sources",
+    srcs = glob([
+            "camera/testing/kunit/sensor/*.c",
+        ],
+        exclude = [
+            "camera/testing/kunit/sensor/pablo-cis-2ld-kunit-test.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-kunit.vps.sources",
+    srcs = glob([
+            "camera/testing/kunit/post/vps/pablo-vps-core-kunit-test.c",
+            "camera/testing/kunit/post/vps/pablo-vps-graph-kunit-test.c",
+            "camera/testing/kunit/post/vps/pablo-vps-interface-kunit-test.c",
+            "camera/testing/kunit/post/vps/pablo-vps-job-kunit-test.c",
+            "camera/testing/kunit/post/vps/mailbox/pablo-vps-mailbox-msgid-kunit-test.c",
+            "camera/testing/kunit/post/vps/lib/pablo-vps-lib-kunit-test.c",
+            "camera/testing/kunit/post/vps/mailbox/pablo-vps-mailbox-ipc-kunit-test.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-kunit.debug.sources",
+    srcs = glob([
+            "camera/testing/kunit/debug/*.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+ddk_module(
+    name = "camera.testing.kunit",
+    hdrs = glob([
+            "camera/testing/kunit/*.h",
+            "camera/testing/kunit/include/*.h",
+        ],
+        allow_empty = True,
+    ),
+    srcs = [
+        "camera.pablo-kunit-suites.sources",
+        "camera.pablo-kunit.sources",
+        "camera.pablo-kunit.lib.sources",
+        "camera.pablo-kunit.interface.sources",
+        "camera.pablo-kunit.ischain.sources",
+        "camera.pablo-kunit.sensor.sources",
+    ] + select({
+        "PABLO_DEBUG": [
+            "camera.pablo-kunit.debug.sources"
+        ],
+        "//conditions:default": [],
+    }),
+    conditional_srcs = {
+        "CONFIG_PABLO_CRTA_BUFMGR":{
+            True:[
+                "camera/testing/kunit/pablo-crta-bufmgr-kunit-test.c",
+            ],
+        },
+        # FIXME: CONFIG_PABLO_V11_30_0, CONFIG_PABLO_V12_20_0, CONFIG_PABLO_V13_0_0
+        "CONFIG_VIDEO_EXYNOS_PABLO_LIB_VOTF":{
+            True:[
+                "camera/testing/kunit/lib/votf/pablo-votf-kunit-test.c",
+            ],
+        },
+        ### OBTE
+        "CONFIG_PABLO_OBTE_SUPPORT":{
+            True:[
+                "camera/testing/kunit/lib/pablo-lib-pablo-obte-kunit-test.c",
+            ],
+        },
+        ### interface
+        "CONFIG_PABLO_SENSOR_ADT":{
+            True:[
+                "camera/testing/kunit/interface/pablo-sensor-adapter-kunit-test.c",
+            ],
+        },
+        "CONFIG_PABLO_ICPU_ADT_V2":{
+            True:[
+                "camera/testing/kunit/interface/pablo-icpu-adapter-v2-kunit-test.c",
+            ],
+        },
+        ### ICPU
+        "CONFIG_PABLO_ICPU":{
+            True:[
+                "camera.pablo-kunit.icpu.sources",
+            ],
+        },
+        "CONFIG_PABLO_ICPU_HW_V1_0":{
+            True:[
+                "camera/testing/kunit/icpu/pablo-icpu-hw-v1_0-kunit-test.c",
+            ],
+        },
+       "CONFIG_PABLO_ICPU_HW_V2_0":{
+            True:[
+                "camera/testing/kunit/icpu/pablo-icpu-hw-v2_0-kunit-test.c",
+            ],
+        },
+        "CONFIG_PABLO_ICPU_HW_V13_0":{
+            True:[
+                "camera/testing/kunit/icpu/pablo-icpu-hw-v13_0-kunit-test.c",
+            ],
+        },
+        ### Common DMA
+        "CONFIG_COMMON_DMA_V1_0":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-api-common-dma-kunit-test.c",
+            ],
+        },
+        "CONFIG_COMMON_DMA_V2_0":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-api-common-dma-v2-kunit-test.c",
+            ],
+        },
+        "CONFIG_COMMON_DMA_CLIENT":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-api-dma-client-kunit-test.c",
+            ],
+        },
+        ### HW Helper
+        "CONFIG_PABLO_HW_HELPER_V1":{
+            True:[
+                "camera/testing/kunit/interface/pablo-interface-library-kunit-test.c",
+                "camera/testing/kunit/hardware/pablo-hw-helper-v1-kunit-test.c",
+                "camera/testing/kunit/interface/pablo-interface-ddk-kunit-test.c",
+            ],
+        },
+        "CONFIG_PABLO_HW_HELPER_V2":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-helper-v2-kunit-test.c",
+            ],
+        },
+        ### Common CTRL
+        "CONFIG_PABLO_CMN_CTRL":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-common-ctrl-kunit-test.c",
+            ],
+        },
+        "CONFIG_PABLO_CMN_CTRL_API_V1_4":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-api-common-ctrl-v1_4-kunit-test.c",
+            ],
+        },
+        "CONFIG_PABLO_CMN_CTRL_API_V2_0":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-api-common-ctrl-v2_0-kunit-test.c",
+            ],
+        },
+        ### hardware & ischain
+        "CONFIG_PABLO_V11_0_0":{
+            True:[
+                "camera.pablo-kunit.hardware.11.0.0.sources",
+                "camera.pablo-kunit.ischain.11.0.0.sources",
+            ],
+        },
+        "CONFIG_PABLO_V11_20_0":{
+            True:[
+                "camera.pablo-kunit.hardware.11.20.0.sources",
+                "camera.pablo-kunit.ischain.11.20.0.sources",
+            ],
+        },
+        "CONFIG_PABLO_V11_30_0":{
+            True:[
+                "camera.pablo-kunit.hardware.11.30.0.sources",
+                "camera.pablo-kunit.ischain.11.30.0.sources",
+            ],
+        },
+        "CONFIG_PABLO_V12_0_0":{
+            True:[
+                "camera.pablo-kunit.hardware.12.0.0.sources",
+                "camera.pablo-kunit.ischain.12.y.0.sources",
+            ],
+        },
+        "CONFIG_PABLO_V12_1_0":{
+            True:[
+                "camera.pablo-kunit.hardware.12.1.0.sources",
+                "camera.pablo-kunit.ischain.12.y.0.sources",
+            ],
+        },
+        "CONFIG_PABLO_V12_20_0":{
+            True:[
+                "camera.pablo-kunit.hardware.12.20.0.sources",
+                "camera.pablo-kunit.ischain.12.20.0.sources",
+            ],
+        },
+        "CONFIG_PABLO_V13_0_0":{
+            True:[
+                "camera.pablo-kunit.hardware.13.0.0.sources",
+                "camera.pablo-kunit.ischain.13.0.0.sources",
+            ],
+        },
+        "CONFIG_PABLO_V13_20_0":{
+            True:[
+                "camera.pablo-kunit.hardware.13.20.0.sources",
+                "camera.pablo-kunit.ischain.13.20.0.sources",
+            ],
+        },
+        "CONFIG_PABLO_V14_0_0":{
+            True:[
+                "camera.pablo-kunit.hardware.14.0.0.sources",
+                "camera.pablo-kunit.ischain.14.0.0.sources",
+            ],
+        },
+        "CONFIG_PABLO_V14_20_0":{
+            True:[
+                "camera.pablo-kunit.hardware.14.20.0.sources",
+                "camera.pablo-kunit.ischain.14.20.0.sources",
+            ],
+        },
+        "CONFIG_PABLO_V14_30_0":{
+            True:[
+                "camera.pablo-kunit.hardware.14.30.0.sources",
+                "camera.pablo-kunit.ischain.14.30.0.sources",
+            ],
+        },
+        "CONFIG_PABLO_V15_0_0":{
+            True:[
+                "camera.pablo-kunit.hardware.15.0.0.sources",
+                "camera.pablo-kunit.ischain.15.0.0.sources",
+            ],
+        },
+
+        ### Sensor
+        "CONFIG_CAMERA_CIS_2LD_OBJ":{
+            True:[
+                "camera/testing/kunit/sensor/pablo-cis-2ld-kunit-test.c",
+            ],
+        },
+        ### CSI
+        "CONFIG_CSIS_V5_20":{
+            True:[
+                "camera/testing/kunit/csi/pablo-hw-csi-v5_20-kunit-test.c",
+            ],
+        },
+        "CONFIG_CSIS_V5_4_3":{
+            True:[
+                "camera/testing/kunit/csi/pablo-hw-csi-v5_4_3-kunit-test.c",
+            ],
+        },
+        "CONFIG_CSIS_V5_4_8":{
+            True:[
+                "camera/testing/kunit/csi/pablo-hw-csi-v8_0-kunit-test.c",
+            ],
+        },
+        "CONFIG_CSIS_V6_0":{
+            True:[
+                "camera/testing/kunit/csi/pablo-hw-csi-v6_0-kunit-test.c",
+            ],
+        },
+        "CONFIG_CSIS_V8_0":{
+            True:[
+                "camera/testing/kunit/csi/pablo-hw-csi-v8_0-kunit-test.c",
+            ],
+        },
+        "CONFIG_CSIS_V8_1":{
+            True:[
+                "camera/testing/kunit/csi/pablo-hw-csi-v8_1-kunit-test.c",
+            ],
+        },
+        "CONFIG_CSIS_V15_0":{
+            True:[
+                "camera/testing/kunit/csi/pablo-hw-csi-v15_0-kunit-test.c",
+            ],
+        },
+        ### PDP
+        "CONFIG_PDP_V4_1":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-api-pdp-v4_0-kunit-test.c",
+            ],
+        },
+        "CONFIG_PDP_V4_4":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-api-pdp-v4_0-kunit-test.c",
+            ],
+        },
+        "CONFIG_PDP_V5_0":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-api-pdp-v4_0-kunit-test.c",
+            ],
+        },
+        "CONFIG_PDP_V6_0":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-api-pdp-v6_0-kunit-test.c",
+            ],
+        },
+        "CONFIG_CSIS_PDP_TOP_V5_0":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-csis-pdp-top-v5_0-kunit-test.c",
+            ],
+        },
+        "CONFIG_CSIS_PDP_TOP_V5_20":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-csis-pdp-top-v5_20-kunit-test.c",
+            ],
+        },
+        "CONFIG_CSIS_PDP_TOP_V6_0":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-csis-pdp-top-v6_0-kunit-test.c",
+            ],
+        },
+        "CONFIG_CSIS_PDP_TOP_V6_1":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-csis-pdp-top-v6_0-kunit-test.c",
+            ],
+        },
+        "CONFIG_CSIS_PDP_TOP_V13_0":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-csis-pdp-top-v13_0-kunit-test.c",
+            ],
+        },
+        "CONFIG_CSIS_PDP_TOP_V14_0":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-csis-pdp-top-v14_0-kunit-test.c",
+            ],
+        },
+        ### CSTAT
+        "CONFIG_CSTAT_V1_0":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-api-cstat-v1_0-kunit-test.c",
+            ],
+        },
+        "CONFIG_CSTAT_V1_20":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-api-cstat-v1_20-kunit-test.c",
+            ],
+        },
+        "CONFIG_CSTAT_V1_40":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-api-cstat-v1_40-kunit-test.c",
+            ],
+        },
+        "CONFIG_CSTAT_V2_0":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-api-cstat-v2_0-kunit-test.c",
+            ],
+        },
+        "CONFIG_CSTAT_V2_20":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-api-cstat-v2_20-kunit-test.c",
+            ],
+        },
+        "CONFIG_CSTAT_V3_0":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-api-cstat-v3_0-kunit-test.c",
+            ],
+        },
+        "CONFIG_CSTAT_V3_20":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-api-cstat-v3_20-kunit-test.c",
+            ],
+        },
+        "CONFIG_BYRP_V1_1":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-api-byrp-v1_0-kunit-test.c",
+            ],
+        },
+        "CONFIG_BYRP_API_V4_0":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-api-byrp-v4_0-kunit-test.c",
+            ],
+        },
+        # FIXME: CONFIG_PABLO_V13_0_0
+        "CONFIG_PABLO_RGBP":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-rgbp-kunit-test.c",
+            ],
+        },
+        "CONFIG_RGBP_V1_0":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-api-rgbp-v1_0-kunit-test.c",
+            ],
+        },
+        "CONFIG_RGBP_API_V13_0":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-api-rgbp-v13_0-kunit-test.c",
+            ],
+        },
+        "CONFIG_PABLO_YUVSC":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-yuvsc-kunit-test.c",
+            ],
+        },
+        "CONFIG_YUVSC_API_V13_0":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-api-yuvsc-v13_0-kunit-test.c",
+            ],
+        },
+        "CONFIG_PABLO_MLSC":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-mlsc-kunit-test.c",
+            ],
+        },
+        "CONFIG_MLSC_API_V15_0":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-api-mlsc-v15_0-kunit-test.c",
+            ],
+        },
+        "CONFIG_YUVP_V1_0":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-api-yuvp-v1_0-kunit-test.c",
+            ],
+        },
+        "CONFIG_PABLO_MTNR":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-mtnr0-kunit-test.c",
+                "camera/testing/kunit/hardware/pablo-hw-mtnr1-kunit-test.c",
+            ],
+        },
+        "CONFIG_PABLO_MCSC":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-mcscaler-v5-kunit-test.c",
+            ],
+        },
+        "CONFIG_MCFP_V10_1":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-api-mcfp-v10_1-kunit-test.c",
+            ],
+        },
+        "CONFIG_PABLO_DLFE":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-dlfe-kunit-test.c",
+            ],
+        },
+        "CONFIG_DLFE_API_V1_0":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-api-dlfe-v1_0-kunit-test.c",
+            ],
+        },
+        "CONFIG_DRCP_V1_0":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-api-drcp-v1_0-kunit-test.c",
+            ],
+        },
+        ### M2M devices
+        "CONFIG_CAMERA_PP_GDC_V1_0_0_OBJ":{
+            True:[
+                "camera/testing/kunit/post/pablo-hw-api-gdc-v100-kunit-test.c",
+                "camera/testing/kunit/post/pablo-gdc-core-kunit-test.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_GDC_V2_2_0_OBJ":{
+            True:[
+                "camera/testing/kunit/post/pablo-hw-api-gdc-v220-kunit-test.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_GDC_V10_1_1_OBJ":{
+            True:[
+                "camera/testing/kunit/post/pablo-hw-api-gdc-v1011-kunit-test.c",
+                "camera/testing/kunit/post/pablo-gdc-core-kunit-test.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_GDC_V11_0_0_OBJ":{
+            True:[
+                "camera/testing/kunit/post/pablo-hw-api-gdc-v1100-kunit-test.c",
+                "camera/testing/kunit/post/pablo-gdc-core-kunit-test.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_GDC_V11_20_0_OBJ":{
+            True:[
+                "camera/testing/kunit/post/pablo-hw-api-gdc-v1120-kunit-test.c",
+                "camera/testing/kunit/post/pablo-gdc-core-kunit-test.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_GDC_V12_0_0_OBJ":{
+            True:[
+                "camera/testing/kunit/post/pablo-hw-api-gdc-v1200-kunit-test.c",
+                "camera/testing/kunit/post/pablo-gdc-core-kunit-test.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_GDC_V13_0_0_OBJ":{
+            True:[
+                "camera/testing/kunit/post/pablo-hw-api-gdc-v1300-kunit-test.c",
+                "camera/testing/kunit/post/pablo-gdc-core-kunit-test.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_GDC_V13_20_0_OBJ":{
+            True:[
+                "camera/testing/kunit/post/pablo-hw-api-gdc-v1320-kunit-test.c",
+                "camera/testing/kunit/post/pablo-gdc-core-kunit-test.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_GDC_V14_0_0_OBJ":{
+            True:[
+                "camera/testing/kunit/post/pablo-hw-api-gdc-v1400-kunit-test.c",
+                "camera/testing/kunit/post/pablo-gdc-core-kunit-test.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_GDC_V15_0_0_OBJ":{
+            True:[
+                "camera/testing/kunit/post/pablo-hw-api-gdc-v1500-kunit-test.c",
+                "camera/testing/kunit/post/pablo-gdc-core-kunit-test.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_VRA_V6_0_0_OBJ":{
+            True:[
+                "camera/testing/kunit/post/pablo-hw-api-vra-v6_0_0-kunit-test.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_LME_V13_0_0_OBJ":{
+            True:[
+                "camera/testing/kunit/post/pablo-hw-api-lme-v1300-kunit-test.c",
+                "camera/testing/kunit/post/pablo-lme-core-kunit-test.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_LME_V14_0_0_OBJ":{
+            True:[
+                "camera/testing/kunit/post/pablo-hw-api-lme-v1400-kunit-test.c",
+                "camera/testing/kunit/post/pablo-lme-core-kunit-test.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_LME_V15_0_0_OBJ":{
+            True:[
+                "camera/testing/kunit/post/pablo-hw-api-lme-v1500-kunit-test.c",
+                "camera/testing/kunit/post/pablo-lme-core-kunit-test.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_DOF_V13_0_0_OBJ":{
+            True:[
+                "camera/testing/kunit/post/pablo-hw-api-dof-v1300-kunit-test.c",
+                "camera/testing/kunit/post/pablo-dof-core-kunit-test.c",
+            ],
+        },
+        "CONFIG_VIDEO_EXYNOS_CAMERA_POSTPROCESS_VPS":{
+            True:[
+                "camera.pablo-kunit.vps.sources",
+            ],
+        },
+        "CONFIG_CAMERA_PP_VPS_V1_0_0_OBJ":{
+            True:[
+                "camera/testing/kunit/post/vps/hardware/pablo-hw-api-vps-v100-kunit-test.c",
+            ],
+        },
+        "CONFIG_CAMERA_PP_VPS_V2_0_0_OBJ":{
+            True:[
+                "camera/testing/kunit/post/vps/hardware/pablo-hw-api-vps-v200-kunit-test.c",
+            ],
+        },
+        "CONFIG_PABLO_ICTRL":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-ictrl-kunit-test.c",
+            ],
+        },
+        "CONFIG_PABLO_ICTRL_API_V2_1":{
+            True:[
+                "camera/testing/kunit/hardware/pablo-hw-api-ictrl-v2_1-kunit-test.c",
+            ],
+        },
+    },
+    local_defines = ["DYNAMIC_DEBUG_MODULE"] + PABLO_DEBUG_DEFINES,
+    kconfig = "camera.kconfig",
+    out = "pablo-kunit.ko",
+    deps = [
+        "camera.pablo-kunit.headers",
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-gdc.headers",
+        "camera.pablo-core",
+        "camera.pablo-hws",
+        "camera.pablo-icpu",
+        "camera.pablo-init",
+        "camera.pablo-libs",
+        "camera.pablo-gdc",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+    ] + select({
+        "PABLO_V14_30_0": [],
+        "//conditions:default": [
+            "camera.pablo-votf",
+        ],
+    }) + select({
+        "PABLO_V13_0_0": [
+            "camera.pablo-lme.headers",
+            "camera.pablo-vps.headers",
+            "camera.pablo-lme",
+            "camera.pablo-vps",
+        ],
+        "PABLO_V14_0_0": [
+            "camera.pablo-lme.headers",
+            "camera.pablo-vps.headers",
+            "camera.pablo-lme",
+            "camera.pablo-vps",
+        ],
+	"PABLO_V15_0_0": [
+            "camera.pablo-lme.headers",
+            "camera.pablo-vps.headers",
+            "camera.pablo-lme",
+            "camera.pablo-vps",
+        ],
+        "//conditions:default": [],
+    }),
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+## self test
+ddk_headers(
+    name = "camera.pablo-punit.headers",
+    hdrs = glob([
+            "camera/testing/self/**/*.h",
+        ],
+        allow_empty = True,
+    ),
+    includes = [
+        "camera/testing/self",
+        "camera/testing/self/include",
+    ],
+)
+
+filegroup(
+    name = "camera.pablo-punit.sources",
+    srcs = glob([
+            "camera/testing/self/punit-test.c",
+            "camera/testing/self/punit-test-hw-ip.c",
+            "camera/testing/self/punit-test-file-io.c",
+            "camera/testing/self/punit-test-crta-mock.c",
+            "camera/testing/self/punit-test-hw-mock.c",
+            "camera/testing/self/punit-test-criteria.c",
+            "camera/testing/self/punit-test-param.c",
+            "camera/testing/self/punit-power-test.c",
+            "camera/testing/self/punit-group-test.c",
+            "camera/testing/self/punit-phy-test.c",
+            "camera/testing/self/punit-dvfs-test.c",
+            "camera/testing/self/punit-utc-hw-ip.c",
+            "camera/testing/self/sensor/cis/punit-cis-test.c",
+            "camera/testing/self/sensor/cis/punit-test-cis-result.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-punit.ischain.11.y0.0.sources",
+    srcs = glob([
+            "camera/testing/self/punit-hw-byrp-test.c",
+            "camera/testing/self/punit-hw-rgbp-test.c",
+            "camera/testing/self/punit-hw-yuvp-test.c",
+            "camera/testing/self/punit-hw-mcsc-test.c",
+            "camera/testing/self/punit-hw-mcfp-test.c",
+            "camera/testing/self/punit-hw-lme-test.c",
+            "camera/testing/self/punit-hw-cstat-test-v2_0.c",
+            "camera/testing/self/punit-hw-cstat-test.c",
+            "camera/testing/self/punit-hw-byrp2rgbp-test.c",
+            "camera/testing/self/punit-hw-byrp2mcsc-test.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-punit.ischain.12.y.0.sources",
+    srcs = glob([
+            "camera/testing/self/punit-hw-byrp-test.c",
+            "camera/testing/self/punit-hw-rgbp-test.c",
+            "camera/testing/self/punit-hw-yuvp-test.c",
+            "camera/testing/self/punit-hw-shrp-test..c",
+            "camera/testing/self/punit-hw-mcsc-test.c",
+            "camera/testing/self/punit-hw-mcfp-test.c",
+            "camera/testing/self/punit-hw-lme-test.c",
+            "camera/testing/self/punit-hw-cstat-test-v3_0.c",
+            "camera/testing/self/punit-hw-cstat-test.c",
+            "camera/testing/self/punit-hw-byrp2rgbp-test.c",
+            "camera/testing/self/punit-hw-byrp2mcsc-test.c",
+            "camera/testing/self/punit-hw-mcfp2dlfe-test.c",
+            "camera/testing/self/punit-utc-v4l2-itf-test-v12.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-punit.ischain.1x.20.0.sources",
+    srcs = glob([
+            "camera/testing/self/punit-hw-byrp-test.c",
+            "camera/testing/self/punit-hw-rgbp-test.c",
+            "camera/testing/self/punit-hw-yuvp-test.c",
+            "camera/testing/self/punit-hw-mcsc-test.c",
+            "camera/testing/self/punit-hw-mcfp-test.c",
+            "camera/testing/self/punit-hw-lme-test.c",
+            "camera/testing/self/punit-hw-cstat-test-v2_20.c",
+            "camera/testing/self/punit-hw-cstat-test.c",
+            "camera/testing/self/punit-hw-byrp2rgbp-test.c",
+            "camera/testing/self/punit-hw-byrp2mcsc-test.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-punit.ischain.13.0.0.sources",
+    srcs = glob([
+            "camera/testing/self/punit-hw-byrp-v4_0-test.c",
+            "camera/testing/self/punit-hw-rgbp-v3-test.c",
+            "camera/testing/self/punit-hw-msnr-test.c",
+            "camera/testing/self/punit-hw-yuvp-v3-test.c",
+            "camera/testing/self/punit-hw-mcsc-test.c",
+            "camera/testing/self/punit-hw-mtnr2yuvp-test.c",
+            "camera/testing/self/punit-utc-v4l2-itf-test-v13.c",
+            "camera/testing/self/punit-hw-byrp2mlsc-test.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-punit.ischain.14.0.0.sources",
+    srcs = glob([
+            "camera/testing/self/punit-hw-byrp-v4_0-test.c",
+            "camera/testing/self/punit-hw-rgbp-v3-test.c",
+            "camera/testing/self/punit-hw-msnr-test.c",
+            "camera/testing/self/punit-hw-yuvp-v3-test.c",
+            "camera/testing/self/punit-hw-mcsc-test.c",
+            "camera/testing/self/punit-hw-mtnr2yuvp-test.c",
+            "camera/testing/self/punit-utc-v4l2-itf-test-v13.c",
+            "camera/testing/self/punit-hw-byrp2mlsc-test.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+filegroup(
+    name = "camera.pablo-punit.ischain.15.0.0.sources",
+    srcs = glob([
+            "camera/testing/self/punit-hw-byrp-v4_0-test.c",
+            "camera/testing/self/punit-hw-rgbp-v3-test.c",
+            "camera/testing/self/punit-hw-msnr-test.c",
+            "camera/testing/self/punit-hw-yuvp-v3-test.c",
+            "camera/testing/self/punit-hw-mcsc-test.c",
+            "camera/testing/self/punit-hw-mtnr2yuvp-test.c",
+            "camera/testing/self/punit-hw-byrp2mlsc-test.c",
+        ],
+        allow_empty = True,
+    ),
+)
+
+ddk_module(
+    name = "camera.testing.punit",
+    srcs = [
+        "camera.pablo-punit.sources",
+    ],
+    conditional_srcs = {
+        "CONFIG_PABLO_V11_0_0":{
+            True:[
+                "camera.pablo-punit.ischain.11.y0.0.sources",
+            ],
+        },
+        "CONFIG_PABLO_V11_20_0":{
+            True:[
+                "camera.pablo-punit.ischain.11.y0.0.sources",
+            ],
+        },
+        "CONFIG_PABLO_V11_30_0":{
+            True:[
+                "camera.pablo-punit.ischain.11.y0.0.sources",
+            ],
+        },
+        "CONFIG_PABLO_V12_0_0":{
+            True:[
+                "camera.pablo-punit.ischain.12.y.0.sources",
+            ],
+        },
+        "CONFIG_PABLO_V12_1_0":{
+            True:[
+                "camera.pablo-punit.ischain.12.y.0.sources",
+            ],
+        },
+        "CONFIG_PABLO_V12_20_0":{
+            True:[
+                "camera.pablo-punit.ischain.1x.20.0.sources",
+                "camera/testing/self/punit-utc-v4l2-itf-test-v12.c",
+            ],
+        },
+        "CONFIG_PABLO_V13_0_0":{
+            True:[
+                "camera.pablo-punit.ischain.13.0.0.sources",
+            ],
+        },
+        "CONFIG_PABLO_V13_20_0":{
+            True:[
+                "camera.pablo-punit.ischain.1x.20.0.sources",
+            ],
+        },
+        "CONFIG_PABLO_V14_0_0":{
+            True:[
+                "camera.pablo-punit.ischain.14.0.0.sources",
+            ],
+        },
+        "CONFIG_PABLO_V14_20_0":{
+            True:[
+                "camera.pablo-punit.ischain.1x.20.0.sources",
+            ],
+        },
+        "CONFIG_PABLO_V15_0_0":{
+            True:[
+                "camera.pablo-punit.ischain.15.0.0.sources",
+            ],
+        },
+        "CONFIG_PABLO_DLFE":{
+            True:[
+                "camera/testing/self/punit-hw-dlfe-test.c",
+            ],
+        },
+        "CONFIG_PABLO_YUVSC":{
+            True:[
+                "camera/testing/self/punit-hw-yuvsc-test.c",
+            ],
+        },
+        "CONFIG_PABLO_MTNR":{
+            True:[
+                "camera/testing/self/punit-hw-mtnr0-test.c",
+                "camera/testing/self/punit-hw-mtnr1-test.c",
+            ],
+        },
+        "CONFIG_PABLO_MLSC":{
+            True:[
+                "camera/testing/self/punit-hw-mlsc-self-test.c",
+            ],
+        },
+    },
+    local_defines = ["DYNAMIC_DEBUG_MODULE"],
+    kconfig = "camera.kconfig",
+    out = "pablo-punit.ko",
+    deps = [
+        "camera.pablo-punit.headers",
+        "camera.common.headers",
+        "camera.ischain.headers",
+        "camera.vendor.headers",
+        "camera.pablo-core",
+        "camera.pablo-hws",
+        "camera.pablo-libs",
+        "//exynos/soc-series/common:exynos_soc_ddk_header",
+        "//exynos/soc-series/common/drivers/soc/samsung/exynos/debug:memlogger",
+    ],
+    kernel_build="//exynos/soc-series/common:exynos_kernel_build",
+    visibility = [
+        "//exynos/soc-series:__subpackages__",
+    ],
+)
+
+string_flag(
+    name = "build_pablo_kunit",
+    build_setting_default = "false",
+)
+
+config_setting(
+    name = "pablo_kunit_enabled",
+    flag_values = {
+        ":build_pablo_kunit" : "true",
+    },
+)
+
+string_flag(
+    name = "build_pablo_punit",
+    build_setting_default = "false",
+)
+
+config_setting(
+    name = "pablo_punit_enabled",
+    flag_values = {
+        ":build_pablo_punit" : "true",
+    },
+)
+
+## build test
+kernel_module_group(
+    name = "camera.s5e9975_build_modules",
+    srcs = [
+        "//exynos/external-modules/camera:camera.pablo-core",
+        "//exynos/external-modules/camera:camera.pablo-hws",
+        "//exynos/external-modules/camera:camera.pablo-icpu",
+        "//exynos/external-modules/camera:camera.pablo-init",
+        "//exynos/external-modules/camera:camera.pablo-libs",
+        "//exynos/external-modules/camera:camera.pablo-smc",
+        "//exynos/external-modules/camera:camera.pablo-votf",
+        "//exynos/external-modules/camera:camera.pablo-lme",
+        "//exynos/external-modules/camera:camera.pablo-gdc",
+        "//exynos/external-modules/camera:camera.pablo-vps",
+        "//exynos/external-modules/camera:camera.pablo-cis-hp2",
+        "//exynos/external-modules/camera:camera.pablo-cis-imx754",
+        "//exynos/external-modules/camera:camera.pablo-cis-jn3",
+        "//exynos/external-modules/camera:camera.pablo-cis-imx854",
+        "//exynos/external-modules/camera:camera.pablo-cis-3lu",
+        "//exynos/external-modules/camera:camera.pablo-actuator-ak737x",
+        "//exynos/external-modules/camera:camera.pablo-flash-s2mpb02-i2c",
+    ] + selects.with_or({
+        ("//exynos/external-modules/camera:pablo_kunit_enabled"):[
+            "//exynos/external-modules/camera:camera.testing.kunit",
+        ],
+        ("//exynos/external-modules/camera:pablo_punit_enabled"):[
+            "//exynos/external-modules/camera:camera.testing.punit",
+        ],
+        "//conditions:default": [],
+    }),
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+kernel_module_group(
+    name = "camera.s5e9965_build_modules",
+    srcs = [
+        "//exynos/external-modules/camera:camera.pablo-core",
+        "//exynos/external-modules/camera:camera.pablo-hws",
+        "//exynos/external-modules/camera:camera.pablo-icpu",
+        "//exynos/external-modules/camera:camera.pablo-init",
+        "//exynos/external-modules/camera:camera.pablo-libs",
+        "//exynos/external-modules/camera:camera.pablo-smc",
+        "//exynos/external-modules/camera:camera.pablo-votf",
+        "//exynos/external-modules/camera:camera.pablo-lme",
+        "//exynos/external-modules/camera:camera.pablo-gdc",
+        "//exynos/external-modules/camera:camera.pablo-vps",
+        "//exynos/external-modules/camera:camera.pablo-cis-csit",
+        "//exynos/external-modules/camera:camera.pablo-cis-hp2",
+        "//exynos/external-modules/camera:camera.pablo-cis-imx754",
+        "//exynos/external-modules/camera:camera.pablo-cis-imx564",
+        "//exynos/external-modules/camera:camera.pablo-cis-imx854",
+        "//exynos/external-modules/camera:camera.pablo-cis-3j1",
+        "//exynos/external-modules/camera:camera.pablo-actuator-ak737x",
+        "//exynos/external-modules/camera:camera.pablo-flash-s2mpb02-i2c",
+    ] + selects.with_or({
+        ("//exynos/external-modules/camera:pablo_kunit_enabled"):[
+            "//exynos/external-modules/camera:camera.testing.kunit",
+        ],
+        ("//exynos/external-modules/camera:pablo_punit_enabled"):[
+            "//exynos/external-modules/camera:camera.testing.punit",
+        ],
+        "//conditions:default": [],
+    }),
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+kernel_module_group(
+    name = "camera.s5e8865_build_modules",
+    srcs = [
+        "//exynos/external-modules/camera:camera.pablo-core",
+        "//exynos/external-modules/camera:camera.pablo-hws",
+        "//exynos/external-modules/camera:camera.pablo-icpu",
+        "//exynos/external-modules/camera:camera.pablo-init",
+        "//exynos/external-modules/camera:camera.pablo-libs",
+        "//exynos/external-modules/camera:camera.pablo-smc",
+        "//exynos/external-modules/camera:camera.pablo-votf",
+        "//exynos/external-modules/camera:camera.pablo-gdc",
+    ] + selects.with_or({
+        ("//exynos/external-modules/camera:pablo_kunit_enabled"):[
+            "//exynos/external-modules/camera:camera.testing.kunit",
+        ],
+        ("//exynos/external-modules/camera:pablo_punit_enabled"):[
+            "//exynos/external-modules/camera:camera.testing.punit",
+        ],
+        "//conditions:default": [],
+    }),
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+kernel_module_group(
+    name = "camera.s5e8865_erd_build_modules",
+    srcs = [
+        "//exynos/external-modules/camera:camera.pablo-cis-hm6",
+        "//exynos/external-modules/camera:camera.pablo-cis-3lu-cphy",
+        "//exynos/external-modules/camera:camera.pablo-cis-2la",
+        "//exynos/external-modules/camera:camera.pablo-cis-4ha",
+        "//exynos/external-modules/camera:camera.pablo-actuator-ak737x",
+        "//exynos/external-modules/camera:camera.pablo-flash-s2mf301",
+    ],
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+kernel_module_group(
+    name = "camera.s5e8365_build_modules",
+    srcs = [
+        "//exynos/external-modules/camera:camera.pablo-core",
+        "//exynos/external-modules/camera:camera.pablo-hws",
+        "//exynos/external-modules/camera:camera.pablo-icpu",
+        "//exynos/external-modules/camera:camera.pablo-init",
+        "//exynos/external-modules/camera:camera.pablo-libs",
+        "//exynos/external-modules/camera:camera.pablo-smc",
+        "//exynos/external-modules/camera:camera.pablo-gdc",
+        "//exynos/external-modules/camera:camera.pablo-vra",
+    ] + selects.with_or({
+        ("//exynos/external-modules/camera:pablo_kunit_enabled"):[
+            "//exynos/external-modules/camera:camera.testing.kunit",
+        ],
+        ("//exynos/external-modules/camera:pablo_punit_enabled"):[
+            "//exynos/external-modules/camera:camera.testing.punit",
+        ],
+        "//conditions:default": [],
+    }),
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
+
+kernel_module_group(
+    name = "camera.s5e8365_erd_build_modules",
+    srcs = [
+        "//exynos/external-modules/camera:camera.pablo-cis-jn1",
+        "//exynos/external-modules/camera:camera.pablo-cis-gc50f0",
+        "//exynos/external-modules/camera:camera.pablo-cis-gc13a0",
+        "//exynos/external-modules/camera:camera.pablo-cis-sc501",
+        "//exynos/external-modules/camera:camera.pablo-cis-gc05a3",
+        "//exynos/external-modules/camera:camera.pablo-cis-gc02m1",
+        "//exynos/external-modules/camera:camera.pablo-actuator-gt9778",
+        "//exynos/external-modules/camera:camera.pablo-flash-sm5714",
+    ],
+    visibility = [
+        "//exynos/device:__subpackages__",
+        "//exynos/soc-series:__subpackages__",
+        "//exynos/external-modules:__subpackages__",
+    ],
+)
