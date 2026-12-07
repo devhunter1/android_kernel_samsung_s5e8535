@@ -47,7 +47,17 @@
 #include <trace/hooks/mm.h>
 #include <trace/hooks/fault.h>
 
+#include <linux/sec_debug_built.h>
+
 #include "internal.h"
+
+#ifdef CONFIG_RKP
+#include <linux/rkp.h>
+#endif
+
+#ifdef CONFIG_KDP
+#include <linux/kdp.h>
+#endif
 
 /*
  * Lock order:
@@ -385,6 +395,35 @@ struct kmem_cache_cpu {
 };
 #endif /* CONFIG_SLUB_TINY */
 
+#ifdef CONFIG_SEC_DEBUG_BUG_ON_SLUB_CORRUPTION
+static inline void secdbg_slub_bug(void)
+{
+	BUG();
+}
+#else
+static inline void secdbg_slub_bug(void)
+{
+}
+#endif
+
+#ifdef CONFIG_KDP
+/* Avoid conflicts between setting HW tag and KDP. */
+#ifdef CONFIG_KASAN_HW_TAGS
+static inline bool kdp_should_skip_kasan(struct kmem_cache *s)
+{
+	if (!kasan_enabled())
+		return false;
+
+	return is_kdp_kmem_cache(s);
+}
+#else
+static inline bool kdp_should_skip_kasan(struct kmem_cache *s)
+{
+	return false;
+}
+#endif
+#endif /* CONFIG_KDP */
+
 static inline void stat(const struct kmem_cache *s, enum stat_item si)
 {
 #ifdef CONFIG_SLUB_STATS
@@ -535,6 +574,13 @@ static inline void set_freepointer(struct kmem_cache *s, void *object, void *fp)
 #endif
 
 	freeptr_addr = (unsigned long)kasan_reset_tag((void *)freeptr_addr);
+#ifdef CONFIG_KDP
+	if (kdp_enable && is_kdp_kmem_cache(s)) {
+		u64 new_freelist_ptr_encode = (u64)(freelist_ptr_encode(s, fp, freeptr_addr).v);
+		if (new_freelist_ptr_encode != *(u64 *)freeptr_addr)
+			kdp_set_freeptr((u64)object, (u64)s->offset, (u64)fp, new_freelist_ptr_encode);
+	} else
+#endif
 	*(freeptr_t *)freeptr_addr = freelist_ptr_encode(s, fp, freeptr_addr);
 }
 
@@ -996,6 +1042,11 @@ static void set_track_update(struct kmem_cache *s, void *object,
 {
 	struct track *p = get_track(s, object, alloc);
 
+#ifdef CONFIG_KDP
+	if (is_kdp_kmem_cache(s))
+		return;
+#endif
+
 #ifdef CONFIG_STACKDEPOT
 	p->handle = handle;
 #endif
@@ -1032,7 +1083,7 @@ static void print_track(const char *s, struct track *t, unsigned long pr_time)
 	if (!t->addr)
 		return;
 
-	pr_err("%s in %pS age=%lu cpu=%u pid=%d\n",
+	pr_auto(ASL7, "%s in %pS age=%lu cpu=%u pid=%d\n",
 	       s, (void *)t->addr, pr_time - t->when, t->cpu, t->pid);
 #ifdef CONFIG_STACKDEPOT
 	handle = READ_ONCE(t->handle);
@@ -1074,7 +1125,7 @@ static void __slab_bug(struct kmem_cache *s, const char *fmt, va_list argsp)
 	vaf.fmt = fmt;
 	vaf.va = &args;
 	pr_err("=============================================================================\n");
-	pr_err("BUG %s (%s): %pV\n", s ? s->name : "<unknown>", print_tainted(), &vaf);
+	pr_auto(ASL7, "BUG %s (%s): %pV\n", s ? s->name : "<unknown>", print_tainted(), &vaf);
 	pr_err("-----------------------------------------------------------------------------\n\n");
 	va_end(args);
 }
@@ -1113,7 +1164,7 @@ static void print_trailer(struct kmem_cache *s, struct slab *slab, u8 *p)
 
 	print_slab_info(slab);
 
-	pr_err("Object 0x%p @offset=%tu fp=0x%p\n\n",
+	pr_auto(ASL7, "Object 0x%p @offset=%tu fp=0x%p\n\n",
 	       p, p - addr, get_freepointer(s, p));
 
 	if (s->flags & SLAB_RED_ZONE)
@@ -1150,6 +1201,7 @@ static void object_err(struct kmem_cache *s, struct slab *slab,
 	if (slab_add_kunit_errors())
 		return;
 
+	pr_auto_once(7);
 	slab_bug(s, reason);
 	if (!object || !check_valid_pointer(s, slab, object)) {
 		print_slab_info(slab);
@@ -1158,6 +1210,7 @@ static void object_err(struct kmem_cache *s, struct slab *slab,
 		print_trailer(s, slab, object);
 	}
 	add_taint(TAINT_BAD_PAGE, LOCKDEP_NOW_UNRELIABLE);
+	pr_auto_disable(7);
 
 	WARN_ON(1);
 }
@@ -1195,17 +1248,24 @@ static __printf(3, 4) void slab_err(struct kmem_cache *s, struct slab *slab,
 	if (slab_add_kunit_errors())
 		return;
 
+	pr_auto_once(7);
 	va_start(args, fmt);
 	__slab_bug(s, fmt, args);
 	va_end(args);
 
 	__slab_err(slab);
+	pr_auto_disable(7);
 }
 
 static void init_object(struct kmem_cache *s, void *object, u8 val)
 {
 	u8 *p = kasan_reset_tag(object);
 	unsigned int poison_size = s->object_size;
+
+#ifdef CONFIG_KDP
+	if (is_kdp_kmem_cache(s))
+		return;
+#endif
 
 	if (s->flags & SLAB_RED_ZONE) {
 		/*
@@ -1258,6 +1318,11 @@ check_bytes_and_report(struct kmem_cache *s, struct slab *slab,
 	u8 *end;
 	u8 *addr = slab_address(slab);
 
+#ifdef CONFIG_KDP
+	if (is_kdp_kmem_cache(s))
+		return 1;
+#endif
+
 	metadata_access_enable();
 	fault = memchr_inv(kasan_reset_tag(start), value, bytes);
 	metadata_access_disable();
@@ -1271,11 +1336,13 @@ check_bytes_and_report(struct kmem_cache *s, struct slab *slab,
 	if (slab_add_kunit_errors())
 		goto skip_bug_print;
 
-	pr_err("[%s overwritten] 0x%p-0x%p @offset=%tu. First byte 0x%x instead of 0x%x\n",
+	pr_auto_once(7);
+	pr_auto(ASL7, "[%s overwritten] 0x%p-0x%p @offset=%tu. First byte 0x%x instead of 0x%x\n",
 	       what, fault, end - 1, fault - addr, fault[0], value);
 
 	if (slab_obj_print)
 		object_err(s, slab, object, "Object corrupt");
+	secdbg_slub_bug();
 
 skip_bug_print:
 	restore_bytes(s, what, value, fault, end);
@@ -1356,6 +1423,11 @@ slab_pad_check(struct kmem_cache *s, struct slab *slab)
 	if (!(s->flags & SLAB_POISON))
 		return;
 
+#ifdef CONFIG_KDP
+	if (is_kdp_kmem_cache(s))
+		return;
+#endif
+
 	start = slab_address(slab);
 	length = slab_size(slab);
 	end = start + length;
@@ -1376,6 +1448,7 @@ slab_pad_check(struct kmem_cache *s, struct slab *slab)
 		 fault, end - 1, fault - start);
 	print_section(KERN_ERR, "Padding ", pad, remainder);
 	__slab_err(slab);
+	secdbg_slub_bug();
 
 	restore_bytes(s, "slab padding", POISON_INUSE, fault, end);
 }
@@ -1448,6 +1521,7 @@ static int check_object(struct kmem_cache *s, struct slab *slab,
 	if ((freeptr_outside_object(s) || val != SLUB_RED_ACTIVE) &&
 	    !check_valid_pointer(s, slab, get_freepointer(s, p))) {
 		object_err(s, slab, p, "Freepointer corrupt");
+		secdbg_slub_bug();
 		/*
 		 * No choice but to zap it and thus lose the remainder
 		 * of the free objects in this slab. May cause
@@ -1468,6 +1542,12 @@ static int check_slab(struct kmem_cache *s, struct slab *slab)
 		slab_err(s, slab, "Not a valid slab page");
 		return 0;
 	}
+
+#ifdef CONFIG_KDP
+	/* Skip this function for now */
+	if (is_kdp_kmem_cache(s))
+		return 1;
+#endif
 
 	maxobj = order_objects(slab_order(slab), s->size);
 	if (slab->objects > maxobj) {
@@ -1502,6 +1582,12 @@ static int on_freelist(struct kmem_cache *s, struct slab *slab, void *search)
 	int max_objects;
 
 	fp = slab->freelist;
+
+#ifdef CONFIG_KDP
+	if (is_kdp_kmem_cache(s))
+		return 0;
+#endif
+
 	while (fp && nr <= slab->objects) {
 		if (fp == search)
 			return 1;
@@ -1509,9 +1595,11 @@ static int on_freelist(struct kmem_cache *s, struct slab *slab, void *search)
 			if (object) {
 				object_err(s, slab, object,
 					"Freechain corrupt");
+				secdbg_slub_bug();
 				set_freepointer(s, object, NULL);
 			} else {
 				slab_err(s, slab, "Freepointer corrupt");
+				secdbg_slub_bug();
 				slab->freelist = NULL;
 				slab->inuse = slab->objects;
 				slab_fix(s, "Freelist cleared");
@@ -1531,12 +1619,14 @@ static int on_freelist(struct kmem_cache *s, struct slab *slab, void *search)
 	if (slab->objects != max_objects) {
 		slab_err(s, slab, "Wrong number of objects. Found %d but should be %d",
 			 slab->objects, max_objects);
+		secdbg_slub_bug();
 		slab->objects = max_objects;
 		slab_fix(s, "Number of objects adjusted");
 	}
 	if (slab->inuse != slab->objects - nr) {
 		slab_err(s, slab, "Wrong object count. Counter is %d but counted were %d",
 			 slab->inuse, slab->objects - nr);
+		secdbg_slub_bug();
 		slab->inuse = slab->objects - nr;
 		slab_fix(s, "Object count adjusted");
 	}
@@ -1567,6 +1657,10 @@ static void trace(struct kmem_cache *s, struct slab *slab, void *object,
 static void add_full(struct kmem_cache *s,
 	struct kmem_cache_node *n, struct slab *slab)
 {
+#ifdef CONFIG_KDP
+	if (is_kdp_kmem_cache(s))
+		return;
+#endif
 	if (!(s->flags & SLAB_STORE_USER))
 		return;
 
@@ -1576,6 +1670,10 @@ static void add_full(struct kmem_cache *s,
 
 static void remove_full(struct kmem_cache *s, struct kmem_cache_node *n, struct slab *slab)
 {
+#ifdef CONFIG_KDP
+	if (is_kdp_kmem_cache(s))
+		return;
+#endif
 	if (!(s->flags & SLAB_STORE_USER))
 		return;
 
@@ -1627,6 +1725,10 @@ void setup_slab_debug(struct kmem_cache *s, struct slab *slab, void *addr)
 static inline int alloc_consistency_checks(struct kmem_cache *s,
 					struct slab *slab, void *object)
 {
+#ifdef CONFIG_KDP
+	if (is_kdp_kmem_cache(s))
+		return 0;
+#endif
 	if (!check_slab(s, slab))
 		return 0;
 
@@ -1656,6 +1758,7 @@ static noinline bool alloc_debug_processing(struct kmem_cache *s,
 	return true;
 
 bad:
+	secdbg_slub_bug();
 	if (folio_test_slab(slab_folio(slab))) {
 		/*
 		 * If this is a slab page then lets do the best we can
@@ -1867,6 +1970,11 @@ slab_flags_t kmem_cache_flags(slab_flags_t flags, const char *name)
 	char *next_block;
 	slab_flags_t block_flags;
 	slab_flags_t slub_debug_local = slub_debug;
+
+#ifdef CONFIG_KDP
+	if (is_kdp_kmem_cache_name(name))
+		return flags;
+#endif
 
 	if (flags & SLAB_NO_USER_FLAGS)
 		return flags;
@@ -2441,6 +2549,12 @@ bool slab_free_hook(struct kmem_cache *s, void *x, bool init,
 		set_orig_size(s, x, orig_size);
 
 	}
+
+#ifdef CONFIG_KDP
+	if (kdp_should_skip_kasan(s))
+		return true;
+#endif
+
 	/* KASAN might put x into memory quarantine, delaying its reuse. */
 	return !kasan_slab_free(s, x, init, still_accessible);
 }
@@ -2492,6 +2606,10 @@ bool slab_free_freelist_hook(struct kmem_cache *s, void **head, void **tail,
 static void *setup_object(struct kmem_cache *s, void *object)
 {
 	setup_object_debug(s, object);
+#ifdef CONFIG_KDP
+	if (kdp_should_skip_kasan(s))
+		return object;
+#endif
 	object = kasan_init_slab_obj(s, object);
 	if (unlikely(s->ctor)) {
 		kasan_unpoison_new_object(s, object);
@@ -2504,6 +2622,63 @@ static void *setup_object(struct kmem_cache *s, void *object)
 /*
  * Slab allocation and freeing
  */
+#if defined(CONFIG_KDP) && defined(CONFIG_RKP)
+static inline struct slab *alloc_kdp_slab_page(struct kmem_cache *s, gfp_t flags, int node,
+		struct kmem_cache_order_objects oo)
+{
+	struct folio *folio;
+	struct slab *slab;
+	unsigned int order = oo_order(oo);
+
+	if (is_kdp_kmem_cache(s)) {
+		void *virt_folio = rkp_ro_alloc();
+		if (!virt_folio)
+			goto def_alloc;
+
+		folio = virt_to_folio(virt_folio);
+	} else {
+def_alloc:
+		if (node == NUMA_NO_NODE)
+			folio = (struct folio *)alloc_pages(flags, order);
+		else
+			folio = (struct folio *)__alloc_pages_node(node, flags, order);
+	}
+
+	if (!folio)
+		return NULL;
+
+	slab = folio_slab(folio);
+	__folio_set_slab(folio);
+	/* Make the flag visible before any changes to folio->mapping */
+	smp_wmb();
+	if (folio_is_pfmemalloc(folio))
+		slab_set_pfmemalloc(slab);
+
+	trace_android_vh_slab_folio_alloced(order, flags);
+
+	/*
+	 * We modify the following so that slab alloc for protected data
+	 * types are allocated from our own pool.
+	 */
+	if (s->name) {
+		u64 sc, va_page, type;
+		//struct page *page = slab_page(slab);
+
+		type = get_kdp_kmem_cache_type(s->name);
+		va_page = (u64)__va(page_to_phys(folio_page(folio, 0)));
+
+		if (type) {
+			for (sc = 0; sc < ((u64)1 << oo_order(oo)); sc++) {
+				kdp_set_slab_ro(va_page, type);
+				va_page += PAGE_SIZE;
+			}
+		}
+	}
+
+	return slab;
+}
+#endif
+
 static inline struct slab *alloc_slab_page(gfp_t flags, int node,
 		struct kmem_cache_order_objects oo)
 {
@@ -2684,6 +2859,24 @@ static struct slab *allocate_slab(struct kmem_cache *s, gfp_t flags, int node)
 	if ((alloc_gfp & __GFP_DIRECT_RECLAIM) && oo_order(oo) > oo_order(s->min))
 		alloc_gfp = (alloc_gfp | __GFP_NOMEMALLOC) & ~__GFP_RECLAIM;
 
+#ifdef CONFIG_KDP
+	if (is_kdp_kmem_cache(s))
+		oo = s->min;
+
+	slab = alloc_kdp_slab_page(s, alloc_gfp, node, oo);
+	if (unlikely(!slab)) {
+		oo = s->min;
+		alloc_gfp = flags;
+		/*
+		 * Allocation may have failed due to fragmentation.
+		 * Try a lower order alloc if possible
+		 */
+		slab = alloc_kdp_slab_page(s, alloc_gfp, node, oo);
+		if (unlikely(!slab))
+			return NULL;
+		stat(s, ORDER_FALLBACK);
+	}
+#else
 	slab = alloc_slab_page(alloc_gfp, node, oo);
 	if (unlikely(!slab)) {
 		oo = s->min;
@@ -2697,6 +2890,7 @@ static struct slab *allocate_slab(struct kmem_cache *s, gfp_t flags, int node)
 			return NULL;
 		stat(s, ORDER_FALLBACK);
 	}
+#endif
 
 	slab->objects = oo_objects(oo);
 	slab->inuse = 0;
@@ -2742,6 +2936,31 @@ static struct slab *new_slab(struct kmem_cache *s, gfp_t flags, int node)
 		flags & (GFP_RECLAIM_MASK | GFP_CONSTRAINT_MASK), node);
 }
 
+#ifdef CONFIG_KDP
+static void free_ro_pages(struct kmem_cache *s, struct page *page, int order)
+{
+	unsigned long long sc, va_page;
+
+	sc = 0;
+	va_page = (unsigned long long)__va(page_to_phys(page));
+#ifdef CONFIG_RKP
+	if (is_rkp_ro_buffer(va_page)) {
+		for (sc = 0; sc < ((unsigned long long)1 << order); sc++) {
+			kdp_pgd_rwx(va_page);
+			rkp_ro_free((void *)va_page);
+			va_page += PAGE_SIZE;
+		}
+		return;
+	}
+#endif
+	for (sc = 0; sc < ((unsigned long long)1 << order); sc++) {
+		kdp_pgd_rwx(va_page);
+		va_page += PAGE_SIZE;
+	}
+	__free_pages(page, order);
+}
+#endif
+
 static void __free_slab(struct kmem_cache *s, struct slab *slab)
 {
 	struct folio *folio = slab_folio(slab);
@@ -2754,6 +2973,14 @@ static void __free_slab(struct kmem_cache *s, struct slab *slab)
 	smp_wmb();
 	__folio_clear_slab(folio);
 	mm_account_reclaimed_pages(pages);
+#ifdef CONFIG_KDP
+	/* We free the protected pages here. */
+	if (is_kdp_kmem_cache(s)) {
+		unaccount_slab(slab, order, s);
+		free_ro_pages(s, &folio->page, order);
+		return;
+	}
+#endif
 	unaccount_slab(slab, order, s);
 	__free_pages(&folio->page, order);
 }
@@ -3512,6 +3739,11 @@ static inline bool free_debug_processing(struct kmem_cache *s,
 	void *object = head;
 	int cnt = 0;
 
+#ifdef CONFIG_KDP
+	if (is_kdp_kmem_cache(s))
+		return false;
+#endif
+
 	if (s->flags & SLAB_CONSISTENCY_CHECKS) {
 		if (!check_slab(s, slab))
 			goto out;
@@ -3551,12 +3783,15 @@ out_cnt:
 		slab_err(s, slab, "Bulk free expected %d objects but found %d\n",
 			 *bulk_cnt, cnt);
 		*bulk_cnt = cnt;
+		secdbg_slub_bug();
 	}
 
 out:
 
-	if (!checks_ok)
+	if (!checks_ok) {
+		secdbg_slub_bug();
 		slab_fix(s, "Object at 0x%p not freed", object);
+	}
 
 	return checks_ok;
 }
@@ -4199,7 +4434,12 @@ bool slab_post_alloc_hook(struct kmem_cache *s, struct list_lru *lru,
 	 * As p[i] might get tagged, memset and kmemleak hook come after KASAN.
 	 */
 	for (i = 0; i < size; i++) {
+#ifdef CONFIG_KDP
+		if (!kdp_should_skip_kasan(s))
+			p[i] = kasan_slab_alloc(s, p[i], init_flags, kasan_init);
+#else
 		p[i] = kasan_slab_alloc(s, p[i], init_flags, kasan_init);
+#endif
 		if (p[i] && init && (!kasan_init ||
 				     !kasan_has_integrated_init()))
 			memset(p[i], 0, zero_size);
@@ -4208,6 +4448,11 @@ bool slab_post_alloc_hook(struct kmem_cache *s, struct list_lru *lru,
 		kmsan_slab_alloc(s, p[i], init_flags);
 		alloc_tagging_slab_alloc_hook(s, p[i], flags);
 	}
+
+#ifdef CONFIG_KDP
+	if (is_kdp_kmem_cache(s))
+		return true;
+#endif
 
 	return memcg_slab_post_alloc_hook(s, lru, flags, size, p);
 }
@@ -5570,6 +5815,11 @@ static void list_slab_objects(struct kmem_cache *s, struct slab *slab)
 	void *addr = slab_address(slab);
 	void *p;
 
+#ifdef CONFIG_KDP
+	if (is_kdp_kmem_cache(s))
+		return;
+#endif
+
 	if (!slab_add_kunit_errors())
 		slab_bug(s, "Objects remaining on __kmem_cache_shutdown()");
 
@@ -6024,8 +6274,10 @@ static struct kmem_cache * __init bootstrap(struct kmem_cache *static_cache)
 			p->slab_cache = s;
 
 #ifdef CONFIG_SLUB_DEBUG
+#ifndef CONFIG_KDP
 		list_for_each_entry(p, &n->full, slab_list)
 			p->slab_cache = s;
+#endif
 #endif
 	}
 	list_add(&s->list, &slab_caches);
@@ -6224,6 +6476,11 @@ static void validate_slab(struct kmem_cache *s, struct slab *slab,
 {
 	void *p;
 	void *addr = slab_address(slab);
+
+#ifdef CONFIG_KDP
+	if (is_kdp_kmem_cache(s))
+		return;
+#endif
 
 	if (!check_slab(s, slab) || !on_freelist(s, slab, NULL))
 		return;
@@ -6452,6 +6709,11 @@ static void process_slab(struct loc_track *t, struct kmem_cache *s,
 	void *addr = slab_address(slab);
 	bool is_alloc = (alloc == TRACK_ALLOC);
 	void *p;
+
+#ifdef CONFIG_KDP
+	if (is_kdp_kmem_cache(s))
+		return;
+#endif
 
 	__fill_map(obj_map, s, slab);
 

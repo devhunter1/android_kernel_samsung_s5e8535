@@ -69,6 +69,7 @@
 #include <linux/user_events.h>
 #include <linux/rseq.h>
 #include <linux/ksm.h>
+#include <linux/dma-buf.h>
 
 #include <linux/uaccess.h>
 #include <asm/mmu_context.h>
@@ -78,7 +79,12 @@
 #include "internal.h"
 
 #include <trace/events/sched.h>
+#include <trace/hooks/fs.h>
 #include <trace/hooks/sched.h>
+
+#ifdef CONFIG_SECURITY_DEFEX
+#include <linux/defex.h>
+#endif
 
 static int bprm_creds_from_file(struct linux_binprm *bprm);
 
@@ -1012,6 +1018,9 @@ static int exec_mmap(struct mm_struct *mm)
 	lru_gen_add_mm(mm);
 	task_unlock(tsk);
 	lru_gen_use_mm(mm);
+#ifdef CONFIG_KDP
+	kdp_set_cred_pgd((u64)current_cred(), mm);
+#endif
 	if (old_mm) {
 		mmap_read_unlock(old_mm);
 		BUG_ON(active_mm != old_mm);
@@ -1230,6 +1239,7 @@ EXPORT_SYMBOL_GPL(__set_task_comm);
 int begin_new_exec(struct linux_binprm * bprm)
 {
 	struct task_struct *me = current;
+	struct files_struct *old_files;
 	int retval;
 
 	/* Once we are committed compute the creds */
@@ -1261,8 +1271,19 @@ int begin_new_exec(struct linux_binprm * bprm)
 	 */
 	io_uring_task_cancel();
 
+	/*
+	 * unshare_files() may not do anything, but we still need to account dmabufs against the
+	 * new_dmabuf_info even if it doesn't. We need to keep track of the original files_struct
+	 * to handle task_dma_buf_info refcounting.
+	 */
+	old_files = me->files;
+
 	/* Ensure the files table is not shared. */
 	retval = unshare_files();
+	if (retval)
+		goto out;
+
+	retval = dma_buf_begin_new_exec(old_files);
 	if (retval)
 		goto out;
 
@@ -1289,6 +1310,15 @@ int begin_new_exec(struct linux_binprm * bprm)
 		goto out;
 
 	bprm->mm = NULL;
+	/*
+	 * New MM has just been installed. Use the task's new dmabuf_info (from
+	 * dma_buf_begin_new_exec) for the new mm_struct.
+	 */
+	if (IS_ENABLED(CONFIG_DMA_SHARED_BUFFER)) {
+		if (current->dmabuf_info)
+			get_dmabuf_info(current->dmabuf_info);
+		me->mm->dmabuf_info = current->dmabuf_info;
+	}
 
 	retval = exec_task_namespaces();
 	if (retval)
@@ -1829,6 +1859,8 @@ static int exec_binprm(struct linux_binprm *bprm)
 		if (depth > 5)
 			return -ELOOP;
 
+		trace_android_rvh_exec_binprm_check(bprm, depth);
+
 		ret = search_binary_handler(bprm);
 		if (ret < 0)
 			return ret;
@@ -1874,6 +1906,13 @@ static int bprm_execve(struct linux_binprm *bprm)
 	current->in_execve = 1;
 	sched_mm_cid_before_execve(current);
 
+#ifdef CONFIG_SECURITY_DEFEX
+	retval = task_defex_enforce(current, bprm->file, -__NR_execve, bprm);
+	if (retval < 0) {
+		retval = -EPERM;
+		goto out;
+	}
+#endif
 	sched_exec();
 
 	/* Set the unchanging part of bprm->cred */
@@ -1882,8 +1921,10 @@ static int bprm_execve(struct linux_binprm *bprm)
 		goto out;
 
 	retval = exec_binprm(bprm);
-	if (retval < 0)
+	if (retval < 0) {
+		trace_android_rvh_exec_binprm_fail(current, bprm->file);
 		goto out;
+	}
 
 	sched_mm_cid_after_execve(current);
 	/* execve succeeded */

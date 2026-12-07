@@ -45,6 +45,10 @@
 #include <asm/errno.h>
 #include <linux/uaccess.h>
 
+#ifdef CONFIG_RKP
+#include <linux/rkp.h>
+#endif
+
 #define KPROBE_HASH_BITS 6
 #define KPROBE_TABLE_SIZE (1 << KPROBE_HASH_BITS)
 
@@ -118,11 +122,19 @@ void __weak *alloc_insn_page(void)
 	 * for most of the architectures.
 	 * (e.g. x86-64 needs this to handle the %rip-relative fixups.)
 	 */
-	return execmem_alloc(EXECMEM_KPROBES, PAGE_SIZE);
+	void *p = execmem_alloc(EXECMEM_KPROBES, PAGE_SIZE);
+
+#ifdef CONFIG_RKP
+	uh_call(UH_APP_RKP, RKP_KPROBE_PAGE, (u64)p, PAGE_SIZE, 0, 0);
+#endif
+	return p;
 }
 
 static void free_insn_page(void *page)
 {
+#ifdef CONFIG_RKP
+	uh_call(UH_APP_RKP, RKP_KPROBE_PAGE, (u64)page, PAGE_SIZE, 1, 0);
+#endif
 	execmem_free(page);
 }
 

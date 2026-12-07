@@ -386,7 +386,7 @@ static struct gendisk *mmc_alloc_disk(struct mmc_queue *mq,
 		return disk;
 	mq->queue = disk->queue;
 
-	blk_queue_rq_timeout(mq->queue, 60 * HZ);
+	blk_queue_rq_timeout(mq->queue, 20 * HZ);
 
 	if (mmc_dev(host)->dma_parms)
 		dma_set_max_seg_size(mmc_dev(host), queue_max_segment_size(mq->queue));

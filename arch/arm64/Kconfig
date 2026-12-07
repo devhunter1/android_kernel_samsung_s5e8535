@@ -708,6 +708,9 @@ config ARM64_ERRATUM_1530923
 config ARM64_WORKAROUND_REPEAT_TLBI
 	bool
 
+config ARM64_WORKAROUND_REPEAT_TLBI_SYNC
+	bool
+
 config ARM64_ERRATUM_2441007
 	bool "Cortex-A55: Completion of affected memory accesses might not be guaranteed by completion of a TLBI (rare)"
 	select ARM64_WORKAROUND_REPEAT_TLBI
@@ -1142,6 +1145,18 @@ config ARM64_ERRATUM_4311569
 	  second loop of Cache Maintenance Operation (CMO) immediately following the
 	  end of function to do CMOs. This ensures that the data is correctly serialized
 	  before the buffer is handed off to a non-coherent agent.
+
+	  If unsure, say Y.
+
+config ARM64_ERRATUM_SME_DVMSYNC
+	bool "C1-Pro: 4193714: SME DVMSync early acknowledgement"
+	depends on ARM64_SME
+	default y
+	help
+	  Enable workaround for C1-Pro acknowledging the DVMSync before
+	  the SME memory accesses are complete. This would cause TLB
+	  maintenance for processes using SME to also issue an IPI to
+	  the affected CPUs.
 
 	  If unsure, say Y.
 
@@ -1663,7 +1678,7 @@ config ARCH_FORCE_MAX_ORDER
 
 config UNMAP_KERNEL_AT_EL0
 	bool "Unmap kernel when running in userspace (KPTI)" if EXPERT
-	default y
+	default n
 	help
 	  Speculation attacks against some high-performance processors can
 	  be used to bypass MMU permission checks and leak kernel data to
@@ -2452,6 +2467,37 @@ config DMI
 	  continue to boot on existing non-UEFI platforms.
 
 endmenu # "Boot options"
+
+menu "Hypervisor"
+
+config UH
+	bool "Enable micro hypervisor feature"
+	default y
+	help
+	  It enables a micro hypervisor.
+	  It's samsung's hypervisor.
+	  RKP and etc can be loaded on it.
+	  please check a memory map for it.
+
+config RKP
+	bool "Enable RKP(Realtime Kernel Protection) feature"
+	depends on UH
+	default y
+	help
+	  This solution provides the kernel protection
+	  using a security monitor located within an isolated execution environment.
+	  This isolated execution environment is either the Secure World of ARM TrustZone
+	  or a thin hypervisor that is protected by the hardware virtualization extensions.
+
+config KDP
+	bool "Enable KDP(Kernel Data Protection) feature"
+	depends on UH
+	default y
+	help
+	  Prevents unauthorized cred modification,
+	  mapping for page table.
+
+endmenu
 
 menu "Power management options"
 

@@ -278,6 +278,8 @@ void erofs_onlinefolio_end(struct folio *folio, int err, bool dirty)
 	folio->private = 0;
 	if (v & BIT(EROFS_ONLINEFOLIO_DIRTY))
 		flush_dcache_folio(folio);
+	if (!(v & BIT(EROFS_ONLINEFOLIO_EIO)))
+		folio_set_mappedtodisk(folio);
 	folio_end_read(folio, !(v & BIT(EROFS_ONLINEFOLIO_EIO)));
 }
 

@@ -13,6 +13,8 @@
 #define BIO_MAX_VECS		256U
 #define BIO_MAX_INLINE_VECS	UIO_MAXIOV
 
+#define BIO_MAX_BYTES          (BIO_MAX_VECS * PAGE_SIZE)
+
 struct queue_limits;
 
 static inline unsigned int bio_max_segs(unsigned int nr_segs)

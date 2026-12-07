@@ -10,6 +10,9 @@
  * ... kbuild will automatically pick these up from <asm/asm-prototypes.h> and
  * feed this to genksyms when building assembly files.
  */
+#ifdef CONFIG_UH
+#include <linux/uh.h>
+#endif
 #include <linux/arm-smccc.h>
 
 #include <asm/ftrace.h>

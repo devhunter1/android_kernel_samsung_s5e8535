@@ -44,6 +44,9 @@
 #include <linux/android_kabi.h>
 ANDROID_KABI_DECLONLY(trace_eval_map);
 
+#undef dev_dbg
+#define dev_dbg dev_err
+
 #define USB_VENDOR_GENESYS_LOGIC		0x05e3
 #define USB_VENDOR_SMSC				0x0424
 #define USB_PRODUCT_USB5534B			0x5534

@@ -68,6 +68,8 @@
 #include <trace/hooks/dmabuf.h>
 #include <trace/hooks/signal.h>
 #include <trace/hooks/compaction.h>
+#include <trace/hooks/security.h>
+#include <trace/hooks/ptrace.h>
 #include <trace/hooks/madvise.h>
 #include <trace/events/android_vendor_lmk.h>
 #include <trace/hooks/blk.h>
@@ -406,6 +408,8 @@ EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_dma_buf_attr_show_start);
 EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_dma_buf_attr_show_end);
 EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_dpm_wait_start);
 EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_dpm_wait_finish);
+EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_cpuset_attach_task);
+EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_cpuset_css_online);
 EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_uplink_send_msg);
 EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_inet_create);
 EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_sock_create);
@@ -696,6 +700,7 @@ EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_folio_add_lru_folio_activate);
 EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_filemap_fault_pre_folio_locked);
 EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_filemap_folio_mapped);
 EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_folio_remove_rmap_ptes);
+EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_folio_expected_ref_count);
 EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_filemap_get_folio_end);
 EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_exit_oom_victim);
 EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_oom_killer_disable);
@@ -719,4 +724,21 @@ EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_dwc3_core_soft_reset);
 EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_dwc3_xhci_soft_reset);
 EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_cma_release_bypass);
 EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_cma_alloc_end);
-
+EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_task_mem);
+EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_mm_free);
+EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_mm_init);
+EXPORT_TRACEPOINT_SYMBOL_GPL(android_rvh_ptrace);
+EXPORT_TRACEPOINT_SYMBOL_GPL(android_rvh_copy_process_integrity);
+EXPORT_TRACEPOINT_SYMBOL_GPL(android_rvh_process_vm_rw_core);
+EXPORT_TRACEPOINT_SYMBOL_GPL(android_rvh_exec_binprm_check);
+EXPORT_TRACEPOINT_SYMBOL_GPL(android_rvh_exec_binprm_fail);
+EXPORT_TRACEPOINT_SYMBOL_GPL(android_vh_fput);
+EXPORT_TRACEPOINT_SYMBOL_GPL(android_rvh_post_setattr);
+EXPORT_TRACEPOINT_SYMBOL_GPL(android_rvh_security_inode_free);
+EXPORT_TRACEPOINT_SYMBOL_GPL(android_rvh_security_inode_setxattr);
+EXPORT_TRACEPOINT_SYMBOL_GPL(android_rvh_security_inode_removexattr);
+EXPORT_TRACEPOINT_SYMBOL_GPL(android_rvh_security_file_free);
+EXPORT_TRACEPOINT_SYMBOL_GPL(android_rvh_security_mmap_file);
+EXPORT_TRACEPOINT_SYMBOL_GPL(android_rvh_security_file_open);
+EXPORT_TRACEPOINT_SYMBOL_GPL(android_rvh_security_task_alloc);
+EXPORT_TRACEPOINT_SYMBOL_GPL(android_rvh_security_task_free);

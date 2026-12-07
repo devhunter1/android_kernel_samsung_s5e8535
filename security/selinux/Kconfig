@@ -87,3 +87,10 @@ config SECURITY_SELINUX_DEBUG
 
 		echo -n 'file "security/selinux/*" +p' > \
 			/proc/dynamic_debug/control
+
+config SECURITY_SEATD
+	bool "SEAndroid Tampering Detection feature enable"
+	depends on SECURITY_SELINUX
+	default n
+	help
+	  This option enables SEAndroid Tampering Detection feature

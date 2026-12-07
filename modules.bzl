@@ -102,6 +102,8 @@ _ARM64_GKI_MODULES_LIST = [
     "drivers/misc/open-dice.ko",
     "drivers/ptp/ptp_kvm.ko",
     "drivers/virt/halla/exynos-hvm.ko",
+    "security/samsung/five/five.ko",
+    "security/samsung/proca/proca.ko",
 ]
 
 _X86_GKI_MODULES_LIST = [

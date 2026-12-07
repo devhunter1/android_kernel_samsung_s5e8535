@@ -32,6 +32,7 @@
 #include <linux/fs.h>
 #include <net/flow.h>
 #include <net/sock.h>
+#include <trace/hooks/security.h>
 
 #define SECURITY_HOOK_ACTIVE_KEY(HOOK, IDX) security_hook_active_##HOOK##_##IDX
 
@@ -946,9 +947,18 @@ out:
  * call_int_hook:
  *	This is a hook that returns a value.
  */
+/*
+ * security_integrity_current() is added,
+
+ * which has a dependency of CONFIG_KDP.
+ * security_integrity_current is added to check integrity of credential context.
+ * if CONFIG_KDP is disabled, it will always return 0.
+ */
 #define __CALL_STATIC_VOID(NUM, HOOK, ...)				     \
 do {									     \
 	if (static_branch_unlikely(&SECURITY_HOOK_ACTIVE_KEY(HOOK, NUM))) {    \
+		if (security_integrity_current())		\
+			break;					\
 		static_call(LSM_STATIC_CALL(HOOK, NUM))(__VA_ARGS__);	     \
 	}								     \
 } while (0);
@@ -962,6 +972,9 @@ do {									     \
 #define __CALL_STATIC_INT(NUM, R, HOOK, LABEL, ...)			     \
 do {									     \
 	if (static_branch_unlikely(&SECURITY_HOOK_ACTIVE_KEY(HOOK, NUM))) {  \
+		R = security_integrity_current();		\
+		if (R != 0)					\
+			goto LABEL;					     \
 		R = static_call(LSM_STATIC_CALL(HOOK, NUM))(__VA_ARGS__);    \
 		if (R != LSM_RET_DEFAULT(HOOK))				     \
 			goto LABEL;					     \
@@ -1728,6 +1741,7 @@ static void inode_free_by_rcu(struct rcu_head *head)
  */
 void security_inode_free(struct inode *inode)
 {
+	trace_android_rvh_security_inode_free(inode);
 	call_void_hook(inode_free_security, inode);
 	if (!inode->i_security)
 		return;
@@ -2419,6 +2433,11 @@ int security_inode_setxattr(struct mnt_idmap *idmap,
 			return rc;
 	}
 
+	trace_android_rvh_security_inode_setxattr(dentry, name,
+		value, size, flags, &rc);
+	if (rc)
+		return rc;
+
 	return call_int_hook(inode_setxattr, idmap, dentry, name, value, size,
 			     flags);
 }
@@ -2604,6 +2623,10 @@ int security_inode_removexattr(struct mnt_idmap *idmap,
 		if (rc)
 			return rc;
 	}
+
+	trace_android_rvh_security_inode_removexattr(dentry, name, &rc);
+	if (rc)
+		return rc;
 
 	return call_int_hook(inode_removexattr, idmap, dentry, name);
 }
@@ -2980,8 +3003,15 @@ static inline unsigned long mmap_prot(struct file *file, unsigned long prot)
 int security_mmap_file(struct file *file, unsigned long prot,
 		       unsigned long flags)
 {
-	return call_int_hook(mmap_file, file, prot, mmap_prot(file, prot),
+	int ret;
+
+	ret = call_int_hook(mmap_file, file, prot, mmap_prot(file, prot),
 			     flags);
+	if (ret)
+		return ret;
+	trace_android_rvh_security_mmap_file(file, prot, flags, &ret);
+
+	return ret;
 }
 
 /**
@@ -3114,7 +3144,13 @@ int security_file_open(struct file *file)
 	if (ret)
 		return ret;
 
-	return fsnotify_open_perm(file);
+	ret = fsnotify_open_perm(file);
+	if (ret)
+		return ret;
+
+	trace_android_rvh_security_file_open(file, &ret);
+
+	return ret; 
 }
 
 /**
@@ -3160,10 +3196,15 @@ int security_file_truncate(struct file *file)
  */
 int security_task_alloc(struct task_struct *task, unsigned long clone_flags)
 {
-	int rc = lsm_task_alloc(task);
+	int rc = 0;
 
+	rc = lsm_task_alloc(task);
 	if (rc)
 		return rc;
+	trace_android_rvh_security_task_alloc(task, clone_flags, &rc);
+	if (rc)
+		return rc;
+
 	rc = call_int_hook(task_alloc, task, clone_flags);
 	if (unlikely(rc))
 		security_task_free(task);
@@ -3180,6 +3221,7 @@ int security_task_alloc(struct task_struct *task, unsigned long clone_flags)
 void security_task_free(struct task_struct *task)
 {
 	call_void_hook(task_free, task);
+	trace_android_rvh_security_task_free(task);
 
 	kfree(task->security);
 	task->security = NULL;
@@ -3228,6 +3270,22 @@ void security_cred_free(struct cred *cred)
 	kfree(cred->security);
 	cred->security = NULL;
 }
+
+#ifdef CONFIG_KDP
+void security_cred_free_hook(struct cred *cred)
+{
+	/*
+	 * There is a failure case in prepare_creds() that
+	 * may result in a call here with ->security being NULL.
+	 */
+	if (unlikely(cred == NULL || cred->security == NULL))
+		return;
+
+	BUG_ON(!is_kdp_protect_addr((unsigned long)cred));
+
+	call_void_hook(cred_free, cred);
+}
+#endif
 
 /**
  * security_prepare_creds() - Prepare a new set of credentials

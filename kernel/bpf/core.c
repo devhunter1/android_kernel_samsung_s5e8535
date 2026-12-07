@@ -42,6 +42,10 @@
 #include <asm/barrier.h>
 #include <linux/unaligned.h>
 
+#ifdef CONFIG_RKP
+#include <linux/rkp.h>
+#endif
+
 /* Registers */
 #define BPF_R0	regs[BPF_REG_0]
 #define BPF_R1	regs[BPF_REG_1]
@@ -1159,6 +1163,9 @@ bpf_jit_binary_pack_alloc(unsigned int proglen, u8 **image_ptr,
 
 	/* add 16 bytes for a random section of illegal instructions */
 	size = round_up(proglen + sizeof(*ro_header) + 16, BPF_PROG_CHUNK_SIZE);
+#ifdef CONFIG_RKP
+	size = PAGE_ALIGN(size);
+#endif
 
 	if (bpf_jit_charge_modmem(size))
 		return NULL;
@@ -1186,6 +1193,9 @@ bpf_jit_binary_pack_alloc(unsigned int proglen, u8 **image_ptr,
 	*image_ptr = &ro_header->image[start];
 	*rw_image = &(*rw_header)->image[start];
 
+#ifdef CONFIG_RKP
+	uh_call(UH_APP_RKP, RKP_BPF_LOAD, (u64)ro_header, (u64)size, 0, 0);
+#endif
 	return ro_header;
 }
 
@@ -1195,11 +1205,20 @@ int bpf_jit_binary_pack_finalize(struct bpf_binary_header *ro_header,
 {
 	void *ptr;
 
+#ifdef CONFIG_RKP
+	uh_call(UH_APP_RKP, RKP_BPF_LOAD, (u64)ro_header, rw_header->size, 1, 0);
+#endif
 	ptr = bpf_arch_text_copy(ro_header, rw_header, rw_header->size);
 
+#ifdef CONFIG_RKP
+	uh_call(UH_APP_RKP, RKP_BPF_LOAD, (u64)ro_header, ro_header->size, 0, 0);
+#endif
 	kvfree(rw_header);
 
 	if (IS_ERR(ptr)) {
+#ifdef CONFIG_RKP
+		uh_call(UH_APP_RKP, RKP_BPF_LOAD, (u64)ro_header, ro_header->size, 1, 0);
+#endif
 		bpf_prog_pack_free(ro_header, ro_header->size);
 		return PTR_ERR(ptr);
 	}
@@ -1221,6 +1240,9 @@ void bpf_jit_binary_pack_free(struct bpf_binary_header *ro_header,
 {
 	u32 size = ro_header->size;
 
+#ifdef CONFIG_RKP
+	uh_call(UH_APP_RKP, RKP_BPF_LOAD, (u64)ro_header, ro_header->size, 1, 0);
+#endif
 	bpf_prog_pack_free(ro_header, size);
 	kvfree(rw_header);
 	bpf_jit_uncharge_modmem(size);

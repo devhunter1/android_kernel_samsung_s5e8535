@@ -78,6 +78,10 @@
 #include <trace/hooks/dtask.h>
 #include <trace/hooks/mm.h>
 
+#ifdef CONFIG_SECURITY_DEFEX
+#include <linux/defex.h>
+#endif
+
 #include "exit.h"
 
 /*
@@ -886,6 +890,9 @@ void __noreturn do_exit(long code)
 
 	synchronize_group_exit(tsk, code);
 
+#ifdef CONFIG_SECURITY_DEFEX
+	task_defex_zero_creds(current);
+#endif
 	WARN_ON(tsk->plug);
 
 	profile_task_exit(tsk);

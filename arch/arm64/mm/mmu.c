@@ -41,10 +41,16 @@
 #include <asm/tlbflush.h>
 #include <asm/pgalloc.h>
 #include <asm/kfence.h>
+#ifdef CONFIG_RKP
+#include <linux/rkp.h>
+#endif
 
 #define NO_BLOCK_MAPPINGS	BIT(0)
 #define NO_CONT_MAPPINGS	BIT(1)
 #define NO_EXEC_MAPPINGS	BIT(2)	/* assumes FEAT_HPDS is not used */
+
+u64 kimage_vaddr __ro_after_init = (u64)&_text;
+EXPORT_SYMBOL(kimage_vaddr);
 
 u64 kimage_voffset __ro_after_init;
 EXPORT_SYMBOL(kimage_voffset);
@@ -290,13 +296,32 @@ static void alloc_init_cont_pmd(pud_t *pudp, unsigned long addr,
 	if (pud_none(pud)) {
 		pudval_t pudval = PUD_TYPE_TABLE | PUD_TABLE_UXN;
 		phys_addr_t pmd_phys;
-
+#ifdef CONFIG_RKP
+		bool is_rkp_page = false;
+#endif
 		if (flags & NO_EXEC_MAPPINGS)
 			pudval |= PUD_TABLE_PXN;
 		BUG_ON(!pgtable_alloc);
+#ifdef CONFIG_RKP
+		pmd_phys = rkp_ro_alloc_phys();
+		if (pmd_phys) {
+			is_rkp_page = true;
+			goto alloc_done;
+		}	
+#endif
 		pmd_phys = pgtable_alloc(PMD_SHIFT);
+#ifdef CONFIG_RKP
+alloc_done:
+#endif
 		pmdp = pmd_set_fixmap(pmd_phys);
+#ifdef CONFIG_RKP
+		if (is_rkp_page)
+			goto clean_done;
+#endif
 		init_clear_pgtable(pmdp);
+#ifdef CONFIG_RKP
+clean_done:
+#endif
 		pmdp += pmd_index(addr);
 		__pud_populate(pudp, pmd_phys, pudval);
 	} else {
@@ -811,6 +836,12 @@ static void __init create_idmap(void)
 
 void __init paging_init(void)
 {
+#ifndef CONFIG_UH_PKVM
+#ifdef CONFIG_RKP
+	rkp_robuffer_init();
+#endif
+#endif
+
 	map_mem(swapper_pg_dir);
 
 	memblock_allow_resize();

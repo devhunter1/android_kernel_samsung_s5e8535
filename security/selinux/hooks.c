@@ -106,6 +106,9 @@
 #include "netlabel.h"
 #include "audit.h"
 #include "avc_ss.h"
+#ifdef CONFIG_KDP
+#include <linux/kdp.h>
+#endif
 
 #define SELINUX_INODE_INIT_XATTRS 1
 
@@ -220,7 +223,12 @@ static int selinux_lsm_notifier_avc_callback(u32 event)
 static void cred_init_security(void)
 {
 	struct task_security_struct *tsec;
-
+#ifdef CONFIG_KDP
+	struct cred *cred = (struct cred *)current->real_cred;
+	struct lsm_security_struct *lsec = &init_sec;
+	lsec->bp_cred = cred;
+	cred->security = lsec;
+#endif
 	tsec = selinux_cred(unrcu_pointer(current->real_cred));
 	tsec->osid = tsec->sid = SECINITSID_KERNEL;
 }
@@ -7118,7 +7126,11 @@ static const struct lsm_id selinux_lsmid = {
  *
  * Please follow block comment delimiters in the list to keep this order.
  */
+#ifdef CONFIG_KDP
+static struct security_hook_list selinux_hooks[] __ro_after_init_kdp = {
+#else
 static struct security_hook_list selinux_hooks[] __ro_after_init = {
+#endif
 	LSM_HOOK_INIT(binder_set_context_mgr, selinux_binder_set_context_mgr),
 	LSM_HOOK_INIT(binder_transaction, selinux_binder_transaction),
 	LSM_HOOK_INIT(binder_transfer_binder, selinux_binder_transfer_binder),

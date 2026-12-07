@@ -19,6 +19,7 @@
 #include <linux/kmod.h>
 #include <trace/events/power.h>
 #include <linux/cpuset.h>
+#include <linux/sec_debug_built.h>
 
 #include <trace/hooks/power.h>
 
@@ -88,7 +89,7 @@ static int try_to_freeze_tasks(bool user_only)
 	elapsed_msecs = ktime_to_ms(elapsed);
 
 	if (todo) {
-		pr_err("Freezing %s %s after %d.%03d seconds "
+		pr_auto_on(!wakeup, ASL1, "Freezing %s %s after %d.%03d seconds "
 		       "(%d tasks refusing to freeze, wq_busy=%d):\n", what,
 		       wakeup ? "aborted" : "failed",
 		       elapsed_msecs / 1000, elapsed_msecs % 1000,
@@ -101,16 +102,20 @@ static int try_to_freeze_tasks(bool user_only)
 			read_lock(&tasklist_lock);
 			for_each_process_thread(g, p) {
 				if (p != current && freezing(p) && !frozen(p)) {
+#if IS_ENABLED(CONFIG_SEC_DEBUG_AUTO_COMMENT)
+					sched_show_task_auto_comment_on(!wakeup, p);
+#else
 					sched_show_task(p);
+#endif
 					if (!wakeup)
-						trace_android_vh_try_to_freeze_todo_unfrozen(p);
+					trace_android_vh_try_to_freeze_todo_unfrozen(p);
 				}
 			}
 			read_unlock(&tasklist_lock);
 		}
 
 		if (!wakeup)
-			trace_android_vh_try_to_freeze_todo(todo, elapsed_msecs, wq_busy);
+		trace_android_vh_try_to_freeze_todo(todo, elapsed_msecs, wq_busy);
 	} else {
 		pr_info("Freezing %s completed (elapsed %d.%03d seconds)\n",
 			what, elapsed_msecs / 1000, elapsed_msecs % 1000);

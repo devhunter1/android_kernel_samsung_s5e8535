@@ -34,6 +34,10 @@
 #include <asm/system_misc.h>
 #include <asm/traps.h>
 
+#ifdef CONFIG_RKP
+#include <linux/rkp.h>
+#endif
+
 #include "decode-insn.h"
 
 DEFINE_PER_CPU(struct kprobe *, current_kprobe) = NULL;
@@ -50,9 +54,16 @@ void *alloc_insn_page(void)
 	if (!addr)
 		return NULL;
 	if (set_memory_rox((unsigned long)addr, 1)) {
+#ifdef CONFIG_RKP
+		uh_call(UH_APP_RKP, RKP_KPROBE_PAGE, (u64)addr, PAGE_SIZE, 1, 0);
+#endif		
 		execmem_free(addr);
 		return NULL;
 	}
+
+#ifdef CONFIG_RKP
+	uh_call(UH_APP_RKP, RKP_KPROBE_PAGE, (u64)addr, PAGE_SIZE, 0, 0);
+#endif	
 	return addr;
 }
 

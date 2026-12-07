@@ -56,6 +56,8 @@
 #include <linux/delay.h>
 #include <linux/irq_work.h>
 
+#include <linux/sec_debug_built.h>
+
 #include "workqueue_internal.h"
 
 #include <trace/hooks/dtask.h>
@@ -386,6 +388,24 @@ struct workqueue_struct {
 	struct pool_workqueue __rcu * __percpu *cpu_pwq; /* I: per-cpu pwqs */
 	struct wq_node_nr_active *node_nr_active[]; /* I: per-node nr_active */
 };
+
+#if IS_ENABLED(CONFIG_SEC_DEBUG_MEMTAB)
+SECDBG_DEFINE_MEMBER_TYPE(workqueue_struct_name, workqueue_struct, name);
+SECDBG_DEFINE_MEMBER_TYPE(workqueue_struct_nr_pwqs_to_flush, workqueue_struct, nr_pwqs_to_flush);
+SECDBG_DEFINE_MEMBER_TYPE(workqueue_struct_flush_color, workqueue_struct, flush_color);
+SECDBG_DEFINE_MEMBER_TYPE(workqueue_struct_pwqs, workqueue_struct, pwqs);
+SECDBG_DEFINE_MEMBER_TYPE(pool_workqueue_pwqs_node, pool_workqueue, pwqs_node);
+SECDBG_DEFINE_MEMBER_TYPE(pool_workqueue_flush_color, pool_workqueue, flush_color);
+SECDBG_DEFINE_MEMBER_TYPE(pool_workqueue_nr_in_flight, pool_workqueue, nr_in_flight);
+SECDBG_DEFINE_MEMBER_TYPE(pool_workqueue_pool, pool_workqueue, pool);
+SECDBG_DEFINE_MEMBER_TYPE(worker_pool_busy_hash, worker_pool, busy_hash);
+SECDBG_DEFINE_MEMBER_TYPE(worker_pool_manager, worker_pool, manager);
+SECDBG_DEFINE_MEMBER_TYPE(worker_hentry, worker, hentry);
+SECDBG_DEFINE_MEMBER_TYPE(worker_current_pwq, worker, current_pwq);
+SECDBG_DEFINE_MEMBER_TYPE(worker_task, worker, task);
+SECDBG_DEFINE_MEMBER_TYPE(worker_current_work, worker, current_work);
+SECDBG_DEFINE_MEMBER_TYPE(worker_current_func, worker, current_func);
+#endif
 
 /*
  * Each pod type describes how CPUs should be grouped for unbound workqueues.
@@ -7596,7 +7616,7 @@ static void wq_watchdog_timer_fn(struct timer_list *unused)
 				pool->cpu_stall = true;
 				cpu_pool_stall = true;
 			}
-			pr_emerg("BUG: workqueue lockup - pool");
+			pr_auto(ASL9, "BUG: workqueue lockup - pool");
 			pr_cont_pool_info(pool);
 			pr_cont(" stuck for %us!\n",
 				jiffies_to_msecs(now - pool_ts) / 1000);

@@ -17,6 +17,10 @@
 #include <linux/sched.h>
 #include <linux/sched/user.h>
 
+#ifdef CONFIG_KDP
+#include <linux/kdp.h>
+#endif
+
 struct cred;
 struct inode;
 
@@ -146,6 +150,16 @@ struct cred {
 	};
 } __randomize_layout;
 
+#ifdef CONFIG_KDP
+struct cred_kdp {
+	struct cred cred;
+	atomic_long_t *use_cnt;
+	struct task_struct *bp_task;
+	void *bp_pgd;
+	unsigned long long type;
+};
+#endif
+
 extern void __put_cred(struct cred *);
 extern void exit_creds(struct task_struct *);
 extern int copy_creds(struct task_struct *, unsigned long);
@@ -172,6 +186,24 @@ static inline bool cap_ambient_invariant_ok(const struct cred *cred)
 					  cred->cap_inheritable));
 }
 
+#if defined(CONFIG_KDP) && defined(MODULE)
+/* Kernel modules do not have access to the implementations in kdp.c.
+ * So, we define these variants for modules here
+ */
+static inline void kdp_usecount_add(int nr, struct cred *cred)
+{
+	atomic_long_add(nr, ((struct cred_kdp *)cred)->use_cnt);
+}
+static inline unsigned int kdp_usecount_sub_and_test(int nr, struct cred *cred)
+{
+	return (unsigned int)atomic_long_sub_and_test(nr, ((struct cred_kdp *)cred)->use_cnt);
+}
+static inline void kdp_set_cred_non_rcu(struct cred *cred, int val)
+{
+	GET_ROCRED_RCU(cred)->non_rcu = val;
+}
+#endif
+
 /**
  * get_new_cred_many - Get references on a new set of credentials
  * @cred: The new credentials to reference
@@ -182,7 +214,14 @@ static inline bool cap_ambient_invariant_ok(const struct cred *cred)
  */
 static inline struct cred *get_new_cred_many(struct cred *cred, int nr)
 {
+#ifdef CONFIG_KDP
+	if ((atomic_long_read(&cred->usage) & KDP_CRED_MAGIC) == KDP_CRED_MAGIC)
+		kdp_usecount_add(nr, cred);
+	else
+		atomic_long_add(nr, &cred->usage);
+#else
 	atomic_long_add(nr, &cred->usage);
+#endif
 	return cred;
 }
 
@@ -217,7 +256,14 @@ static inline const struct cred *get_cred_many(const struct cred *cred, int nr)
 	struct cred *nonconst_cred = (struct cred *) cred;
 	if (!cred)
 		return cred;
+#ifdef CONFIG_KDP
+	if ((atomic_long_read(&cred->usage) & KDP_CRED_MAGIC) == KDP_CRED_MAGIC)
+		kdp_set_cred_non_rcu(nonconst_cred, 0);
+	else
+		nonconst_cred->non_rcu = 0;
+#else
 	nonconst_cred->non_rcu = 0;
+#endif
 	return get_new_cred_many(nonconst_cred, nr);
 }
 
@@ -240,9 +286,18 @@ static inline const struct cred *get_cred_rcu(const struct cred *cred)
 	struct cred *nonconst_cred = (struct cred *) cred;
 	if (!cred)
 		return NULL;
+#ifdef CONFIG_KDP
+	if (!kdp_usecount_inc_not_zero(nonconst_cred))
+		return NULL;
+#else
 	if (!atomic_long_inc_not_zero(&nonconst_cred->usage))
 		return NULL;
+#endif
+#ifdef CONFIG_KDP
+	kdp_set_cred_non_rcu(nonconst_cred, 0);
+#else
 	nonconst_cred->non_rcu = 0;
+#endif
 	return cred;
 }
 
@@ -263,8 +318,18 @@ static inline void put_cred_many(const struct cred *_cred, int nr)
 	struct cred *cred = (struct cred *) _cred;
 
 	if (cred) {
+#ifdef CONFIG_KDP
+		if ((atomic_long_read(&cred->usage) & KDP_CRED_MAGIC) == KDP_CRED_MAGIC) {
+			if (kdp_usecount_sub_and_test(nr, cred))
+				__put_cred(cred);
+		} else {
+			if (atomic_long_sub_and_test(nr, &(cred)->usage))
+				__put_cred(cred);
+		}
+#else
 		if (atomic_long_sub_and_test(nr, &cred->usage))
 			__put_cred(cred);
+#endif
 	}
 }
 

@@ -68,6 +68,14 @@
 #undef CREATE_TRACE_POINTS
 #include <trace/hooks/module.h>
 
+#ifdef CONFIG_RKP
+#include <linux/rkp.h>
+#ifdef CONFIG_UH_PKVM
+extern u64 early_module_core_text[RKP_EARLY_MODULE];
+extern u64 early_module_core_size[RKP_EARLY_MODULE];
+int rkp_mod_cnt;
+#endif
+#endif
 /*
  * Mutex protects:
  * 1) List of modules (also safely readable with preempt_disable),
@@ -747,6 +755,9 @@ SYSCALL_DEFINE2(delete_module, const char __user *, name_user,
 	char name[MODULE_NAME_LEN];
 	char buf[MODULE_FLAGS_BUF_SIZE];
 	int ret, len, forced = 0;
+#ifdef CONFIG_RKP
+	struct module_info rkp_mod_info;
+#endif
 
 	if (!capable(CAP_SYS_MODULE) || modules_disabled)
 		return -EPERM;
@@ -811,6 +822,26 @@ SYSCALL_DEFINE2(delete_module, const char __user *, name_user,
 	strscpy(last_unloaded_module.name, mod->name, sizeof(last_unloaded_module.name));
 	strscpy(last_unloaded_module.taints, module_flags(mod, buf, false), sizeof(last_unloaded_module.taints));
 
+#ifdef CONFIG_RKP
+	rkp_mod_info.base_va = 0;
+	rkp_mod_info.vm_size = 0;
+	rkp_mod_info.core_base_va = (u64)mod->mem[MOD_TEXT].base;
+	rkp_mod_info.core_text_size = (u64)mod->mem[MOD_TEXT].size;
+	rkp_mod_info.core_ro_size = (u64)mod->mem[MOD_RODATA].size;
+	rkp_mod_info.init_base_va = 0;
+	rkp_mod_info.init_text_size = 0;
+
+#ifdef CONFIG_UH_PKVM
+	if (!rkp_started) {
+		if (rkp_mod_cnt >= RKP_EARLY_MODULE)
+			BUG_ON(rkp_mod_cnt);
+		early_module_core_text[rkp_mod_cnt] = (u64)mod->mem[MOD_TEXT].base;
+		early_module_core_size[rkp_mod_cnt] = (u64)mod->mem[MOD_TEXT].size;
+		rkp_mod_cnt++;
+	}
+#endif
+	uh_call(UH_APP_RKP, RKP_MODULE_LOAD, RKP_MODULE_PXN_SET, (u64)&rkp_mod_info, 0, 0);
+#endif
 	free_module(mod);
 	/* someone could wait for the module in add_unformed_module() */
 	wake_up_all(&module_wq);
@@ -2971,6 +3002,9 @@ static noinline int do_init_module(struct module *mod)
 {
 	int ret = 0;
 	struct mod_initfree *freeinit;
+#ifdef CONFIG_RKP
+	struct module_info rkp_mod_info;
+#endif
 #if defined(CONFIG_MODULE_STATS)
 	unsigned int text_size = 0, total_size = 0;
 
@@ -3046,6 +3080,17 @@ static noinline int do_init_module(struct module *mod)
 
 	mod_tree_remove_init(mod);
 	module_arch_freeing_init(mod);
+#ifdef CONFIG_RKP
+	rkp_mod_info.base_va = 0;
+	rkp_mod_info.vm_size = 0;
+	rkp_mod_info.core_base_va = 0;
+	rkp_mod_info.core_text_size = 0;
+	rkp_mod_info.core_ro_size = 0;
+	rkp_mod_info.init_base_va = (u64)mod->mem[MOD_INIT_TEXT].base;
+	rkp_mod_info.init_text_size = (u64)mod->mem[MOD_INIT_TEXT].size;
+
+	uh_call(UH_APP_RKP, RKP_MODULE_LOAD, RKP_MODULE_PXN_SET, (u64)&rkp_mod_info, 0, 0);
+#endif
 	for_class_mod_mem_type(type, init) {
 		mod->mem[type].base = NULL;
 		mod->mem[type].size = 0;
@@ -3093,6 +3138,17 @@ fail:
 				     MODULE_STATE_GOING, mod);
 	klp_module_going(mod);
 	ftrace_release_mod(mod);
+#ifdef CONFIG_RKP
+	rkp_mod_info.base_va = 0;
+	rkp_mod_info.vm_size = 0;
+	rkp_mod_info.core_base_va = (u64)mod->mem[MOD_TEXT].base;
+	rkp_mod_info.core_text_size = (u64)mod->mem[MOD_TEXT].size;
+	rkp_mod_info.core_ro_size = (u64)mod->mem[MOD_RODATA].size;
+	rkp_mod_info.init_base_va = (u64)mod->mem[MOD_INIT_TEXT].base;
+	rkp_mod_info.init_text_size = (u64)mod->mem[MOD_INIT_TEXT].size;
+
+	uh_call(UH_APP_RKP, RKP_MODULE_LOAD, RKP_MODULE_PXN_SET, (u64)&rkp_mod_info, 0, 0);
+#endif
 	free_module(mod);
 	wake_up_all(&module_wq);
 
@@ -3197,6 +3253,9 @@ out:
 static int complete_formation(struct module *mod, struct load_info *info)
 {
 	int err;
+#ifdef CONFIG_RKP
+	struct module_info rkp_mod_info;
+#endif
 
 	mutex_lock(&module_mutex);
 
@@ -3225,6 +3284,17 @@ static int complete_formation(struct module *mod, struct load_info *info)
 	 * but kallsyms etc. can see us.
 	 */
 	mod->state = MODULE_STATE_COMING;
+#ifdef CONFIG_RKP
+	rkp_mod_info.base_va = 0;
+	rkp_mod_info.vm_size = 0;
+	rkp_mod_info.core_base_va = (u64)mod->mem[MOD_TEXT].base;
+	rkp_mod_info.core_text_size = (u64)mod->mem[MOD_TEXT].size;
+	rkp_mod_info.core_ro_size = (u64)mod->mem[MOD_RODATA].size;
+	rkp_mod_info.init_base_va = (u64)mod->mem[MOD_INIT_TEXT].base;
+	rkp_mod_info.init_text_size = (u64)mod->mem[MOD_INIT_TEXT].size;
+
+	uh_call(UH_APP_RKP, RKP_MODULE_LOAD, RKP_MODULE_PXN_CLEAR, (u64)&rkp_mod_info, 0, 0);
+#endif
 	mutex_unlock(&module_mutex);
 
 	return 0;
@@ -3317,6 +3387,9 @@ static int load_module(struct load_info *info, const char __user *uargs,
 	bool module_allocated = false;
 	long err = 0;
 	char *after_dashes;
+#ifdef CONFIG_RKP
+	struct module_info rkp_mod_info;
+#endif
 
 	/*
 	 * Do the signature check (if any) first. All that
@@ -3481,6 +3554,18 @@ static int load_module(struct load_info *info, const char __user *uargs,
 	mutex_lock(&module_mutex);
 	module_bug_cleanup(mod);
 	mutex_unlock(&module_mutex);
+
+#ifdef CONFIG_RKP
+	rkp_mod_info.base_va = 0;
+	rkp_mod_info.vm_size = 0;
+	rkp_mod_info.core_base_va = (u64)mod->mem[MOD_TEXT].base;
+	rkp_mod_info.core_text_size = (u64)mod->mem[MOD_TEXT].size;
+	rkp_mod_info.core_ro_size = (u64)mod->mem[MOD_RODATA].size;
+	rkp_mod_info.init_base_va = (u64)mod->mem[MOD_INIT_TEXT].base;
+	rkp_mod_info.init_text_size = (u64)mod->mem[MOD_INIT_TEXT].size;
+
+	uh_call(UH_APP_RKP, RKP_MODULE_LOAD, RKP_MODULE_PXN_SET, (u64)&rkp_mod_info, 0, 0);
+#endif
 
  ddebug_cleanup:
 	ftrace_release_mod(mod);
@@ -3822,6 +3907,19 @@ bool is_module_text_address(unsigned long addr)
 	preempt_enable();
 
 	return ret;
+}
+
+void module_for_each_mod(int(*func)(struct module *mod, void *data), void *data)
+{
+	struct module *mod;
+
+	guard(rcu)();
+	list_for_each_entry_rcu(mod, &modules, list) {
+		if (mod->state == MODULE_STATE_UNFORMED)
+			continue;
+		if (func(mod, data))
+			break;
+	}
 }
 
 /**

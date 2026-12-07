@@ -6225,6 +6225,15 @@ static void __zone_set_pageset_high_and_batch(struct zone *zone, unsigned long h
 	}
 }
 
+static bool disable_pcp_high_max __read_mostly;
+
+static int __init disable_pcp_high_max_setup(char *str)
+{
+	disable_pcp_high_max = true;
+	return 1;
+}
+__setup("disable_pcp_high_max", disable_pcp_high_max_setup);
+
 /*
  * Calculate and set new high and batch values for all per-cpu pagesets of a
  * zone based on the zone's size.
@@ -6234,7 +6243,7 @@ static void zone_set_pageset_high_and_batch(struct zone *zone, int cpu_online)
 	int new_high_min, new_high_max, new_batch;
 
 	new_batch = max(1, zone_batchsize(zone));
-	if (percpu_pagelist_high_fraction) {
+	if (percpu_pagelist_high_fraction || disable_pcp_high_max) {
 		new_high_min = zone_highsize(zone, new_batch, cpu_online,
 					     percpu_pagelist_high_fraction);
 		/*

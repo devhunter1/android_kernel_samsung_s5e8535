@@ -1219,7 +1219,7 @@ extern int send_sigurg(struct file *file);
 #define sb_has_strict_encoding(sb) \
 	(sb->s_encoding_flags & SB_ENC_STRICT_MODE_FL)
 
-#if IS_ENABLED(CONFIG_UNICODE)
+#if 0 /* Doc: 2347110865 */
 #define sb_no_casefold_compat_fallback(sb) \
 	(sb->s_encoding_flags & SB_ENC_NO_COMPAT_FALLBACK_FL)
 #else
@@ -1254,6 +1254,9 @@ extern int send_sigurg(struct file *file);
 #define SB_I_RETIRED	0x00000800	/* superblock shouldn't be reused */
 #define SB_I_NOUMASK	0x00001000	/* VFS does not apply umask */
 #define SB_I_NOIDMAP	0x00002000	/* No idmapped mounts on this superblock */
+#ifdef CONFIG_FREEZABLE_IN_LOOKUP
+#define SB_I_FREEZABLE_IN_LOOKUP 0x80000000 /* Freezable FS in lookup_slow */
+#endif
 
 /* Possible states of 'frozen' field */
 enum {

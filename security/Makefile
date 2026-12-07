@@ -29,3 +29,9 @@ obj-$(CONFIG_SECURITY_IPE)		+= ipe/
 
 # Object integrity file lists
 obj-$(CONFIG_INTEGRITY)			+= integrity/
+# DEFEX
+obj-$(CONFIG_SECURITY_DEFEX)		+= samsung/defex_lsm/
+# PROCA
+obj-$(CONFIG_FIVE)			+= samsung/five/
+obj-$(CONFIG_PROCA)			+= samsung/proca/
+obj-$(CONFIG_GAF)			+= samsung/proca/gaf/
